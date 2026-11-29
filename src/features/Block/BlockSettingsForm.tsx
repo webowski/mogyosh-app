@@ -146,15 +146,9 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				</View>
 			)}
 
-			{(block.type === 'c' ||
-				block.type === 'h1' ||
-				block.type === 'h2' ||
-				block.type === 'h3' ||
-				block.type === 'h4' ||
-				block.type === 'h1e' ||
-				block.type === 'h2e' ||
-				block.type === 'h3e' ||
-				block.type === 'h4e') && (
+			{['c', 'h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e'].includes(
+				block.type
+			) && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
 						<MaterialDesignIcons
