@@ -150,7 +150,11 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				block.type === 'h1' ||
 				block.type === 'h2' ||
 				block.type === 'h3' ||
-				block.type === 'h4') && (
+				block.type === 'h4' ||
+				block.type === 'h1e' ||
+				block.type === 'h2e' ||
+				block.type === 'h3e' ||
+				block.type === 'h4e') && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
 						<MaterialDesignIcons
