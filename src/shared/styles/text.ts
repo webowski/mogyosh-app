@@ -23,6 +23,12 @@ export const textStyles = StyleSheet.create((theme, rt) => ({
 		color: theme.colors.major
 	},
 
+	heading3: {
+		fontSize: rt.fontScale * TEXT_VARS.h3,
+		fontWeight: '600',
+		color: theme.colors.major
+	},
+
 	heading5: {
 		textTransform: 'uppercase',
 		fontWeight: '500',
