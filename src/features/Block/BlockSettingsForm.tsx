@@ -146,25 +146,31 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				</View>
 			)}
 
+			{(block.type === 'c' ||
+				block.type === 'h1' ||
+				block.type === 'h2' ||
+				block.type === 'h3' ||
+				block.type === 'h4') && (
+				<View style={styles.Form__row}>
+					<View style={styles.Form__rowLabel}>
+						<MaterialDesignIcons
+							name='chart-line'
+							size={20}
+							color={theme.colors.major}
+						/>
+						<Text style={styles.Form__labelText}>
+							{t('block.Show in stats')}
+						</Text>
+					</View>
+					<Toggle
+						value={settings.in_stats ?? false}
+						onChange={(in_stats) => onChange({ in_stats })}
+					/>
+				</View>
+			)}
+
 			{block.type === 'c' && (
 				<>
-					<View style={styles.Form__row}>
-						<View style={styles.Form__rowLabel}>
-							<MaterialDesignIcons
-								name='chart-line'
-								size={20}
-								color={theme.colors.major}
-							/>
-							<Text style={styles.Form__labelText}>
-								{t('block.Show in stats')}
-							</Text>
-						</View>
-						<Toggle
-							value={settings.in_stats ?? false}
-							onChange={(in_stats) => onChange({ in_stats })}
-						/>
-					</View>
-
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>{t('block.Goal')}</Text>
 						<TextInput
