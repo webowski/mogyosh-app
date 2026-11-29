@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback } from 'react'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import type { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { useShallow } from 'zustand/react/shallow'
@@ -33,12 +34,10 @@ export default function MotivationScreen() {
 		useMotivationItemId()
 
 	// Make this task the selected one while the screen is mounted
-	useEffect(
-		() => {
+	useFocusEffect(
+		useCallback(() => {
 			if (motivationTaskId) setActiveItemId(motivationTaskId)
-		},
-		// eslint-disable-next-line
-		[motivationTaskId]
+		}, [motivationTaskId, setActiveItemId])
 	)
 
 	// Load from server and sync into store

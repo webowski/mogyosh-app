@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { useFocusEffect } from 'expo-router'
+import { useCallback } from 'react'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import type { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { useShallow } from 'zustand/react/shallow'
@@ -32,12 +33,11 @@ export default function TaskScreen() {
 	const removeBlock = useRemoveBlock()
 
 	const { data, isLoading, error } = useTaskById(selectedTaskId)
-	useEffect(
-		() => {
+
+	useFocusEffect(
+		useCallback(() => {
 			setActiveTaskId(selectedTaskId)
-		},
-		// eslint-disable-next-line
-		[selectedTaskId]
+		}, [selectedTaskId, setActiveTaskId])
 	)
 
 	// Load from server and sync into store
