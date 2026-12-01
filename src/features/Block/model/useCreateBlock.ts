@@ -7,6 +7,16 @@ import {
 	useBlockStore
 } from './block.store'
 
+const createBlockId = (): BlockId => {
+	if (
+		typeof crypto !== 'undefined' &&
+		typeof crypto.randomUUID === 'function'
+	) {
+		return crypto.randomUUID() as BlockId
+	}
+	return `block-${Date.now()}-${Math.random().toString(36).slice(2, 11)}` as BlockId
+}
+
 export const useCreateBlock = () => {
 	const queryClient = useQueryClient()
 	const { addBlock, enqueueOperation } = useBlockStore.getState()
@@ -26,8 +36,7 @@ export const useCreateBlock = () => {
 		const taskId = payload.task_id as TaskId
 		const blocks = selectBlocks(taskId)(useBlockStore.getState())
 
-		const tempId = (payload.optimisticId ??
-			`optimistic-${Date.now()}`) as BlockId
+		const tempId = (payload.optimisticId ?? createBlockId()) as BlockId
 		const sort_order = generateBlockSortOrder(
 			blocks,
 			payload.afterId ?? null,

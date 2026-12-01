@@ -17,6 +17,8 @@ import {
 
 const SYNC_DEBOUNCE_MS = 400
 
+let isFlushInProgress = false
+
 // ---------------------------------------------------------------------------
 // API calls per operation type
 // ---------------------------------------------------------------------------
@@ -25,6 +27,7 @@ const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 	const { data, error } = await supabaseClient
 		.from('blocks')
 		.insert({
+			id: tempId,
 			text_content: block.text_content,
 			task_id: block.task_id,
 			parent_id: block.parent_id ?? null,
@@ -35,11 +38,39 @@ const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 		.select()
 		.single()
 
-	if (error) throw error
+	// Retry after restart: row may already exist with the same client id
+	if (error) {
+		const isDuplicate =
+			error.code === '23505' ||
+			error.message?.toLowerCase().includes('duplicate')
+
+		if (!isDuplicate) throw error
+
+		const { data: existing, error: fetchError } = await supabaseClient
+			.from('blocks')
+			.select()
+			.eq('id', tempId)
+			.single()
+
+		if (fetchError) throw fetchError
+
+		const { blocksByTask } = useBlockStore.getState()
+		const taskBlocks = blocksByTask[block.task_id] ?? []
+		const currentBlock = taskBlocks.find((item) => item.id === tempId)
+		const currentInfo = currentBlock?.text_content ?? block.text_content
+
+		useBlockStore.getState().replaceOptimisticBlock(tempId, block.task_id, {
+			...existing,
+			settings: decodeBlockSettingsFromHex(existing.type, existing.settings),
+			text_content: currentInfo
+		})
+
+		return existing
+	}
 
 	const { blocksByTask } = useBlockStore.getState()
 	const taskBlocks = blocksByTask[block.task_id] ?? []
-	const currentBlock = taskBlocks.find((s) => s.id === tempId)
+	const currentBlock = taskBlocks.find((item) => item.id === tempId)
 	const currentInfo = currentBlock?.text_content ?? block.text_content
 
 	useBlockStore.getState().replaceOptimisticBlock(tempId, block.task_id, {
@@ -98,48 +129,59 @@ const syncDelete = async (id: BlockId) => {
 // Flush queue
 // ---------------------------------------------------------------------------
 
-const flushQueue = async (operations: BlockOperation[]) => {
-	if (operations.length === 0) return
+const flushQueue = async () => {
+	if (isFlushInProgress) return
+	isFlushInProgress = true
 
-	const { dequeueOperations } = useBlockStore.getState()
+	try {
+		const { pendingOperations, dequeueOperations } = useBlockStore.getState()
+		if (pendingOperations.length === 0) return
 
-	const invalidOperations = operations.filter(
-		(op) =>
-			(op.type === 'update' && !op.patch) ||
-			(op.type !== 'create' && op.id?.toString().startsWith('optimistic-'))
-	)
-	if (invalidOperations.length > 0) {
-		dequeueOperations(invalidOperations)
-	}
+		const operations = [...pendingOperations]
 
-	const validOperations = operations.filter(
-		(op) => !invalidOperations.includes(op)
-	)
-	if (validOperations.length === 0) return
-
-	const successfulOperations: BlockOperation[] = []
-
-	for (const operation of validOperations) {
-		try {
-			if (operation.type === 'create') {
-				await syncCreate(operation.block, operation.tempId)
-			} else if (operation.type === 'update') {
-				await syncUpdate(operation.id, operation.taskId, operation.patch)
-			} else if (operation.type === 'delete') {
-				await syncDelete(operation.id)
-			}
-			successfulOperations.push(operation)
-		} catch (error) {
-			console.error(
-				`[SyncBlocks] Failed to sync operation:`,
-				operation.type,
-				error
-			)
-			// Leave failed operations in queue to retry
+		const invalidOperations = operations.filter(
+			(operation) =>
+				(operation.type === 'update' && !operation.patch) ||
+				(operation.type !== 'create' &&
+					operation.id?.toString().startsWith('optimistic-'))
+		)
+		if (invalidOperations.length > 0) {
+			dequeueOperations(invalidOperations)
 		}
-	}
 
-	dequeueOperations(successfulOperations)
+		const validOperations = operations.filter(
+			(operation) => !invalidOperations.includes(operation)
+		)
+		if (validOperations.length === 0) return
+
+		const successfulOperations: BlockOperation[] = []
+
+		for (const operation of validOperations) {
+			try {
+				if (operation.type === 'create') {
+					await syncCreate(operation.block, operation.tempId)
+				} else if (operation.type === 'update') {
+					await syncUpdate(operation.id, operation.taskId, operation.patch)
+				} else if (operation.type === 'delete') {
+					await syncDelete(operation.id)
+				}
+				successfulOperations.push(operation)
+			} catch (error) {
+				console.error(
+					`[SyncBlocks] Failed to sync operation:`,
+					operation.type,
+					error
+				)
+				// Leave failed operations in queue to retry
+			}
+		}
+
+		if (successfulOperations.length > 0) {
+			dequeueOperations(successfulOperations)
+		}
+	} finally {
+		isFlushInProgress = false
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -149,19 +191,12 @@ const flushQueue = async (operations: BlockOperation[]) => {
 export const useSyncBlocks = () => {
 	const pendingOperations = useBlockStore(selectPendingOperations)
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-	const isFlushing = useRef(false)
 
 	const scheduleFlush = () => {
 		if (timerRef.current) clearTimeout(timerRef.current)
 
-		timerRef.current = setTimeout(async () => {
-			if (isFlushing.current) return
-			isFlushing.current = true
-
-			const operations = useBlockStore.getState().pendingOperations
-			await flushQueue(operations)
-
-			isFlushing.current = false
+		timerRef.current = setTimeout(() => {
+			void flushQueue()
 		}, SYNC_DEBOUNCE_MS)
 	}
 
@@ -177,8 +212,7 @@ export const useSyncBlocks = () => {
 		const subscription = AppState.addEventListener('change', (nextState) => {
 			if (nextState === 'background' || nextState === 'inactive') {
 				if (timerRef.current) clearTimeout(timerRef.current)
-				const operations = useBlockStore.getState().pendingOperations
-				flushQueue(operations)
+				void flushQueue()
 			}
 		})
 

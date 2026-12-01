@@ -114,25 +114,39 @@ export const useBlockStore = create<BlockStore>()(
 				setBlocks: (taskId, blocks) =>
 					set((state) => {
 						const current = state.blocksByTask[taskId] ?? []
+						const serverIds = new Set(blocks.map((block) => block.id))
 
 						// Merge: keep local changes for existing items, add new from server
 						const merged = blocks.map((serverBlock) => {
-							const localBlock = current.find((s) => s.id === serverBlock.id)
+							const localBlock = current.find(
+								(item) => item.id === serverBlock.id
+							)
 							// Keep local version if it exists (user may have typed)
 							return localBlock ?? serverBlock
 						})
 
-						// Keep optimistic items not yet confirmed by server
-						const optimisticItems = current.filter(
+						// Keep local-only blocks that still have a pending create (not on server yet)
+						const pendingCreateIds = new Set(
+							state.pendingOperations
+								.filter(
+									(operation) =>
+										operation.type === 'create' &&
+										operation.block.task_id === taskId
+								)
+								.map((operation) => operation.tempId)
+						)
+
+						const localOnlyPendingBlocks = current.filter(
 							(item) =>
-								item.id.toString().startsWith('optimistic-') &&
-								!merged.some((mergedItem) => mergedItem.id === item.id)
+								!serverIds.has(item.id) &&
+								(pendingCreateIds.has(item.id) ||
+									item.id.toString().startsWith('optimistic-'))
 						)
 
 						return {
 							blocksByTask: {
 								...state.blocksByTask,
-								[taskId]: [...merged, ...optimisticItems]
+								[taskId]: [...merged, ...localOnlyPendingBlocks]
 							}
 						}
 					}),
@@ -327,11 +341,33 @@ export const useBlockStore = create<BlockStore>()(
 					}),
 
 				dequeueOperations: (operations) =>
-					set((state) => ({
-						pendingOperations: state.pendingOperations.filter(
-							(pending) => !operations.includes(pending)
+					set((state) => {
+						const removeKeys = new Set(
+							operations.map((operation) => {
+								if (operation.type === 'create') {
+									return `create:${operation.tempId}`
+								}
+								if (operation.type === 'update') {
+									return `update:${operation.id}:${JSON.stringify(operation.patch)}`
+								}
+								return `delete:${operation.id}`
+							})
 						)
-					})),
+
+						return {
+							pendingOperations: state.pendingOperations.filter((pending) => {
+								if (pending.type === 'create') {
+									return !removeKeys.has(`create:${pending.tempId}`)
+								}
+								if (pending.type === 'update') {
+									return !removeKeys.has(
+										`update:${pending.id}:${JSON.stringify(pending.patch)}`
+									)
+								}
+								return !removeKeys.has(`delete:${pending.id}`)
+							})
+						}
+					}),
 
 				clearQueue: () => set({ pendingOperations: [] })
 			}),
