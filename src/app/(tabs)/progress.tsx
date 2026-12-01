@@ -1,7 +1,7 @@
 import { ScrollView, Text, View } from 'react-native'
 
 import { useStatsBlocks } from '@/features/BlockState/model/useStatsBlocks'
-import { BlockType } from '@/shared/domain/block'
+import { BlockType, StatsSection } from '@/shared/domain/block'
 import { useTaskStore } from '@/shared/model/task.store'
 import { staticStyles } from '@/shared/styles/common'
 import { textStyles } from '@/shared/styles/text'
@@ -26,6 +26,44 @@ const getHeadingTextStyle = (blockType: BlockType) => {
 	}
 }
 
+type StatsSectionViewProps = {
+	section: StatsSection
+	depth: number
+}
+
+function StatsSectionView({ section, depth }: StatsSectionViewProps) {
+	const sectionKey = section.heading?.id ?? `ungrouped-${depth}`
+
+	return (
+		<View key={sectionKey} style={{ marginBottom: depth === 0 ? 24 : 16 }}>
+			{section.heading != null && (
+				<Text
+					style={[
+						getHeadingTextStyle(section.heading.type),
+						{ marginBottom: 12 }
+					]}
+				>
+					{section.heading.text_content}
+				</Text>
+			)}
+
+			{section.entries.map(({ block, series }) => (
+				<View key={block.id} style={{ marginBottom: 12 }}>
+					<Chart valuesData={series} blockData={block} />
+				</View>
+			))}
+
+			{section.childSections.map((childSection) => (
+				<StatsSectionView
+					key={childSection.heading?.id ?? `child-${depth}`}
+					section={childSection}
+					depth={depth + 1}
+				/>
+			))}
+		</View>
+	)
+}
+
 export default function ProgressScreen() {
 	const selectedTaskId = useTaskStore((state) => state.selectedTaskId)
 	const { data: statsSections, isLoading } = useStatsBlocks(selectedTaskId)
@@ -39,30 +77,13 @@ export default function ProgressScreen() {
 			contentContainerStyle={staticStyles.ScrollBox__inner}
 			overScrollMode='never'
 		>
-			{statsSections?.map((section) => {
-				const sectionKey = section.heading?.id ?? 'ungrouped'
-
-				return (
-					<View key={sectionKey} style={{ marginBottom: 24 }}>
-						{section.heading != null && (
-							<Text
-								style={[
-									getHeadingTextStyle(section.heading.type),
-									{ marginBottom: 12 }
-								]}
-							>
-								{section.heading.text_content}
-							</Text>
-						)}
-
-						{section.entries.map(({ block, series }) => (
-							<View key={block.id} style={{ marginBottom: 12 }}>
-								<Chart valuesData={series} blockData={block} />
-							</View>
-						))}
-					</View>
-				)
-			})}
+			{statsSections?.map((section) => (
+				<StatsSectionView
+					key={section.heading?.id ?? 'ungrouped'}
+					section={section}
+					depth={0}
+				/>
+			))}
 		</ScrollView>
 	)
 }

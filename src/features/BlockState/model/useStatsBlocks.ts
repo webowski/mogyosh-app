@@ -25,14 +25,23 @@ const HEADING_TYPES = new Set([
 const isHeadingBlock = (block: BlockEntity): boolean =>
 	HEADING_TYPES.has(block.type)
 
+const compareSortOrder = (first: BlockEntity, second: BlockEntity): number => {
+	const firstSortOrder = first.sort_order ?? ''
+	const secondSortOrder = second.sort_order ?? ''
+	if (firstSortOrder < secondSortOrder) return -1
+	if (firstSortOrder > secondSortOrder) return 1
+	return 0
+}
+
 /**
- * Groups in_stats blocks under the nearest ancestor heading that also has in_stats.
- * Headings themselves do not produce series — they only act as section titles.
+ * Builds a tree of stats sections.
+ * Each in_stats heading can nest under a parent in_stats heading
+ * (e.g. h1e → h2e → counter chart).
  */
 const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 	const blockById = new Map(blocks.map((block) => [block.id, block]))
 
-	const findStatsHeadingAncestor = (block: BlockEntity): BlockEntity | null => {
+	const findNearestStatsHeading = (block: BlockEntity): BlockEntity | null => {
 		let currentParentId = block.parent_id ?? null
 
 		while (currentParentId != null) {
@@ -60,6 +69,18 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 			series: getBlockStatSeries(block)
 		}))
 		.filter((entry) => entry.series.length > 0)
+		.sort((first, second) => compareSortOrder(first.block, second.block))
+
+	// Collect every in_stats heading on the ancestor chain of entries
+	const usedHeadingById = new Map<string, BlockEntity>()
+
+	for (const entry of entriesWithSeries) {
+		let currentHeading = findNearestStatsHeading(entry.block)
+		while (currentHeading != null) {
+			usedHeadingById.set(currentHeading.id, currentHeading)
+			currentHeading = findNearestStatsHeading(currentHeading)
+		}
+	}
 
 	const sectionByHeadingId = new Map<string | null, StatsSection>()
 
@@ -67,31 +88,66 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 		const key = heading?.id ?? null
 		let section = sectionByHeadingId.get(key)
 		if (!section) {
-			section = { heading, entries: [] }
+			section = { heading, entries: [], childSections: [] }
 			sectionByHeadingId.set(key, section)
 		}
 		return section
 	}
 
-	for (const entry of entriesWithSeries) {
-		const heading = findStatsHeadingAncestor(entry.block)
-		ensureSection(heading).entries.push(entry)
+	// Root bucket for entries / sections without an in_stats heading ancestor
+	ensureSection(null)
+
+	for (const heading of usedHeadingById.values()) {
+		ensureSection(heading)
 	}
 
-	// Preserve relative order of first appearance of headings / top-level entries
-	const orderedSections: StatsSection[] = []
-	const seenHeadingIds = new Set<string | null>()
-
 	for (const entry of entriesWithSeries) {
-		const heading = findStatsHeadingAncestor(entry.block)
-		const key = heading?.id ?? null
-		if (seenHeadingIds.has(key)) continue
-		seenHeadingIds.add(key)
-		const section = sectionByHeadingId.get(key)
-		if (section) orderedSections.push(section)
+		const nearestHeading = findNearestStatsHeading(entry.block)
+		ensureSection(nearestHeading).entries.push(entry)
 	}
 
-	return orderedSections
+	// Nest sections: child heading section goes under its nearest stats-heading ancestor
+	for (const heading of usedHeadingById.values()) {
+		const parentHeading = findNearestStatsHeading(heading)
+		const parentSection = ensureSection(parentHeading)
+		const childSection = ensureSection(heading)
+
+		if (!parentSection.childSections.includes(childSection)) {
+			parentSection.childSections.push(childSection)
+		}
+	}
+
+	const sortSectionContents = (section: StatsSection) => {
+		section.entries.sort((first, second) =>
+			compareSortOrder(first.block, second.block)
+		)
+		section.childSections.sort((first, second) => {
+			if (first.heading == null || second.heading == null) return 0
+			return compareSortOrder(first.heading, second.heading)
+		})
+		for (const childSection of section.childSections) {
+			sortSectionContents(childSection)
+		}
+	}
+
+	const rootSection = ensureSection(null)
+	sortSectionContents(rootSection)
+
+	// Top-level result: ungrouped entries as a null-heading section (if any),
+	// plus root-level heading sections — preserves previous flat API shape at root
+	const topLevelSections: StatsSection[] = []
+
+	if (rootSection.entries.length > 0) {
+		topLevelSections.push({
+			heading: null,
+			entries: rootSection.entries,
+			childSections: []
+		})
+	}
+
+	topLevelSections.push(...rootSection.childSections)
+
+	return topLevelSections
 }
 
 export const useStatsBlocks = (taskId: TaskId | null) => {
