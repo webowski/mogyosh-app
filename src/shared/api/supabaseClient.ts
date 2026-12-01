@@ -59,6 +59,12 @@ if (Platform.OS !== 'web') {
 	const handleAppStateChange = (nextAppState: string) => {
 		if (nextAppState === 'active') {
 			void supabaseClient.auth.refreshSession().catch((error) => {
+				const message =
+					error instanceof Error ? error.message.toLowerCase() : ''
+				// Нет сессии — нормально, не логируем как warn
+				if (message.includes('auth session missing')) {
+					return 'unknown'
+				}
 				console.warn('Proactive session refresh on resume failed:', error)
 			})
 			supabaseClient.auth.startAutoRefresh()
