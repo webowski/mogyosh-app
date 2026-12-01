@@ -3,20 +3,13 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { selectBlocks, useBlockStore } from '@/features/Block/model/block.store'
 import { useBlocks } from '@/features/Block/model/useBlocks'
-import type { BlockEntity } from '@/shared/domain/block'
+import type {
+	BlockEntity,
+	StatsBlockEntry,
+	StatsSection
+} from '@/shared/domain/block'
 import type { TaskId } from '@/shared/domain/ids'
 import { getBlockStatSeries } from './blockStatSeries'
-
-export type StatsBlockEntry = {
-	block: BlockEntity
-	series: { date: Date; value: number }[]
-}
-
-export type StatsSection = {
-	/** Heading with in_stats; null for ungrouped top-level entries */
-	heading: BlockEntity | null
-	entries: StatsBlockEntry[]
-}
 
 const HEADING_TYPES = new Set([
 	'h1',

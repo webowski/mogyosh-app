@@ -145,3 +145,14 @@ export type BlockInputRef =
 	| null
 
 export type BlockInputRefsMap = Map<BlockId, React.RefObject<BlockInputRef>>
+
+export type StatsBlockEntry = {
+	block: BlockEntity
+	series: { date: Date; value: number }[]
+}
+
+export type StatsSection = {
+	/** Heading with in_stats; null for ungrouped top-level entries */
+	heading: BlockEntity | null
+	entries: StatsBlockEntry[]
+}
