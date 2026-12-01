@@ -152,10 +152,11 @@ export type StatsBlockEntry = {
 }
 
 export type StatsSection = {
-	/** Heading with in_stats; null only for the root ungrouped bucket */
-	heading: BlockEntity | null
-	/** Charts whose nearest in_stats heading ancestor is this section's heading */
+	/**
+	 * in_stats heading or paragraph that labels this section.
+	 * null — ungrouped root bucket
+	 */
+	sectionBlock: BlockEntity | null
 	entries: StatsBlockEntry[]
-	/** Nested in_stats heading sections */
 	childSections: StatsSection[]
 }
