@@ -6,7 +6,7 @@ import {
 	Text as SkiaText,
 	useFont
 } from '@shopify/react-native-skia'
-import { Platform, View } from 'react-native'
+import { Platform, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 import { CartesianChart, Line as VictoryLine } from 'victory-native'
 
@@ -72,90 +72,106 @@ export function Chart({ valuesData, blockData }: ChartProps) {
 	return (
 		<View
 			style={{
-				height: 240,
 				backgroundColor: theme.colors.surface,
-				borderRadius: 8
+				borderRadius: 8,
+				paddingTop: 12,
+				paddingHorizontal: 12,
+				paddingBottom: 8
 			}}
 		>
-			<CartesianChart
-				data={seriesData}
-				xKey='label'
-				yKeys={['value']}
-				domain={{ y: [minValue, maxValue] }}
-				domainPadding={{ left: 10, right: 10, top: 10 }}
-				padding={{ top: 28, bottom: 8, left: 8, right: 8 }}
-				axisOptions={{
-					font,
-					tickCount: { x: values.length, y: 5 },
-					lineColor: theme.colors.borderSubtle,
-					labelColor: theme.colors.mutedText,
-					formatXLabel: (value) => `${value}`,
-					formatYLabel: (value) => `${Math.round(value)}`
+			<Text
+				style={{
+					fontSize: 16,
+					fontWeight: '600',
+					color: theme.colors.major,
+					marginBottom: 8
 				}}
+				numberOfLines={2}
 			>
-				{({ points, chartBounds, yScale }) => {
-					const startValue = yScale(blockData.settings.start)
-					const goalValue = yScale(blockData.settings.goal)
+				{blockData.text_content}
+			</Text>
 
-					return (
-						<>
-							{startValue && (
-								<SkiaLine
-									p1={{ x: chartBounds.left, y: startValue }}
-									p2={{ x: chartBounds.right, y: startValue }}
-									color={theme.colors.danger}
-									strokeWidth={1.5}
+			<View style={{ height: 220 }}>
+				<CartesianChart
+					data={seriesData}
+					xKey='label'
+					yKeys={['value']}
+					domain={{ y: [minValue, maxValue] }}
+					domainPadding={{ left: 10, right: 10, top: 10 }}
+					padding={{ top: 28, bottom: 8, left: 8, right: 8 }}
+					axisOptions={{
+						font,
+						tickCount: { x: values.length, y: 5 },
+						lineColor: theme.colors.borderSubtle,
+						labelColor: theme.colors.mutedText,
+						formatXLabel: (value) => `${value}`,
+						formatYLabel: (value) => `${Math.round(value)}`
+					}}
+				>
+					{({ points, chartBounds, yScale }) => {
+						const startValue = yScale(blockData.settings.start)
+						const goalValue = yScale(blockData.settings.goal)
+
+						return (
+							<>
+								{startValue && (
+									<SkiaLine
+										p1={{ x: chartBounds.left, y: startValue }}
+										p2={{ x: chartBounds.right, y: startValue }}
+										color={theme.colors.danger}
+										strokeWidth={1.5}
+									/>
+								)}
+
+								{goalValue && (
+									<SkiaLine
+										p1={{ x: chartBounds.left, y: goalValue }}
+										p2={{ x: chartBounds.right, y: goalValue }}
+										color={theme.colors.success}
+										strokeWidth={1.5}
+									/>
+								)}
+
+								<VictoryLine
+									points={points.value}
+									color={theme.colors.primary}
+									strokeWidth={2.5}
 								/>
-							)}
 
-							{goalValue && (
-								<SkiaLine
-									p1={{ x: chartBounds.left, y: goalValue }}
-									p2={{ x: chartBounds.right, y: goalValue }}
-									color={theme.colors.success}
-									strokeWidth={1.5}
-								/>
-							)}
+								{points.value.map((point, index) => {
+									if (point.y == null) return null
 
-							<VictoryLine
-								points={points.value}
-								color={theme.colors.primary}
-								strokeWidth={2.5}
-							/>
+									const valueLabel = `${point.yValue}`
+									const labelWidth = font ? font.getTextWidth(valueLabel) : 0
 
-							{points.value.map((point, index) => {
-								if (point.y == null) return null
-
-								const valueLabel = `${point.yValue}`
-								const labelWidth = font ? font.getTextWidth(valueLabel) : 0
-
-								return (
-									<Group key={`${point.xValue}-${index}`}>
-										<Circle cx={point.x} cy={point.y} r={3} color='white' />
-										<Circle
-											cx={point.x}
-											cy={point.y}
-											r={3}
-											color={theme.colors.primary}
-											style='stroke'
-											strokeWidth={2.5}
-										/>
-										{font && (
-											<SkiaText
-												x={point.x - labelWidth / 2}
-												y={point.y - 10}
-												text={valueLabel}
-												font={font}
-												color={theme.colors.major}
+									return (
+										<Group key={`${point.xValue}-${index}`}>
+											<Circle cx={point.x} cy={point.y} r={3} color='white' />
+											<Circle
+												cx={point.x}
+												cy={point.y}
+												r={3}
+												color={theme.colors.primary}
+												style='stroke'
+												strokeWidth={2.5}
 											/>
-										)}
-									</Group>
-								)
-							})}
-						</>
-					)
-				}}
-			</CartesianChart>
+											{font && (
+												<SkiaText
+													x={point.x - labelWidth / 2}
+													y={point.y - 10}
+													text={valueLabel}
+													font={font}
+													color={theme.colors.major}
+												/>
+											)}
+										</Group>
+									)
+								})}
+							</>
+						)
+					}}
+				</CartesianChart>
+			</View>
 		</View>
 	)
 }

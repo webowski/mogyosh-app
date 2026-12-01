@@ -32,16 +32,6 @@ export default function ProgressScreen() {
 
 						{section.entries.map(({ block, series }) => (
 							<View key={block.id} style={{ marginBottom: 24 }}>
-								{/* Subtitle only when under a heading section; otherwise keep block title as main heading */}
-								{section.heading != null ? (
-									<Text style={[textStyles.heading3, { marginBottom: 8 }]}>
-										{block.text_content}
-									</Text>
-								) : (
-									<Text style={[textStyles.heading2, { marginBottom: 8 }]}>
-										{block.text_content}
-									</Text>
-								)}
 								<Chart valuesData={series} blockData={block} />
 							</View>
 						))}
