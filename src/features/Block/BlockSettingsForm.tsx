@@ -146,7 +146,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				</View>
 			)}
 
-			{['c', 'h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e'].includes(
+			{['p', 'c', 'h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e'].includes(
 				block.type
 			) && (
 				<View style={styles.Form__row}>
