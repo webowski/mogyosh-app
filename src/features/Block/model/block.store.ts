@@ -129,7 +129,7 @@ export const useBlockStore = create<BlockStore>()(
 						const pendingCreateIds = new Set(
 							state.pendingOperations
 								.filter(
-									(operation) =>
+									(operation): operation is BlockOperationCreate =>
 										operation.type === 'create' &&
 										operation.block.task_id === taskId
 								)
