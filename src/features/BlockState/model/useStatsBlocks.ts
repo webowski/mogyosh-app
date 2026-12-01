@@ -1,6 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 
-import { blockAPI } from '@/features/Block/repository/block.api'
+import { selectBlocks, useBlockStore } from '@/features/Block/model/block.store'
+import { useBlocks } from '@/features/Block/model/useBlocks'
 import type { BlockEntity } from '@/shared/domain/block'
 import type { TaskId } from '@/shared/domain/ids'
 import { getBlockStatSeries } from './blockStatSeries'
@@ -100,13 +102,16 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 }
 
 export const useStatsBlocks = (taskId: TaskId | null) => {
-	return useQuery({
-		queryKey: ['stats-blocks', taskId],
-		queryFn: async () => {
-			// Need full task blocks (with parent_id) to resolve heading ancestors
-			const blocks = await blockAPI.getBlocks(taskId as TaskId)
-			return buildStatsSections(blocks)
-		},
-		enabled: taskId !== null
-	})
+	// Shares ['blocks', taskId] cache with the editor; hydrates the store
+	const { isLoading } = useBlocks(taskId)
+
+	const blocks = useBlockStore(useShallow(selectBlocks(taskId)))
+
+	const data = useMemo(() => buildStatsSections(blocks), [blocks])
+
+	return {
+		data,
+		// Keep showing previous store data while a background refetch runs
+		isLoading: isLoading && blocks.length === 0
+	}
 }
