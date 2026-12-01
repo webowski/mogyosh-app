@@ -19,22 +19,33 @@ const SYNC_DEBOUNCE_MS = 400
 
 let isFlushInProgress = false
 
+const isUuid = (value: string) =>
+	/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+		value
+	)
+
 // ---------------------------------------------------------------------------
 // API calls per operation type
 // ---------------------------------------------------------------------------
 
 const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
+	const insertPayload: Record<string, unknown> = {
+		text_content: block.text_content,
+		task_id: block.task_id,
+		parent_id: block.parent_id ?? null,
+		type: block.type,
+		sort_order: block.sort_order,
+		settings: encodeBlockSettingsToHex(block.type, block.settings ?? {})
+	}
+
+	// Client UUID → idempotent create. Legacy optimistic-* → server generates id.
+	if (isUuid(tempId)) {
+		insertPayload.id = tempId
+	}
+
 	const { data, error } = await supabaseClient
 		.from('blocks')
-		.insert({
-			id: tempId,
-			text_content: block.text_content,
-			task_id: block.task_id,
-			parent_id: block.parent_id ?? null,
-			type: block.type,
-			sort_order: block.sort_order,
-			settings: encodeBlockSettingsToHex(block.type, block.settings ?? {})
-		})
+		.insert(insertPayload)
 		.select()
 		.single()
 
@@ -44,7 +55,7 @@ const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 			error.code === '23505' ||
 			error.message?.toLowerCase().includes('duplicate')
 
-		if (!isDuplicate) throw error
+		if (!isDuplicate || !isUuid(tempId)) throw error
 
 		const { data: existing, error: fetchError } = await supabaseClient
 			.from('blocks')
