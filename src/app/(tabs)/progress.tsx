@@ -7,7 +7,7 @@ import { staticStyles } from '@/shared/styles/common'
 import { textStyles } from '@/shared/styles/text'
 import { Chart } from '@/shared/ui/Chart'
 
-const getHeadingTextStyle = (blockType: BlockType) => {
+const getSectionTextStyle = (blockType: BlockType) => {
 	switch (blockType) {
 		case 'h1':
 		case 'h1e':
@@ -21,6 +21,8 @@ const getHeadingTextStyle = (blockType: BlockType) => {
 		case 'h4':
 		case 'h4e':
 			return textStyles.heading4
+		case 'p':
+			return textStyles.p
 		default:
 			return textStyles.heading2
 	}
@@ -32,18 +34,18 @@ type StatsSectionViewProps = {
 }
 
 function StatsSectionView({ section, depth }: StatsSectionViewProps) {
-	const sectionKey = section.heading?.id ?? `ungrouped-${depth}`
+	const sectionKey = section.sectionBlock?.id ?? `ungrouped-${depth}`
 
 	return (
 		<View key={sectionKey} style={{ marginBottom: depth === 0 ? 24 : 16 }}>
-			{section.heading != null && (
+			{section.sectionBlock != null && (
 				<Text
 					style={[
-						getHeadingTextStyle(section.heading.type),
+						getSectionTextStyle(section.sectionBlock.type),
 						{ marginBottom: 12 }
 					]}
 				>
-					{section.heading.text_content}
+					{section.sectionBlock.text_content}
 				</Text>
 			)}
 
@@ -55,7 +57,7 @@ function StatsSectionView({ section, depth }: StatsSectionViewProps) {
 
 			{section.childSections.map((childSection) => (
 				<StatsSectionView
-					key={childSection.heading?.id ?? `child-${depth}`}
+					key={childSection.sectionBlock?.id ?? `child-${depth}`}
 					section={childSection}
 					depth={depth + 1}
 				/>
@@ -79,7 +81,7 @@ export default function ProgressScreen() {
 		>
 			{statsSections?.map((section) => (
 				<StatsSectionView
-					key={section.heading?.id ?? 'ungrouped'}
+					key={section.sectionBlock?.id ?? 'ungrouped'}
 					section={section}
 					depth={0}
 				/>

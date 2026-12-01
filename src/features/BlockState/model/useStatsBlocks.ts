@@ -25,6 +25,12 @@ const HEADING_TYPES = new Set([
 const isHeadingBlock = (block: BlockEntity): boolean =>
 	HEADING_TYPES.has(block.type)
 
+/** Blocks that only label a section on Progress (no chart) */
+const isStatsSectionBlock = (block: BlockEntity): boolean => {
+	if (block.settings?.in_stats !== true) return false
+	return isHeadingBlock(block) || block.type === 'p'
+}
+
 const compareSortOrder = (first: BlockEntity, second: BlockEntity): number => {
 	const firstSortOrder = first.sort_order ?? ''
 	const secondSortOrder = second.sort_order ?? ''
@@ -41,17 +47,16 @@ const compareSortOrder = (first: BlockEntity, second: BlockEntity): number => {
 const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 	const blockById = new Map(blocks.map((block) => [block.id, block]))
 
-	const findNearestStatsHeading = (block: BlockEntity): BlockEntity | null => {
+	const findNearestStatsSectionAncestor = (
+		block: BlockEntity
+	): BlockEntity | null => {
 		let currentParentId = block.parent_id ?? null
 
 		while (currentParentId != null) {
 			const parentBlock = blockById.get(currentParentId)
 			if (!parentBlock) break
 
-			if (
-				isHeadingBlock(parentBlock) &&
-				parentBlock.settings?.in_stats === true
-			) {
+			if (isStatsSectionBlock(parentBlock)) {
 				return parentBlock
 			}
 
@@ -63,7 +68,7 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 
 	const entriesWithSeries: StatsBlockEntry[] = blocks
 		.filter((block) => block.settings?.in_stats === true)
-		.filter((block) => !isHeadingBlock(block))
+		.filter((block) => !isStatsSectionBlock(block))
 		.map((block) => ({
 			block,
 			series: getBlockStatSeries(block)
@@ -71,46 +76,57 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 		.filter((entry) => entry.series.length > 0)
 		.sort((first, second) => compareSortOrder(first.block, second.block))
 
-	// Collect every in_stats heading on the ancestor chain of entries
-	const usedHeadingById = new Map<string, BlockEntity>()
+	const usedSectionBlockById = new Map<string, BlockEntity>()
 
 	for (const entry of entriesWithSeries) {
-		let currentHeading = findNearestStatsHeading(entry.block)
-		while (currentHeading != null) {
-			usedHeadingById.set(currentHeading.id, currentHeading)
-			currentHeading = findNearestStatsHeading(currentHeading)
+		let currentSectionBlock = findNearestStatsSectionAncestor(entry.block)
+		while (currentSectionBlock != null) {
+			usedSectionBlockById.set(currentSectionBlock.id, currentSectionBlock)
+			currentSectionBlock = findNearestStatsSectionAncestor(currentSectionBlock)
 		}
 	}
 
-	const sectionByHeadingId = new Map<string | null, StatsSection>()
+	// Standalone in_stats paragraphs/headings with no chart descendants
+	// still appear as text-only sections
+	for (const block of blocks) {
+		if (!isStatsSectionBlock(block)) continue
+		if (usedSectionBlockById.has(block.id)) continue
+		usedSectionBlockById.set(block.id, block)
 
-	const ensureSection = (heading: BlockEntity | null): StatsSection => {
-		const key = heading?.id ?? null
-		let section = sectionByHeadingId.get(key)
+		let currentSectionBlock = findNearestStatsSectionAncestor(block)
+		while (currentSectionBlock != null) {
+			usedSectionBlockById.set(currentSectionBlock.id, currentSectionBlock)
+			currentSectionBlock = findNearestStatsSectionAncestor(currentSectionBlock)
+		}
+	}
+
+	const sectionByBlockId = new Map<string | null, StatsSection>()
+
+	const ensureSection = (sectionBlock: BlockEntity | null): StatsSection => {
+		const key = sectionBlock?.id ?? null
+		let section = sectionByBlockId.get(key)
 		if (!section) {
-			section = { heading, entries: [], childSections: [] }
-			sectionByHeadingId.set(key, section)
+			section = { sectionBlock, entries: [], childSections: [] }
+			sectionByBlockId.set(key, section)
 		}
 		return section
 	}
 
-	// Root bucket for entries / sections without an in_stats heading ancestor
 	ensureSection(null)
 
-	for (const heading of usedHeadingById.values()) {
-		ensureSection(heading)
+	for (const sectionBlock of usedSectionBlockById.values()) {
+		ensureSection(sectionBlock)
 	}
 
 	for (const entry of entriesWithSeries) {
-		const nearestHeading = findNearestStatsHeading(entry.block)
-		ensureSection(nearestHeading).entries.push(entry)
+		const nearestSectionBlock = findNearestStatsSectionAncestor(entry.block)
+		ensureSection(nearestSectionBlock).entries.push(entry)
 	}
 
-	// Nest sections: child heading section goes under its nearest stats-heading ancestor
-	for (const heading of usedHeadingById.values()) {
-		const parentHeading = findNearestStatsHeading(heading)
-		const parentSection = ensureSection(parentHeading)
-		const childSection = ensureSection(heading)
+	for (const sectionBlock of usedSectionBlockById.values()) {
+		const parentSectionBlock = findNearestStatsSectionAncestor(sectionBlock)
+		const parentSection = ensureSection(parentSectionBlock)
+		const childSection = ensureSection(sectionBlock)
 
 		if (!parentSection.childSections.includes(childSection)) {
 			parentSection.childSections.push(childSection)
@@ -122,8 +138,8 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 			compareSortOrder(first.block, second.block)
 		)
 		section.childSections.sort((first, second) => {
-			if (first.heading == null || second.heading == null) return 0
-			return compareSortOrder(first.heading, second.heading)
+			if (first.sectionBlock == null || second.sectionBlock == null) return 0
+			return compareSortOrder(first.sectionBlock, second.sectionBlock)
 		})
 		for (const childSection of section.childSections) {
 			sortSectionContents(childSection)
@@ -133,13 +149,11 @@ const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
 	const rootSection = ensureSection(null)
 	sortSectionContents(rootSection)
 
-	// Top-level result: ungrouped entries as a null-heading section (if any),
-	// plus root-level heading sections — preserves previous flat API shape at root
 	const topLevelSections: StatsSection[] = []
 
 	if (rootSection.entries.length > 0) {
 		topLevelSections.push({
-			heading: null,
+			sectionBlock: null,
 			entries: rootSection.entries,
 			childSections: []
 		})
