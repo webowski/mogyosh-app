@@ -43,7 +43,7 @@ export default function ProgressScreen() {
 				const sectionKey = section.heading?.id ?? 'ungrouped'
 
 				return (
-					<View key={sectionKey} style={{ marginBottom: 32 }}>
+					<View key={sectionKey} style={{ marginBottom: 24 }}>
 						{section.heading != null && (
 							<Text
 								style={[
@@ -56,7 +56,7 @@ export default function ProgressScreen() {
 						)}
 
 						{section.entries.map(({ block, series }) => (
-							<View key={block.id} style={{ marginBottom: 24 }}>
+							<View key={block.id} style={{ marginBottom: 12 }}>
 								<Chart valuesData={series} blockData={block} />
 							</View>
 						))}
