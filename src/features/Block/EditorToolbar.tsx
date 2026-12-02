@@ -233,7 +233,8 @@ export default function EditorToolbar() {
 
 	const typeMenuBottomOffset =
 		STYLE_VARS.editorToolbarHeight + Math.max(keyboardHeight, insets.bottom)
-	const typeMenuMaxHeight = windowHeight - typeMenuBottomOffset - insets.top - 8
+	// const typeMenuMaxHeight = windowHeight - typeMenuBottomOffset - insets.top - 8
+	const typeMenuMaxHeight = 284
 
 	const [blockTypeMenuMode, setBlockTypeMenuMode] = useState<
 		'change' | 'add' | null
