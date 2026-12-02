@@ -1,6 +1,7 @@
 import type { BlockType } from '@/shared/domain/block'
 import { counterSettingsCodecV1 } from './counterSettings.codec'
 import { defaultSettingsCodecV1 } from './defaultSettings.codec'
+import { linkSettingsCodecV1 } from './linkSettings.codec'
 import { stopwatchSettingsCodecV1 } from './stopwatchSettings.codec'
 import { timerSettingsCodecV1 } from './timerSettings.codec'
 import type { BlockSettingsCodec } from './types'
@@ -20,7 +21,8 @@ const DEFAULT_CODEC_TYPES: BlockType[] = [
 	'h4e',
 	'tbl',
 	'pr',
-	'img'
+	'img',
+	'lnk'
 ]
 
 const CODEC_REGISTRY = new Map<
@@ -39,7 +41,8 @@ const CODEC_REGISTRY = new Map<
 		'sw',
 		new Map([[1, stopwatchSettingsCodecV1 as BlockSettingsCodec<unknown>]])
 	],
-	['c', new Map([[1, counterSettingsCodecV1 as BlockSettingsCodec<unknown>]])]
+	['c', new Map([[1, counterSettingsCodecV1 as BlockSettingsCodec<unknown>]])],
+	['lnk', new Map([[1, linkSettingsCodecV1 as BlockSettingsCodec<unknown>]])]
 ])
 
 export const getLatestSettingsCodec = <TSettings>(

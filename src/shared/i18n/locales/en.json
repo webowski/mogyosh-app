@@ -150,10 +150,16 @@
 		"Image auth required": "Sign in to upload images.",
 		"Image permission title": "Permission required",
 		"Image library permission denied": "Allow photo library access to attach images.",
-		"Image camera permission denied": "Allow camera access to take photos."
+		"Image camera permission denied": "Allow camera access to take photos.",
+		"Link menu": "Link menu",
+		"Link view preview": "Link view preview",
+		"Link view url": "Link view url",
+		"Link edit": "Link edit",
+		"Link URL placeholder": "Link URL placeholder"
 	},
 	"blockTypes": {
 		"Paragraph": "Paragraph",
+		"Link": "Link",
 		"Heading 1": "Heading 1",
 		"Heading 2": "Heading 2",
 		"Heading 3": "Heading 3",

@@ -133,10 +133,16 @@
 		"Image auth required": "Войдите в аккаунт, чтобы загружать изображения.",
 		"Image permission title": "Нужно разрешение",
 		"Image library permission denied": "Разрешите доступ к галерее, чтобы прикреплять изображения.",
-		"Image camera permission denied": "Разрешите доступ к камере, чтобы делать фото."
+		"Image camera permission denied": "Разрешите доступ к камере, чтобы делать фото.",
+		"Link menu": "Link menu",
+		"Link view preview": "Link view preview",
+		"Link view url": "Link view url",
+		"Link edit": "Link edit",
+		"Link URL placeholder": "Link URL placeholder"
 	},
 	"blockTypes": {
-		"Paragraph": "Параграф",
+		"Paragraph": "Абзац",
+		"Link": "Link",
 		"Heading 1": "Заголовок 1",
 		"Heading 2": "Заголовок 2",
 		"Heading 3": "Заголовок 3",

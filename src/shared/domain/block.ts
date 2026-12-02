@@ -22,6 +22,7 @@ export type BlockType =
 	| 'sw' // stopwatch
 	| 'c' // counter
 	| 'img' // image
+	| 'lnk'
 
 export type BlockStateEntity = {
 	id: BlockStateId
@@ -60,11 +61,18 @@ export type CounterBlockSettings = CommonBlockSettings & {
 	goalCount?: number
 }
 
+export type LinkViewMode = 'shortcut' | 'url'
+
+export type LinkBlockSettings = CommonBlockSettings & {
+	linkViewMode?: LinkViewMode
+}
+
 // Loose superset used across UI components (data.settings?.duration и т.п.) —
 // какие поля реально есть, определяется block.type, а не типом на уровне TS
 export type BlockSettings = CommonBlockSettings &
 	Partial<TimerBlockSettings> &
-	Partial<CounterBlockSettings>
+	Partial<CounterBlockSettings> &
+	Partial<LinkBlockSettings>
 
 export type BlockMonthStateEntity = {
 	block_id: BlockId

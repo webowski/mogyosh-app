@@ -41,7 +41,7 @@ const BLOCK_TYPE_OPTIONS: {
 	label: string
 }[] = [
 	{ type: 'p', icon: 'text', label: 'Paragraph' },
-
+	{ type: 'lnk', icon: 'link-variant', label: 'Link' },
 	{
 		type: 'h1',
 		icon: 'format-header-1',

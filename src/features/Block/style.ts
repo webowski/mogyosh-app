@@ -306,5 +306,75 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		fontSize: 14,
 		fontWeight: '500',
 		color: theme.colors.minor
+	},
+
+	Link: {
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: 8,
+		paddingVertical: 4
+	},
+	Link__editor: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+		minHeight: 44,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		backgroundColor: theme.colors.surface,
+		borderWidth: 1,
+		borderColor:
+			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
+		borderRadius: 6,
+		borderStyle: 'dashed'
+	},
+	Link__urlInput: {
+		flex: 1,
+		padding: 0,
+		margin: 0,
+		fontSize: 15,
+		fontWeight: '400',
+		color: theme.colors.major
+	},
+	Link__card: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+		paddingHorizontal: 12,
+		paddingVertical: 10,
+		backgroundColor: theme.colors.surface,
+		borderWidth: 1,
+		borderColor:
+			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
+		borderRadius: 6
+	},
+	Link__favicon: {
+		width: 20,
+		height: 20,
+		borderRadius: 4
+	},
+	Link__info: {
+		flex: 1,
+		gap: 2
+	},
+	Link__title: {
+		fontSize: 15,
+		fontWeight: '500',
+		color: theme.colors.major
+	},
+	Link__site: {
+		fontSize: 13,
+		fontWeight: '400',
+		color: theme.colors.mutedText
+	},
+	Link__url: {
+		flex: 1,
+		paddingVertical: 4,
+		fontSize: 16,
+		fontWeight: '400',
+		color: theme.colors.primary,
+		textDecorationLine: 'underline'
 	}
 }))

@@ -19,6 +19,7 @@ import ExpandableBlock from './variants/ExpandableBlock'
 import ExpandableHeadingBlock from './variants/ExpandableHeadingBlock'
 import HeadingBlock from './variants/HeadingBlock'
 import ImageBlock from './variants/ImageBlock'
+import LinkBlock from './variants/LinkBlock'
 import OrderedBlock from './variants/OrderedBlock'
 import ParagraphBlock from './variants/ParagraphBlock'
 import StopwatchBlock from './variants/StopwatchBlock'
@@ -183,6 +184,20 @@ export default function BlockNode({
 		case 'img':
 			content = (
 				<ImageBlock
+					data={data}
+					inputRefs={inputRefs}
+					onAddAfter={(textAfterCursor) =>
+						onAddAfter?.(data.id, textAfterCursor)
+					}
+					onRemove={() => onRemove?.(data.id)}
+					pendingFocusId={pendingFocusId}
+				/>
+			)
+			break
+
+		case 'lnk':
+			content = (
+				<LinkBlock
 					data={data}
 					inputRefs={inputRefs}
 					onAddAfter={(textAfterCursor) =>
