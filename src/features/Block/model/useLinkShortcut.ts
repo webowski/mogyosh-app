@@ -21,20 +21,44 @@ export function getLinkHostname(url: string): string {
 		.replace(/^www\./i, '')
 }
 
+async function fetchJson(requestUrl: string) {
+	const response = await fetch(requestUrl)
+	if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+	return response.json()
+}
+
 async function fetchLinkShortcut(url: string): Promise<LinkShortcut> {
 	const hostname = getLinkHostname(url)
 	const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=64`
+	const encodedUrl = encodeURIComponent(url)
 
-	const response = await fetch(
-		`https://api.microlink.io/?url=${encodeURIComponent(url)}`
+	// 1. oEmbed (YouTube, Vimeo, etc.)
+	try {
+		const oEmbedJson = await fetchJson(
+			`https://noembed.com/embed?url=${encodedUrl}`
+		)
+		if (oEmbedJson.title) {
+			return {
+				title: oEmbedJson.title,
+				siteName: oEmbedJson.provider_name ?? hostname,
+				faviconUrl
+			}
+		}
+	} catch (error) {
+		console.warn('oEmbed preview failed:', error)
+	}
+
+	// 2. Generic page metadata
+	const microlinkJson = await fetchJson(
+		`https://api.microlink.io/?url=${encodedUrl}`
 	)
-	if (!response.ok) throw new Error(`Link preview failed: ${response.status}`)
-
-	const json = await response.json()
+	if (microlinkJson.status !== 'success') {
+		throw new Error('Microlink preview failed')
+	}
 
 	return {
-		title: json.data?.title ?? null,
-		siteName: json.data?.publisher ?? hostname,
+		title: microlinkJson.data?.title ?? null,
+		siteName: microlinkJson.data?.publisher ?? hostname,
 		faviconUrl
 	}
 }
