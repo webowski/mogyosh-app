@@ -17,6 +17,7 @@ import { useUnistyles } from 'react-native-unistyles'
 import { useAuthStore } from '@/features/Auth/model/auth.store'
 import type { BlockInputRefsMap, BlockProps } from '@/shared/domain/block'
 import Checkbox from '@/shared/ui/Checkbox'
+import { prepareBlockImage } from '../model/prepareBlockImage'
 import { useBlockLogic } from '../model/useBlockLogic'
 import { useUpdateBlock } from '../model/useUpdateBlock'
 import { uploadBlockImage } from '../repository/blockImage.api'
@@ -103,12 +104,21 @@ export default function ImageBlock({
 
 			setIsUploading(true)
 			try {
+				const preparedImage = await prepareBlockImage({
+					localUri: asset.uri,
+					width: asset.width,
+					height: asset.height,
+					mimeType: asset.mimeType,
+					fileName: asset.fileName,
+					fileSize: asset.fileSize
+				})
+
 				const publicUrl = await uploadBlockImage({
 					userId,
 					blockId: data.id,
-					localUri: asset.uri,
-					mimeType: asset.mimeType,
-					fileName: asset.fileName
+					localUri: preparedImage.uri,
+					mimeType: preparedImage.mimeType,
+					fileName: preparedImage.fileName
 				})
 				saveImageUrl(publicUrl)
 			} catch (error) {
