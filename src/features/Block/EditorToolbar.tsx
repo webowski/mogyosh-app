@@ -1,7 +1,15 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Platform, Pressable, Text, View } from 'react-native'
+import {
+	Alert,
+	ScrollView as NativeScrollView,
+	Platform,
+	Pressable,
+	Text,
+	useWindowDimensions,
+	View
+} from 'react-native'
 import { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { ScrollView } from 'react-native-gesture-handler'
 import {
@@ -221,6 +229,11 @@ export default function EditorToolbar() {
 	const insets = useSafeAreaInsets()
 
 	const { height: keyboardHeight } = useKeyboardState()
+	const { height: windowHeight } = useWindowDimensions()
+
+	const typeMenuBottomOffset =
+		STYLE_VARS.editorToolbarHeight + Math.max(keyboardHeight, insets.bottom)
+	const typeMenuMaxHeight = windowHeight - typeMenuBottomOffset - insets.top - 8
 
 	const [blockTypeMenuMode, setBlockTypeMenuMode] = useState<
 		'change' | 'add' | null
@@ -516,34 +529,36 @@ export default function EditorToolbar() {
 					style={[
 						styles.TypeMenu,
 						{
-							bottom:
-								STYLE_VARS.editorToolbarHeight +
-								Math.max(keyboardHeight, insets.bottom)
+							bottom: typeMenuBottomOffset,
+							maxHeight: typeMenuMaxHeight
 						}
 					]}
 				>
-					{BLOCK_TYPE_OPTIONS.map((option) => (
-						<Pressable
-							key={option.type}
-							style={[
-								styles.TypeMenu__row,
-								option.type === focusedBlock?.type && styles.TypeMenu_row_active
-							]}
-							onPress={() => {
-								handleSelectBlockType(option.type)
-								closeBlockTypeMenu()
-							}}
-						>
-							<MaterialDesignIcons
-								name={option.icon}
-								size={20}
-								color={theme.colors.major}
-							/>
-							<Text style={styles.TypeMenu__label}>
-								{t(`blockTypes.${option.label}`)}
-							</Text>
-						</Pressable>
-					))}
+					<NativeScrollView keyboardShouldPersistTaps='always'>
+						{BLOCK_TYPE_OPTIONS.map((option) => (
+							<Pressable
+								key={option.type}
+								style={[
+									styles.TypeMenu__row,
+									option.type === focusedBlock?.type &&
+										styles.TypeMenu_row_active
+								]}
+								onPress={() => {
+									handleSelectBlockType(option.type)
+									closeBlockTypeMenu()
+								}}
+							>
+								<MaterialDesignIcons
+									name={option.icon}
+									size={20}
+									color={theme.colors.major}
+								/>
+								<Text style={styles.TypeMenu__label}>
+									{t(`blockTypes.${option.label}`)}
+								</Text>
+							</Pressable>
+						))}
+					</NativeScrollView>
 				</Animated.View>
 			</OverKeyboardView>
 		</>
