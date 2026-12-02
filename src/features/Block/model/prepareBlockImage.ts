@@ -6,8 +6,8 @@ import {
 
 const MAX_IMAGE_DIMENSION = 1920
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
-const INITIAL_JPEG_QUALITY = 0.85
-const MIN_JPEG_QUALITY = 0.4
+const INITIAL_WEBP_QUALITY = 0.85
+const MIN_WEBP_QUALITY = 0.4
 const QUALITY_STEP = 0.1
 
 export type PreparedBlockImage = {
@@ -42,7 +42,7 @@ function getResizeTarget(
 	}
 }
 
-async function saveAsJpeg(
+async function saveAsWebp(
 	sourceUri: string,
 	quality: number,
 	resizeTarget?: { width: number; height: number }
@@ -55,14 +55,14 @@ async function saveAsJpeg(
 
 	const renderedImage = await context.renderAsync()
 	return renderedImage.saveAsync({
-		format: SaveFormat.JPEG,
+		format: SaveFormat.WEBP,
 		compress: quality
 	})
 }
 
 /**
  * Ensures image fits within 1920x1920 and is at most 5 MB.
- * Resizes first if needed, then reduces JPEG quality until size limit is met.
+ * Always outputs WebP. Resizes first if needed, then reduces quality until size limit is met.
  */
 export async function prepareBlockImage(params: {
 	localUri: string
@@ -85,14 +85,14 @@ export async function prepareBlockImage(params: {
 		? getResizeTarget(sourceWidth, sourceHeight)
 		: undefined
 
-	let quality = INITIAL_JPEG_QUALITY
-	let result = await saveAsJpeg(sourceUri, quality, resizeTarget)
+	let quality = INITIAL_WEBP_QUALITY
+	let result = await saveAsWebp(sourceUri, quality, resizeTarget)
 	let byteSize = await getUriByteSize(result.uri)
 
 	// If still over 5 MB, step down quality until under limit or min quality.
-	while (byteSize > MAX_IMAGE_BYTES && quality > MIN_JPEG_QUALITY + 0.001) {
-		quality = Math.max(MIN_JPEG_QUALITY, quality - QUALITY_STEP)
-		result = await saveAsJpeg(sourceUri, quality, resizeTarget)
+	while (byteSize > MAX_IMAGE_BYTES && quality > MIN_WEBP_QUALITY + 0.001) {
+		quality = Math.max(MIN_WEBP_QUALITY, quality - QUALITY_STEP)
+		result = await saveAsWebp(sourceUri, quality, resizeTarget)
 		byteSize = await getUriByteSize(result.uri)
 	}
 
@@ -108,13 +108,13 @@ export async function prepareBlockImage(params: {
 			result.height > MAX_IMAGE_DIMENSION
 		) {
 			const forcedTarget = getResizeTarget(result.width, result.height)
-			quality = INITIAL_JPEG_QUALITY
-			result = await saveAsJpeg(sourceUri, quality, forcedTarget)
+			quality = INITIAL_WEBP_QUALITY
+			result = await saveAsWebp(sourceUri, quality, forcedTarget)
 			byteSize = await getUriByteSize(result.uri)
 
-			while (byteSize > MAX_IMAGE_BYTES && quality > MIN_JPEG_QUALITY + 0.001) {
-				quality = Math.max(MIN_JPEG_QUALITY, quality - QUALITY_STEP)
-				result = await saveAsJpeg(sourceUri, quality, forcedTarget)
+			while (byteSize > MAX_IMAGE_BYTES && quality > MIN_WEBP_QUALITY + 0.001) {
+				quality = Math.max(MIN_WEBP_QUALITY, quality - QUALITY_STEP)
+				result = await saveAsWebp(sourceUri, quality, forcedTarget)
 				byteSize = await getUriByteSize(result.uri)
 			}
 		}
@@ -126,8 +126,8 @@ export async function prepareBlockImage(params: {
 
 	return {
 		uri: result.uri,
-		mimeType: 'image/jpeg',
-		fileName: `${baseName}.jpg`,
+		mimeType: 'image/webp',
+		fileName: `${baseName}.webp`,
 		width: result.width,
 		height: result.height,
 		byteSize

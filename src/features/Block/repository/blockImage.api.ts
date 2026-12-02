@@ -6,6 +6,10 @@ function getFileExtension(
 	mimeType: string | null | undefined,
 	fileName?: string | null
 ): string {
+	if (mimeType === 'image/webp' || fileName?.toLowerCase().endsWith('.webp')) {
+		return 'webp'
+	}
+
 	if (fileName) {
 		const parts = fileName.split('.')
 		if (parts.length > 1) {
