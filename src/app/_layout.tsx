@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 
-import { useAuth } from '@/features/Auth/model/useAuth'
+import { useAuth, useAuthBootstrap } from '@/features/Auth/model/useAuth'
 import Header from '@/features/Header/Header'
 import { useNavStore } from '@/features/Navigation/model/navStore'
 import { useOnboardingStore } from '@/features/Onboarding/model/onboarding.store'
@@ -27,6 +27,8 @@ SplashScreen.setOptions({
 // }
 
 export default function RootLayout() {
+	useAuthBootstrap()
+
 	const { theme, rt } = useUnistyles()
 	const { t } = useTranslation()
 	const { isAuthenticated, isLoading, errorKind, refreshSession } = useAuth()

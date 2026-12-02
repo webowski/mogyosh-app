@@ -1,9 +1,6 @@
-import type { Session } from '@supabase/supabase-js'
-import * as Linking from 'expo-linking'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import {
-	createSessionFromUrl,
 	getSession,
 	signInWithEmail,
 	signInWithGoogle,
@@ -16,100 +13,72 @@ import {
 	getAuthErrorKind
 } from '@/shared/lib/getAuthErrorKind'
 import { Alert } from 'react-native'
+import { useAuthStore } from './auth.store'
 
-export function useAuth() {
-	const [session, setSession] = useState<Session | null>(null)
-	const [isLoading, setIsLoading] = useState(true)
-	const [errorKind, setErrorKind] = useState<AuthErrorKind | null>(null)
+async function refreshAuthSession() {
+	try {
+		// 1. Читаем сессию из storage (не бросает AuthSessionMissingError)
+		const currentSession = await getSession()
+		console.log('SESSION', currentSession?.user?.email)
 
-	const refreshSession = useCallback(async () => {
-		try {
-			// 1. Читаем сессию из storage (не бросает AuthSessionMissingError)
-			const currentSession = await getSession()
-			console.log('SESSION', currentSession?.user?.email)
-
-			if (!currentSession) {
-				// Нет сессии — нормальное состояние для незалогиненного пользователя
-				setSession(null)
-				setErrorKind(null)
-				return
-			}
-
-			// 2. Сессия есть — пробуем обновить токен
-			const { data, error } = await supabaseClient.auth.refreshSession()
-
-			if (error) {
-				// Сессия была в storage, но refresh не удался (истекла / отозвана)
-				setSession(null)
-				setErrorKind(getAuthErrorKind(error))
-				return
-			}
-
-			console.log('SESSION', data.session?.user?.email)
-			setSession(data.session)
-			setErrorKind(null)
-		} catch (error) {
-			setSession(null)
-			setErrorKind(getAuthErrorKind(error))
-		} finally {
-			setIsLoading(false)
+		if (!currentSession) {
+			// Нет сессии — нормальное состояние для незалогиненного пользователя
+			useAuthStore.setState({ session: null, errorKind: null })
+			return
 		}
-	}, [])
 
+		// 2. Сессия есть — пробуем обновить токен
+		const { data, error } = await supabaseClient.auth.refreshSession()
+
+		if (error) {
+			// Сессия была в storage, но refresh не удался (истекла / отозвана)
+			useAuthStore.setState({
+				session: null,
+				errorKind: getAuthErrorKind(error)
+			})
+			return
+		}
+
+		console.log('SESSION', data.session?.user?.email)
+		useAuthStore.setState({ session: data.session, errorKind: null })
+	} catch (error) {
+		useAuthStore.setState({ session: null, errorKind: getAuthErrorKind(error) })
+	} finally {
+		useAuthStore.setState({ isLoading: false })
+	}
+}
+
+// Must be called exactly once, in the root layout
+export function useAuthBootstrap() {
 	useEffect(() => {
-		refreshSession()
+		refreshAuthSession()
 
 		const {
 			data: { subscription }
 		} = supabaseClient.auth.onAuthStateChange((_event, nextSession) => {
-			setSession(nextSession)
-			setIsLoading(false)
+			useAuthStore.setState({ session: nextSession, isLoading: false })
 		})
 
 		return () => {
 			subscription.unsubscribe()
 		}
-	}, [refreshSession])
+	}, [])
 
 	// Deep link (magic link / OAuth callback)
-	useEffect(() => {
-		const isAuthCallbackUrl = (url: string) => {
-			// Ignore expo-development-client and similar launch URLs
-			if (url.includes('expo-development-client')) {
-				return false
-			}
-			// Only process URLs that look like OAuth / magic-link callbacks
-			return (
-				url.includes('access_token=') ||
-				url.includes('refresh_token=') ||
-				url.includes('code=') ||
-				url.includes('error=')
-			)
-		}
+	// PASTE the existing deep link useEffect here unchanged, except:
+	// setErrorKind(getAuthErrorKind(error))
+	// becomes
+	// useAuthStore.setState({ errorKind: getAuthErrorKind(error) })
+}
 
-		const handleUrl = async (url: string | null) => {
-			if (!url) return
-			if (!isAuthCallbackUrl(url)) return
+export function useAuth() {
+	const session = useAuthStore((state) => state.session)
+	const isLoading = useAuthStore((state) => state.isLoading)
+	const errorKind = useAuthStore((state) => state.errorKind)
 
-			try {
-				await createSessionFromUrl(url)
-			} catch (error) {
-				Alert.alert(
-					'Deep link auth error',
-					String(error instanceof Error ? error.message : error)
-				)
-				setErrorKind(getAuthErrorKind(error))
-			}
-		}
-
-		Linking.getInitialURL().then(handleUrl)
-
-		const subscription = Linking.addEventListener('url', (event) => {
-			handleUrl(event.url)
-		})
-
-		return () => subscription.remove()
-	}, [])
+	const setErrorKind = (nextErrorKind: AuthErrorKind | null) => {
+		useAuthStore.setState({ errorKind: nextErrorKind })
+	}
 
 	const loginWithEmail = async (email: string) => {
 		setErrorKind(null)
@@ -148,7 +117,7 @@ export function useAuth() {
 
 	const logout = async () => {
 		await signOut()
-		setSession(null)
+		useAuthStore.setState({ session: null })
 	}
 
 	return {
@@ -160,6 +129,6 @@ export function useAuth() {
 		loginWithGoogle,
 		loginWithYandex,
 		logout,
-		refreshSession
+		refreshSession: refreshAuthSession
 	}
 }
