@@ -92,6 +92,13 @@
           "defaultChannel": "task-reminders"
         }
       ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos to attach images to blocks.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to attach photos to blocks."
+        }
+      ],
       "expo-web-browser",
       "expo-status-bar",
       "@react-native-vector-icons/material-design-icons"

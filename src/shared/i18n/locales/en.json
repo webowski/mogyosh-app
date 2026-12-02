@@ -139,7 +139,18 @@
 		"Start value": "Start value",
 		"Current value": "Current value",
 		"Repetitions": "Repetitions",
-		"Image URL placeholder": "Paste image URL"
+		"Image URL placeholder": "Paste image URL",
+		"Image add": "Add image",
+		"Image from library": "From library",
+		"Image from camera": "Take photo",
+		"Image from URL": "Paste URL",
+		"Image uploading": "Uploading…",
+		"Image upload error": "Upload failed",
+		"Image upload failed": "Could not upload the image. Try again.",
+		"Image auth required": "Sign in to upload images.",
+		"Image permission title": "Permission required",
+		"Image library permission denied": "Allow photo library access to attach images.",
+		"Image camera permission denied": "Allow camera access to take photos."
 	},
 	"blockTypes": {
 		"Paragraph": "Paragraph",

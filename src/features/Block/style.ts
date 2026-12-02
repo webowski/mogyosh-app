@@ -275,5 +275,36 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		width: '100%',
 		aspectRatio: 16 / 9,
 		borderRadius: 6
+	},
+	Image__editorColumn: {
+		flex: 1,
+		gap: 8
+	},
+	Image__actions: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		gap: 8
+	},
+	Image__actionButton: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 6,
+		paddingHorizontal: 10,
+		paddingVertical: 8,
+		borderRadius: 6,
+		backgroundColor: theme.colors.surface,
+		borderWidth: 1,
+		borderColor:
+			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent'
+	},
+	Image__actionLabel: {
+		fontSize: 13,
+		fontWeight: '500',
+		color: theme.colors.major
+	},
+	Image__statusText: {
+		fontSize: 14,
+		fontWeight: '500',
+		color: theme.colors.minor
 	}
 }))

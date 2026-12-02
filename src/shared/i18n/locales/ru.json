@@ -122,7 +122,18 @@
 		"Start value": "Начальное значение",
 		"Current value": "Текущее значение",
 		"Repetitions": "Количество повторений",
-		"Image URL placeholder": "Вставьте URL изображения"
+		"Image URL placeholder": "Вставьте URL изображения",
+		"Image add": "Добавить изображение",
+		"Image from library": "Из галереи",
+		"Image from camera": "Сделать фото",
+		"Image from URL": "Вставить URL",
+		"Image uploading": "Загрузка…",
+		"Image upload error": "Ошибка загрузки",
+		"Image upload failed": "Не удалось загрузить изображение. Попробуйте ещё раз.",
+		"Image auth required": "Войдите в аккаунт, чтобы загружать изображения.",
+		"Image permission title": "Нужно разрешение",
+		"Image library permission denied": "Разрешите доступ к галерее, чтобы прикреплять изображения.",
+		"Image camera permission denied": "Разрешите доступ к камере, чтобы делать фото."
 	},
 	"blockTypes": {
 		"Paragraph": "Параграф",
