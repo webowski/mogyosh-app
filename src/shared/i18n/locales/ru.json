@@ -121,7 +121,8 @@
 		"Goal": "Цель",
 		"Start value": "Начальное значение",
 		"Current value": "Текущее значение",
-		"Repetitions": "Количество повторений"
+		"Repetitions": "Количество повторений",
+		"Image URL placeholder": "Вставьте URL изображения"
 	},
 	"blockTypes": {
 		"Paragraph": "Параграф",
@@ -138,7 +139,8 @@
 		"Expandable Heading 4": "Раскрываемый заголовок 4",
 		"Timer": "Таймер",
 		"Stopwatch": "Секундомер",
-		"Counter": "Счётчик"
+		"Counter": "Счётчик",
+		"Image": "Изображение"
 	},
 	"units": {
 		"reps": "пвт.",

@@ -138,7 +138,8 @@
 		"Goal": "Goal",
 		"Start value": "Start value",
 		"Current value": "Current value",
-		"Repetitions": "Repetitions"
+		"Repetitions": "Repetitions",
+		"Image URL placeholder": "Paste image URL"
 	},
 	"blockTypes": {
 		"Paragraph": "Paragraph",
@@ -155,7 +156,8 @@
 		"Expandable Heading 4": "Expandable Heading 4",
 		"Timer": "Timer",
 		"Stopwatch": "Stopwatch",
-		"Counter": "Counter"
+		"Counter": "Counter",
+		"Image": "Image"
 	},
 	"units": {
 		"reps": "reps",

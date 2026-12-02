@@ -18,6 +18,7 @@ import CounterBlock from './variants/CounterBlock'
 import ExpandableBlock from './variants/ExpandableBlock'
 import ExpandableHeadingBlock from './variants/ExpandableHeadingBlock'
 import HeadingBlock from './variants/HeadingBlock'
+import ImageBlock from './variants/ImageBlock'
 import OrderedBlock from './variants/OrderedBlock'
 import ParagraphBlock from './variants/ParagraphBlock'
 import StopwatchBlock from './variants/StopwatchBlock'
@@ -169,6 +170,20 @@ export default function BlockNode({
 				<CounterBlock
 					data={data}
 					// depth={depth}
+					inputRefs={inputRefs}
+					onAddAfter={(textAfterCursor) =>
+						onAddAfter?.(data.id, textAfterCursor)
+					}
+					onRemove={() => onRemove?.(data.id)}
+					pendingFocusId={pendingFocusId}
+				/>
+			)
+			break
+
+		case 'img':
+			content = (
+				<ImageBlock
+					data={data}
 					inputRefs={inputRefs}
 					onAddAfter={(textAfterCursor) =>
 						onAddAfter?.(data.id, textAfterCursor)

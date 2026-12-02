@@ -87,7 +87,8 @@ const BLOCK_TYPE_OPTIONS: {
 	},
 	{ type: 't', icon: 'timer', label: 'Timer' },
 	{ type: 'sw', icon: 'timer-stop', label: 'Stopwatch' },
-	{ type: 'c', icon: 'counter', label: 'Counter' }
+	{ type: 'c', icon: 'counter', label: 'Counter' },
+	{ type: 'img', icon: 'image-outline', label: 'Image' }
 ]
 
 export default function EditorToolbar() {

@@ -234,5 +234,46 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 
 	Block__checkbox: {
 		marginTop: 3
+	},
+
+	Image: {
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: 8,
+		paddingVertical: 4
+	},
+	Image__editor: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 10,
+		minHeight: 72,
+		paddingHorizontal: 12,
+		paddingVertical: 10,
+		backgroundColor: theme.colors.surface,
+		borderWidth: 1,
+		borderColor:
+			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
+		borderRadius: 6,
+		borderStyle: 'dashed'
+	},
+	Image__urlInput: {
+		flex: 1,
+		padding: 0,
+		margin: 0,
+		fontSize: 15,
+		fontWeight: '400',
+		color: theme.colors.major
+	},
+	Image__preview: {
+		flex: 1,
+		overflow: 'hidden',
+		borderRadius: 6,
+		backgroundColor: theme.colors.surface
+	},
+	Image__media: {
+		width: '100%',
+		aspectRatio: 16 / 9,
+		borderRadius: 6
 	}
 }))
