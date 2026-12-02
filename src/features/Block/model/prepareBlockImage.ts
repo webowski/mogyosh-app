@@ -7,7 +7,7 @@ import {
 const MAX_IMAGE_DIMENSION = 1920
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024 // 5 MB
 const INITIAL_WEBP_QUALITY = 0.85
-const MIN_WEBP_QUALITY = 0.4
+const MIN_WEBP_QUALITY = 0.6
 const QUALITY_STEP = 0.1
 
 export type PreparedBlockImage = {
