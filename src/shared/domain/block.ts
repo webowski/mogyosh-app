@@ -146,17 +146,16 @@ export type BlockInputRef =
 
 export type BlockInputRefsMap = Map<BlockId, React.RefObject<BlockInputRef>>
 
-export type StatsBlockEntry = {
+export type StatsTextItem = {
+	kind: 'text'
+	block: BlockEntity
+}
+
+export type StatsChartItem = {
+	kind: 'chart'
 	block: BlockEntity
 	series: { date: Date; value: number }[]
 }
 
-export type StatsSection = {
-	/**
-	 * in_stats heading or paragraph that labels this section.
-	 * null — ungrouped root bucket
-	 */
-	sectionBlock: BlockEntity | null
-	entries: StatsBlockEntry[]
-	childSections: StatsSection[]
-}
+/** Flat Progress row in document order */
+export type StatsItem = StatsTextItem | StatsChartItem

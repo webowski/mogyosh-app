@@ -3,11 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 
 import { selectBlocks, useBlockStore } from '@/features/Block/model/block.store'
 import { useBlocks } from '@/features/Block/model/useBlocks'
-import type {
-	BlockEntity,
-	StatsBlockEntry,
-	StatsSection
-} from '@/shared/domain/block'
+import type { BlockEntity, StatsItem } from '@/shared/domain/block'
 import type { TaskId } from '@/shared/domain/ids'
 import { getBlockStatSeries } from './blockStatSeries'
 
@@ -25,8 +21,8 @@ const HEADING_TYPES = new Set([
 const isHeadingBlock = (block: BlockEntity): boolean =>
 	HEADING_TYPES.has(block.type)
 
-/** Blocks that only label a section on Progress (no chart) */
-const isStatsSectionBlock = (block: BlockEntity): boolean => {
+/** Text-only Progress rows: headings and paragraphs with in_stats */
+const isStatsTextBlock = (block: BlockEntity): boolean => {
 	if (block.settings?.in_stats !== true) return false
 	return isHeadingBlock(block) || block.type === 'p'
 }
@@ -40,141 +36,62 @@ const compareSortOrder = (first: BlockEntity, second: BlockEntity): number => {
 }
 
 /**
- * Builds a tree of stats sections.
- * Each in_stats heading can nest under a parent in_stats heading
- * (e.g. h1e → h2e → counter chart).
+ * Depth-first order matching the task editor tree
+ * (siblings ordered by sort_order).
  */
-const buildStatsSections = (blocks: BlockEntity[]): StatsSection[] => {
-	const blockById = new Map(blocks.map((block) => [block.id, block]))
+const getBlocksInDocumentOrder = (blocks: BlockEntity[]): BlockEntity[] => {
+	const getChildren = (parentId: string | null): BlockEntity[] =>
+		blocks
+			.filter((block) => (block.parent_id ?? null) === parentId)
+			.sort(compareSortOrder)
 
-	const findNearestStatsSectionAncestor = (
-		block: BlockEntity
-	): BlockEntity | null => {
-		let currentParentId = block.parent_id ?? null
-
-		while (currentParentId != null) {
-			const parentBlock = blockById.get(currentParentId)
-			if (!parentBlock) break
-
-			if (isStatsSectionBlock(parentBlock)) {
-				return parentBlock
-			}
-
-			currentParentId = parentBlock.parent_id ?? null
+	const walk = (parentId: string | null): BlockEntity[] => {
+		const orderedBlocks: BlockEntity[] = []
+		for (const block of getChildren(parentId)) {
+			orderedBlocks.push(block)
+			orderedBlocks.push(...walk(block.id))
 		}
-
-		return null
+		return orderedBlocks
 	}
 
-	const entriesWithSeries: StatsBlockEntry[] = blocks
-		.filter((block) => block.settings?.in_stats === true)
-		.filter((block) => !isStatsSectionBlock(block))
-		.map((block) => ({
-			block,
-			series: getBlockStatSeries(block)
-		}))
-		.filter((entry) => entry.series.length > 0)
-		.sort((first, second) => compareSortOrder(first.block, second.block))
+	return walk(null)
+}
 
-	const usedSectionBlockById = new Map<string, BlockEntity>()
+/**
+ * Flat Progress list in document order:
+ * in_stats heading/paragraph → text row
+ * in_stats counter/timer/stopwatch with series → chart row
+ */
+const buildStatsItems = (blocks: BlockEntity[]): StatsItem[] => {
+	const orderedBlocks = getBlocksInDocumentOrder(blocks)
+	const statsItems: StatsItem[] = []
 
-	for (const entry of entriesWithSeries) {
-		let currentSectionBlock = findNearestStatsSectionAncestor(entry.block)
-		while (currentSectionBlock != null) {
-			usedSectionBlockById.set(currentSectionBlock.id, currentSectionBlock)
-			currentSectionBlock = findNearestStatsSectionAncestor(currentSectionBlock)
+	for (const block of orderedBlocks) {
+		if (block.settings?.in_stats !== true) continue
+
+		if (isStatsTextBlock(block)) {
+			statsItems.push({ kind: 'text', block })
+			continue
 		}
-	}
 
-	// Standalone in_stats paragraphs/headings with no chart descendants
-	// still appear as text-only sections
-	for (const block of blocks) {
-		if (!isStatsSectionBlock(block)) continue
-		if (usedSectionBlockById.has(block.id)) continue
-		usedSectionBlockById.set(block.id, block)
-
-		let currentSectionBlock = findNearestStatsSectionAncestor(block)
-		while (currentSectionBlock != null) {
-			usedSectionBlockById.set(currentSectionBlock.id, currentSectionBlock)
-			currentSectionBlock = findNearestStatsSectionAncestor(currentSectionBlock)
+		const series = getBlockStatSeries(block)
+		if (series.length > 0) {
+			statsItems.push({ kind: 'chart', block, series })
 		}
 	}
 
-	const sectionByBlockId = new Map<string | null, StatsSection>()
-
-	const ensureSection = (sectionBlock: BlockEntity | null): StatsSection => {
-		const key = sectionBlock?.id ?? null
-		let section = sectionByBlockId.get(key)
-		if (!section) {
-			section = { sectionBlock, entries: [], childSections: [] }
-			sectionByBlockId.set(key, section)
-		}
-		return section
-	}
-
-	ensureSection(null)
-
-	for (const sectionBlock of usedSectionBlockById.values()) {
-		ensureSection(sectionBlock)
-	}
-
-	for (const entry of entriesWithSeries) {
-		const nearestSectionBlock = findNearestStatsSectionAncestor(entry.block)
-		ensureSection(nearestSectionBlock).entries.push(entry)
-	}
-
-	for (const sectionBlock of usedSectionBlockById.values()) {
-		const parentSectionBlock = findNearestStatsSectionAncestor(sectionBlock)
-		const parentSection = ensureSection(parentSectionBlock)
-		const childSection = ensureSection(sectionBlock)
-
-		if (!parentSection.childSections.includes(childSection)) {
-			parentSection.childSections.push(childSection)
-		}
-	}
-
-	const sortSectionContents = (section: StatsSection) => {
-		section.entries.sort((first, second) =>
-			compareSortOrder(first.block, second.block)
-		)
-		section.childSections.sort((first, second) => {
-			if (first.sectionBlock == null || second.sectionBlock == null) return 0
-			return compareSortOrder(first.sectionBlock, second.sectionBlock)
-		})
-		for (const childSection of section.childSections) {
-			sortSectionContents(childSection)
-		}
-	}
-
-	const rootSection = ensureSection(null)
-	sortSectionContents(rootSection)
-
-	const topLevelSections: StatsSection[] = []
-
-	if (rootSection.entries.length > 0) {
-		topLevelSections.push({
-			sectionBlock: null,
-			entries: rootSection.entries,
-			childSections: []
-		})
-	}
-
-	topLevelSections.push(...rootSection.childSections)
-
-	return topLevelSections
+	return statsItems
 }
 
 export const useStatsBlocks = (taskId: TaskId | null) => {
-	// Shares ['blocks', taskId] cache with the editor; hydrates the store
 	const { isLoading } = useBlocks(taskId)
 
 	const blocks = useBlockStore(useShallow(selectBlocks(taskId)))
 
-	const data = useMemo(() => buildStatsSections(blocks), [blocks])
+	const data = useMemo(() => buildStatsItems(blocks), [blocks])
 
 	return {
 		data,
-		// Keep showing previous store data while a background refetch runs
 		isLoading: isLoading && blocks.length === 0
 	}
 }

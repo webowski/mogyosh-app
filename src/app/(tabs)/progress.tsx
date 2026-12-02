@@ -1,7 +1,7 @@
 import { ScrollView, Text, View } from 'react-native'
 
 import { useStatsBlocks } from '@/features/BlockState/model/useStatsBlocks'
-import { BlockType, StatsSection } from '@/shared/domain/block'
+import type { BlockType } from '@/shared/domain/block'
 import { useTaskStore } from '@/shared/model/task.store'
 import { staticStyles } from '@/shared/styles/common'
 import { textStyles } from '@/shared/styles/text'
@@ -28,47 +28,9 @@ const getSectionTextStyle = (blockType: BlockType) => {
 	}
 }
 
-type StatsSectionViewProps = {
-	section: StatsSection
-	depth: number
-}
-
-function StatsSectionView({ section, depth }: StatsSectionViewProps) {
-	const sectionKey = section.sectionBlock?.id ?? `ungrouped-${depth}`
-
-	return (
-		<View key={sectionKey} style={{ marginBottom: depth === 0 ? 24 : 16 }}>
-			{section.sectionBlock != null && (
-				<Text
-					style={[
-						getSectionTextStyle(section.sectionBlock.type),
-						{ marginBottom: 12 }
-					]}
-				>
-					{section.sectionBlock.text_content}
-				</Text>
-			)}
-
-			{section.entries.map(({ block, series }) => (
-				<View key={block.id} style={{ marginBottom: 12 }}>
-					<Chart valuesData={series} blockData={block} />
-				</View>
-			))}
-
-			{section.childSections.map((childSection) => (
-				<StatsSectionView
-					key={childSection.sectionBlock?.id ?? `child-${depth}`}
-					section={childSection}
-					depth={depth + 1}
-				/>
-			))}
-		</View>
-	)
-}
-
 export default function ProgressScreen() {
 	const selectedTaskId = useTaskStore((state) => state.selectedTaskId)
-	const { data: statsSections, isLoading } = useStatsBlocks(selectedTaskId)
+	const { data: statsItems, isLoading } = useStatsBlocks(selectedTaskId)
 
 	if (!selectedTaskId) return null
 	if (isLoading) return null
@@ -79,13 +41,27 @@ export default function ProgressScreen() {
 			contentContainerStyle={staticStyles.ScrollBox__inner}
 			overScrollMode='never'
 		>
-			{statsSections?.map((section) => (
-				<StatsSectionView
-					key={section.sectionBlock?.id ?? 'ungrouped'}
-					section={section}
-					depth={0}
-				/>
-			))}
+			{statsItems?.map((item) => {
+				if (item.kind === 'text') {
+					return (
+						<Text
+							key={item.block.id}
+							style={[
+								getSectionTextStyle(item.block.type),
+								{ marginBottom: 12 }
+							]}
+						>
+							{item.block.text_content}
+						</Text>
+					)
+				}
+
+				return (
+					<View key={item.block.id} style={{ marginBottom: 12 }}>
+						<Chart valuesData={item.series} blockData={item.block} />
+					</View>
+				)
+			})}
 		</ScrollView>
 	)
 }
