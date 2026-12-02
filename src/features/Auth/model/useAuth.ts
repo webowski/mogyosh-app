@@ -25,7 +25,9 @@ export function useAuth() {
 	const refreshSession = useCallback(async () => {
 		try {
 			// 1. Читаем сессию из storage (не бросает AuthSessionMissingError)
+			console.log('auth: getSession start')
 			const currentSession = await getSession()
+			console.log('auth: getSession done')
 			console.log('SESSION', currentSession?.user?.email)
 
 			if (!currentSession) {
@@ -36,7 +38,9 @@ export function useAuth() {
 			}
 
 			// 2. Сессия есть — пробуем обновить токен
+			console.log('auth: refreshSession start')
 			const { data, error } = await supabaseClient.auth.refreshSession()
+			console.log('auth: refreshSession done', error?.message)
 
 			if (error) {
 				// Сессия была в storage, но refresh не удался (истекла / отозвана)
@@ -52,6 +56,7 @@ export function useAuth() {
 			setSession(null)
 			setErrorKind(getAuthErrorKind(error))
 		} finally {
+			console.log('auth: finally')
 			setIsLoading(false)
 		}
 	}, [])

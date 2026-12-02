@@ -74,7 +74,8 @@ if (Platform.OS !== 'web') {
 	}
 
 	// Start immediately — app is already active on first load
-	handleAppStateChange('active')
+	// handleAppStateChange('active')
+	supabaseClient.auth.startAutoRefresh()
 
 	AppState.addEventListener('change', handleAppStateChange)
 }
