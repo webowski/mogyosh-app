@@ -10,6 +10,7 @@ import type {
 	BlockProps,
 	LinkViewMode
 } from '@/shared/domain/block'
+import { textStyles } from '@/shared/styles/text'
 import Checkbox from '@/shared/ui/Checkbox'
 import { useBlockLogic } from '../model/useBlockLogic'
 import {
@@ -141,19 +142,33 @@ export default function LinkBlock({
 					onPress={handleOpenLink}
 					onLongPress={handleOpenMenu}
 				>
-					<Image
-						source={{ uri: faviconUrl }}
-						style={blockStyles.Link__favicon}
-						contentFit='contain'
-					/>
-					<View style={blockStyles.Link__info}>
-						<Text style={blockStyles.Link__title} numberOfLines={1}>
-							{shortcut?.title ?? hostname}
-						</Text>
-						<Text style={blockStyles.Link__site} numberOfLines={1}>
+					<Text
+						style={[
+							blockStyles.Link__info,
+							{ lineHeight: textStyles.p.lineHeight }
+						]}
+						numberOfLines={2}
+					>
+						<Image
+							source={{ uri: faviconUrl }}
+							style={blockStyles.Link__favicon}
+							contentFit='contain'
+						/>
+						{'  '}
+						<Text
+							style={[blockStyles.Link__site, textStyles.p]}
+							numberOfLines={1}
+						>
 							{shortcut?.siteName ?? hostname}
 						</Text>
-					</View>
+						{'  '}
+						<Text
+							style={[blockStyles.Link__title, textStyles.p]}
+							numberOfLines={1}
+						>
+							{shortcut?.title ?? hostname}
+						</Text>
+					</Text>
 				</Pressable>
 			) : (
 				<Text

@@ -341,7 +341,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flex: 1,
 		flexDirection: 'row',
 		alignItems: 'center',
-		gap: 10,
+		gap: 8,
 		paddingHorizontal: 12,
 		paddingVertical: 10,
 		backgroundColor: theme.colors.surface,
@@ -350,22 +350,23 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
 		borderRadius: 6
 	},
+	Link__info: {
+		// flex: 1,
+		// flexDirection: 'row',
+		// gap: 5
+		lineHeight: 22
+	},
 	Link__favicon: {
 		width: 20,
 		height: 20,
-		borderRadius: 4
-	},
-	Link__info: {
-		flex: 1,
-		gap: 2
+		borderRadius: 4,
+		transform: [{ translateY: 4 }]
 	},
 	Link__title: {
-		fontSize: 15,
 		fontWeight: '500',
 		color: theme.colors.major
 	},
 	Link__site: {
-		fontSize: 13,
 		fontWeight: '400',
 		color: theme.colors.mutedText
 	},
