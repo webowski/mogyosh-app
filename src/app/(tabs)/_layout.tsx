@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useUnistyles } from 'react-native-unistyles'
 
 import {
+	BlockActionPanel,
 	BlockSettingsSheet,
 	CounterKeyboardAccessory,
 	CounterValueSheet,
@@ -107,6 +108,7 @@ export default function NavPanelLayout() {
 			<EditorToolbar />
 			<CounterKeyboardAccessory />
 
+			<BlockActionPanel />
 			<BlockSettingsSheet />
 			<CounterValueSheet />
 			<UnitSheet />

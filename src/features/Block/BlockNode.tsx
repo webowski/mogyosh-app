@@ -2,6 +2,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import { KeyboardController } from 'react-native-keyboard-controller'
 import Animated from 'react-native-reanimated'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
@@ -14,7 +15,7 @@ import type { BlockId } from '@/shared/domain/ids'
 import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import { useDragSortRow } from '@/shared/modules/DragSort'
 import { getOrderedSiblingIndex } from './model/block.utils'
-import { useBlockSettingsSheetStore } from './model/blockSettingsSheet.store'
+import { useBlockActionPanelStore } from './model/blockActionPanel.store'
 import {
 	SWIPE_REVEAL_WIDTH,
 	useBlockSwipeReveal
@@ -62,17 +63,17 @@ export default function BlockNode({
 	const setFocusedBlockId = useEditorToolbarStore(
 		(state) => state.setFocusedBlockId
 	)
-	const openBlockSettingsSheet = useBlockSettingsSheetStore(
-		(state) => state.open
-	)
 
-	const handleOpenSettings = useCallback(() => {
+	const openBlockActionPanel = useBlockActionPanelStore((state) => state.open)
+
+	const handleOpenPanel = useCallback(() => {
+		KeyboardController.dismiss()
 		setFocusedBlockId(data.id)
-		openBlockSettingsSheet()
-	}, [data.id, setFocusedBlockId, openBlockSettingsSheet])
+		openBlockActionPanel()
+	}, [data.id, setFocusedBlockId, openBlockActionPanel])
 
 	const { swipeGesture, contentStyle, gearStyle } =
-		useBlockSwipeReveal(handleOpenSettings)
+		useBlockSwipeReveal(handleOpenPanel)
 
 	const rowGesture = useMemo(
 		() => Gesture.Race(gesture, swipeGesture),

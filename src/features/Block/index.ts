@@ -18,6 +18,7 @@ export { useSyncBlocks } from './model/useSyncBlocks'
 export { useUpdateBlock } from './model/useUpdateBlock'
 export { useUpdateBlockState } from './model/useUpdateBlockState'
 
+export { BlockActionPanel } from './BlockActionPanel'
 export { BlockDragSortContent, BlockDragSortLayer } from './BlockDragSort'
 export { default as BlockNode } from './BlockNode'
 export { BlockSettingsSheet } from './BlockSettingsSheet'
