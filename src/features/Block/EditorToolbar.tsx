@@ -37,8 +37,6 @@ export default function EditorToolbar() {
 
 	const activeItemId = useEditorToolbarStore((state) => state.activeItemId)
 
-	// const focusedBlockId = useEditorToolbarStore((state) => state.focusedBlockId)
-
 	const isCustomInputFocused = useEditorToolbarStore(
 		(state) => state.isCustomInputFocused
 	)
@@ -56,70 +54,7 @@ export default function EditorToolbar() {
 		handleUndo
 	} = useBlockActions()
 
-	// const taskBlocks = useBlockStore(
-	// 	useShallow(selectBlocks(activeItemId as TaskId))
-	// )
-
 	const inputRefs = useEditorToolbarStore((state) => state.inputRefs)
-
-	// const blocksForMove = taskBlocks
-
-	// const focusedBlock = blocksForMove.find((s) => s.id === focusedBlockId)
-	// const siblings = focusedBlock
-	// 	? blocksForMove.filter(
-	// 			(s) => (s.parent_id ?? null) === (focusedBlock.parent_id ?? null)
-	// 		)
-	// 	: []
-	// const siblingIndex = siblings.findIndex((s) => s.id === focusedBlockId)
-	// const canMoveUp = siblingIndex > 0
-	// const canMoveDown = siblingIndex >= 0 && siblingIndex < siblings.length - 1
-
-	// const moveBlock = useMoveBlock()
-
-	// const focusBlock = (id: BlockId) => {
-	// 	const ref = inputRefs.get(id)?.current
-	// 	if (!ref) return
-	// 	if (Platform.OS === 'web') {
-	// 		const element = ref as HTMLDivElement
-	// 		element.focus()
-	// 		const range = document.createRange()
-	// 		const selection = window.getSelection()
-	// 		range.selectNodeContents(element)
-	// 		range.collapse(false)
-	// 		selection?.removeAllRanges()
-	// 		selection?.addRange(range)
-	// 	} else {
-	// 		;(ref as EnrichedMarkdownTextInputInstance).focus()
-	// 	}
-	// }
-
-	// const handleMoveUp = () => {
-	// 	if (!focusedBlockId) return
-	// 	// blurBlock(focusedBlockId) // см. ниже
-	// 	pushUndoAction({ type: 'move', id: focusedBlockId, direction: 'down' })
-	// 	moveBlock.mutate({
-	// 		id: focusedBlockId,
-	// 		taskId: activeItemId as TaskId,
-	// 		direction: 'up'
-	// 	})
-
-	// 	requestAnimationFrame(() =>
-	// 		requestAnimationFrame(() => focusBlock(focusedBlockId))
-	// 	)
-	// }
-	// const handleMoveDown = () => {
-	// 	if (!focusedBlockId) return
-	// 	pushUndoAction({ type: 'move', id: focusedBlockId, direction: 'up' })
-	// 	moveBlock.mutate({
-	// 		id: focusedBlockId,
-	// 		taskId: activeItemId as TaskId,
-	// 		direction: 'down'
-	// 	})
-
-	// 	requestAnimationFrame(() =>
-	// 		requestAnimationFrame(() => focusBlock(focusedBlockId))
-	// 	)
-	// }
 
 	const blurBlock = (id: BlockId) => {
 		const ref = inputRefs.get(id)?.current
@@ -131,37 +66,8 @@ export default function EditorToolbar() {
 		}
 	}
 
-	// const removeBlock = useRemoveBlock()
-	// const handleRemove = () => {
-	// 	if (!focusedBlockId) return
-
-	// 	const blocks = selectBlocks(activeItemId)(useBlockStore.getState())
-	// 	const removedBlock = blocks.find((block) => block.id === focusedBlockId)
-
-	// 	if (removedBlock) {
-	// 		const siblings = blocks.filter(
-	// 			(block) =>
-	// 				(block.parent_id ?? null) === (removedBlock.parent_id ?? null)
-	// 		)
-	// 		const removedIndex = siblings.findIndex(
-	// 			(block) => block.id === focusedBlockId
-	// 		)
-	// 		const afterId = removedIndex > 0 ? siblings[removedIndex - 1].id : null
-
-	// 		pushUndoAction({ type: 'remove', removedBlock, afterId })
-	// 	}
-
-	// 	removeBlock.mutate({
-	// 		id: focusedBlockId,
-	// 		taskId: activeItemId as TaskId
-	// 	})
-	// }
-
 	const pendingFocusId = useEditorToolbarStore((state) => state.pendingFocusId)
 	const createBlock = useCreateBlock()
-	// const undoStack = useEditorToolbarStore((state) => state.undoStack)
-	// const pushUndoAction = useEditorToolbarStore((state) => state.pushUndoAction)
-	// const popUndoAction = useEditorToolbarStore((state) => state.popUndoAction)
 
 	const handleAddBlock = () => {
 		const blocks = selectBlocks(activeItemId)(useBlockStore.getState())
@@ -187,7 +93,6 @@ export default function EditorToolbar() {
 
 	const typeMenuBottomOffset =
 		STYLE_VARS.editorToolbarHeight + Math.max(keyboardHeight, insets.bottom)
-	// const typeMenuMaxHeight = windowHeight - typeMenuBottomOffset - insets.top - 8
 	const typeMenuMaxHeight = 284
 
 	const [blockTypeMenuMode, setBlockTypeMenuMode] = useState<
@@ -207,8 +112,6 @@ export default function EditorToolbar() {
 		setIsBlockTypeMenuOpen(true)
 	}
 
-	// const updateBlock = useUpdateBlock()
-
 	const openBlockSettingsSheet = useBlockSettingsSheetStore(
 		(state) => state.open
 	)
@@ -217,127 +120,10 @@ export default function EditorToolbar() {
 		BLOCK_TYPE_OPTIONS.find((option) => option.type === focusedBlock?.type) ??
 		null
 
-	// const handleChangeBlockType = (type: BlockType) => {
-	// 	if (!focusedBlock) return
-	// 	if (focusedBlock.type === type) return
-
-	// 	const applyTypeChange = () => {
-	// 		pushUndoAction({
-	// 			type: 'update',
-	// 			id: focusedBlock.id,
-	// 			previousPatch: { type: focusedBlock.type }
-	// 		})
-
-	// 		// Optimistic: change type and clear local states
-	// 		useBlockStore
-	// 			.getState()
-	// 			.updateBlock(focusedBlock.id, activeItemId as TaskId, {
-	// 				type,
-	// 				states: []
-	// 			})
-
-	// 		useBlockStore.getState().enqueueOperation({
-	// 			type: 'update',
-	// 			id: focusedBlock.id,
-	// 			taskId: activeItemId as TaskId,
-	// 			patch: { type }
-	// 		})
-
-	// 		// Server: remove all block_states for this block
-	// 		void deleteAllBlockStates({ blockId: focusedBlock.id }).catch((error) => {
-	// 			console.error('Failed to delete block states:', error)
-	// 		})
-
-	// 		requestAnimationFrame(() =>
-	// 			requestAnimationFrame(() => focusBlock(focusedBlock.id))
-	// 		)
-	// 	}
-
-	// 	const hasProgressStates = (focusedBlock.states?.length ?? 0) > 0
-
-	// 	if (hasProgressStates) {
-	// 		Alert.alert(
-	// 			'Сменить тип блока?',
-	// 			'При мене типа статистика прогресса по этому блоку будет удалена безвозвратно.',
-	// 			[
-	// 				{ text: 'Отмена', style: 'cancel' },
-	// 				{
-	// 					text: 'Сменить',
-	// 					style: 'destructive',
-	// 					onPress: applyTypeChange
-	// 				}
-	// 			]
-	// 		)
-	// 		return
-	// 	}
-
-	// 	applyTypeChange()
-	// }
-
-	// const handleAddBlockWithType = (type: BlockType) => {
-	// 	const blocks = selectBlocks(activeItemId)(useBlockStore.getState())
-	// 	const lastBlock = blocks[blocks.length - 1] ?? null
-
-	// 	const afterId = focusedBlock?.id ?? lastBlock?.id ?? null
-	// 	const parentId = focusedBlock?.parent_id ?? null
-
-	// 	const optimisticId = `optimistic-${Date.now()}` as BlockId
-	// 	pendingFocusId.current = optimisticId
-
-	// 	createBlock.mutate({
-	// 		text_content: '',
-	// 		task_id: activeItemId,
-	// 		parent_id: parentId,
-	// 		type,
-	// 		optimisticId,
-	// 		afterId
-	// 	})
-
-	// 	requestAnimationFrame(() =>
-	// 		requestAnimationFrame(() => focusBlock(optimisticId))
-	// 	)
-	// }
-
 	const handleSelectBlockType = (type: BlockType) => {
 		if (blockTypeMenuMode === 'change') handleChangeBlockType(type)
 		if (blockTypeMenuMode === 'add') handleAddBlockWithType(type)
 	}
-
-	// const handleUndo = () => {
-	// 	const action = popUndoAction()
-	// 	if (!action) return
-
-	// 	if (action.type === 'remove') {
-	// 		const optimisticId = `optimistic-${Date.now()}` as BlockId
-	// 		pendingFocusId.current = optimisticId
-
-	// 		createBlock.mutate({
-	// 			text_content: action.removedBlock.text_content,
-	// 			task_id: activeItemId,
-	// 			parent_id: action.removedBlock.parent_id,
-	// 			type: action.removedBlock.type,
-	// 			settings: action.removedBlock.settings,
-	// 			optimisticId,
-	// 			afterId: action.afterId
-	// 		})
-	// 	}
-
-	// 	if (action.type === 'update') {
-	// 		updateBlock.mutate({
-	// 			id: action.id,
-	// 			taskId: activeItemId as TaskId,
-	// 			patch: action.previousPatch
-	// 		})
-	// 	}
-
-	// 	if (action.type === 'move') {
-	// 		moveBlock.mutate({
-	// 			id: action.id,
-	// 			taskId: activeItemId as TaskId,
-	// 			direction: action.direction
-	// 		})
-	// 	}
-	// }
 
 	return (
 		<>
