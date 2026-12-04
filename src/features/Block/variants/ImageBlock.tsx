@@ -182,29 +182,35 @@ export default function ImageBlock({
 	}, [handlePickFromLibrary, t, uploadPickedAsset])
 
 	const handleOpenSourceMenu = useCallback(() => {
-		Alert.alert(t('block.Image add'), undefined, [
-			{
-				text: t('block.Image from library'),
-				onPress: () => {
-					void handlePickFromLibrary()
+		Alert.alert(
+			t('block.Image add'),
+			undefined,
+			[
+				{
+					text: t('block.Image from library'),
+					onPress: () => {
+						void handlePickFromLibrary()
+					}
+				},
+				// {
+				// 	text: t('block.Image from camera'),
+				// 	onPress: () => {
+				// 		void handleTakePhoto()
+				// 	}
+				// },
+				// {
+				// 	text: t('block.Image from URL'),
+				// 	onPress: handleOpenUrlEditor
+				// },
+				{
+					text: t('buttons.Cancel', { defaultValue: 'Cancel' }),
+					style: 'cancel'
 				}
-			},
-			{
-				text: t('block.Image from camera'),
-				onPress: () => {
-					void handleTakePhoto()
-				}
-			},
-			{
-				text: t('block.Image from URL'),
-				onPress: handleOpenUrlEditor
-			},
-			{
-				text: t('buttons.Cancel', { defaultValue: 'Cancel' }),
-				style: 'cancel'
-			}
-		])
-	}, [handleOpenUrlEditor, handlePickFromLibrary, handleTakePhoto, t])
+			],
+			{ cancelable: true }
+		)
+		// }, [handleOpenUrlEditor, handlePickFromLibrary, handleTakePhoto, t])
+	}, [handlePickFromLibrary, t])
 
 	return (
 		<View style={blockStyles.Image}>
