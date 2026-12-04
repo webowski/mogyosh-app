@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
+import { useCallback, useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { GestureDetector } from 'react-native-gesture-handler'
+import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
-import { StyleSheet } from 'react-native-unistyles'
+import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 import type {
 	BlockData,
@@ -10,8 +11,14 @@ import type {
 	BlockType
 } from '@/shared/domain/block'
 import type { BlockId } from '@/shared/domain/ids'
+import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import { useDragSortRow } from '@/shared/modules/DragSort'
 import { getOrderedSiblingIndex } from './model/block.utils'
+import { useBlockSettingsSheetStore } from './model/blockSettingsSheet.store'
+import {
+	SWIPE_REVEAL_WIDTH,
+	useBlockSwipeReveal
+} from './model/useBlockSwipeReveal'
 import { blockStyles } from './style'
 import BulletedBlock from './variants/BulletedBlock'
 import CounterBlock from './variants/CounterBlock'
@@ -49,6 +56,28 @@ export default function BlockNode({
 	const [isChildShown, setIsChildShown] = useState(true)
 
 	const { gesture, dragRowStyle, onLayout } = useDragSortRow(data.id, depth)
+
+	const { theme } = useUnistyles()
+
+	const setFocusedBlockId = useEditorToolbarStore(
+		(state) => state.setFocusedBlockId
+	)
+	const openBlockSettingsSheet = useBlockSettingsSheetStore(
+		(state) => state.open
+	)
+
+	const handleOpenSettings = useCallback(() => {
+		setFocusedBlockId(data.id)
+		openBlockSettingsSheet()
+	}, [data.id, setFocusedBlockId, openBlockSettingsSheet])
+
+	const { swipeGesture, contentStyle, gearStyle } =
+		useBlockSwipeReveal(handleOpenSettings)
+
+	const rowGesture = useMemo(
+		() => Gesture.Race(gesture, swipeGesture),
+		[gesture, swipeGesture]
+	)
 
 	let content
 
@@ -227,13 +256,24 @@ export default function BlockNode({
 
 	return (
 		<View style={styles.indent(depth)}>
-			<GestureDetector gesture={gesture}>
+			<GestureDetector gesture={rowGesture}>
 				<Animated.View style={dragRowStyle}>
-					<View onLayout={onLayout} style={blockStyles.Block}>
-						{content}
-						{data.settings?.journaled && (
-							<View style={blockStyles.Block__journaled} />
-						)}
+					<View style={styles.SwipeReveal}>
+						<Animated.View style={contentStyle}>
+							<View onLayout={onLayout} style={blockStyles.Block}>
+								{content}
+								{data.settings?.journaled && (
+									<View style={blockStyles.Block__journaled} />
+								)}
+							</View>
+						</Animated.View>
+						<Animated.View style={[styles.SwipeReveal__gear, gearStyle]}>
+							<MaterialDesignIcons
+								name='cog-box'
+								size={24}
+								color={theme.colors.major}
+							/>
+						</Animated.View>
 					</View>
 					{isChildShown &&
 						data.children.map((child) => (
@@ -258,5 +298,18 @@ export default function BlockNode({
 const styles = StyleSheet.create((theme) => ({
 	indent: (depth: number) => ({
 		paddingLeft: depth ? 24 : 0
-	})
+	}),
+	SwipeReveal: {
+		// overflow: 'hidden'
+	},
+	SwipeReveal__gear: {
+		position: 'absolute',
+		top: 0,
+		bottom: 0,
+		right: 0,
+		width: SWIPE_REVEAL_WIDTH,
+		alignItems: 'center',
+		justifyContent: 'center',
+		pointerEvents: 'none'
+	}
 }))
