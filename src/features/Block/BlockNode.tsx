@@ -270,7 +270,7 @@ export default function BlockNode({
 						</Animated.View>
 						<Animated.View style={[styles.SwipeReveal__gear, gearStyle]}>
 							<MaterialDesignIcons
-								name='cog'
+								name='pencil'
 								size={24}
 								color={theme.colors.minor}
 							/>
