@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
 	ActivityIndicator,
 	Alert,
+	Modal,
 	Platform,
 	Pressable,
 	Text,
@@ -66,6 +67,7 @@ export default function ImageBlock({
 	const [isEditingUrl, setIsEditingUrl] = useState(!hasImage)
 	const [draftUrl, setDraftUrl] = useState(imageUrl)
 	const [isUploading, setIsUploading] = useState(false)
+	const [isFullscreen, setIsFullscreen] = useState(false)
 
 	const saveImageUrl = useCallback(
 		(nextUrl: string) => {
@@ -212,6 +214,14 @@ export default function ImageBlock({
 		// }, [handleOpenUrlEditor, handlePickFromLibrary, handleTakePhoto, t])
 	}, [handlePickFromLibrary, t])
 
+	const handleOpenFullscreen = useCallback(() => {
+		setIsFullscreen(true)
+	}, [])
+
+	const handleCloseFullscreen = useCallback(() => {
+		setIsFullscreen(false)
+	}, [])
+
 	return (
 		<View style={blockStyles.Image}>
 			{isUploading ? (
@@ -282,18 +292,46 @@ export default function ImageBlock({
 					</View>
 				</View>
 			) : (
-				<Pressable
-					style={blockStyles.Image__preview}
-					onPress={handleOpenSourceMenu}
-					onLongPress={handleOpenUrlEditor}
-				>
-					<Image
-						source={{ uri: imageUrl }}
-						style={blockStyles.Image__media}
-						contentFit='cover'
-						transition={200}
-					/>
-				</Pressable>
+				<>
+					<Pressable
+						style={blockStyles.Image__preview}
+						onPress={handleOpenFullscreen}
+						onLongPress={handleOpenSourceMenu}
+					>
+						<Image
+							source={{ uri: imageUrl }}
+							style={blockStyles.Image__media}
+							contentFit='cover'
+							transition={200}
+						/>
+					</Pressable>
+
+					<Modal
+						visible={isFullscreen}
+						transparent={false}
+						animationType='fade'
+						statusBarTranslucent
+						onRequestClose={handleCloseFullscreen}
+					>
+						<Pressable
+							style={blockStyles.Image__fullscreen}
+							onPress={handleCloseFullscreen}
+						>
+							<Image
+								source={{ uri: imageUrl }}
+								style={blockStyles.Image__fullscreenMedia}
+								contentFit='contain'
+							/>
+							<Pressable
+								style={blockStyles.Image__fullscreenClose}
+								onPress={handleCloseFullscreen}
+								hitSlop={8}
+							>
+								<MaterialDesignIcons name='close' size={24} color='#fff' />
+							</Pressable>
+						</Pressable>
+					</Modal>
+				</>
 			)}
 
 			{data.settings?.checkable && (

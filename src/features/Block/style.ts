@@ -307,6 +307,24 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		fontWeight: '500',
 		color: theme.colors.minor
 	},
+	Image__fullscreen: {
+		flex: 1,
+		backgroundColor: '#000'
+	},
+	Image__fullscreenMedia: {
+		flex: 1
+	},
+	Image__fullscreenClose: {
+		position: 'absolute',
+		top: 48,
+		right: 16,
+		width: 40,
+		height: 40,
+		borderRadius: 20,
+		alignItems: 'center',
+		justifyContent: 'center',
+		backgroundColor: 'rgba(0, 0, 0, 0.5)'
+	},
 
 	Link: {
 		flexDirection: 'row',
