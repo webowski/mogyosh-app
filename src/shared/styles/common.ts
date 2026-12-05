@@ -5,7 +5,7 @@ export const STYLE_VARS = {
 	sidePadding_2xs: 8,
 	sidePadding_xs: 10,
 	sidePadding_sm: 12,
-	sidePadding: 16,
+	sidePadding: 20,
 	sidePadding_xl: 28,
 	inputPadding: 16,
 	insetPlus: 10,
