@@ -12,9 +12,11 @@ import Animated, {
 import { StyleSheet } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
+import { isScheduledOnDate } from '@/features/Schedule/model/schedule.utils'
 import { useTasksMonthCompletion } from '@/features/TaskList/model/useTasksMonthCompletion'
 import { useSettingsStore } from '@/services/settings/model/settingsStore'
 import { TaskId } from '@/shared/domain/ids'
+import type { TaskEntity } from '@/shared/domain/task'
 import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
 import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { capitalize } from '@/shared/lib/string'
@@ -193,7 +195,7 @@ type MonthProps = {
 	calendarWidth: number
 	calendarHeight: number
 	taskIds: TaskId[]
-	totalTaskCount: number
+	activeTasks: TaskEntity[]
 }
 
 const Month = React.memo(function Month({
@@ -203,7 +205,7 @@ const Month = React.memo(function Month({
 	calendarWidth,
 	calendarHeight,
 	taskIds,
-	totalTaskCount
+	activeTasks
 }: MonthProps) {
 	const animatedStyle = useAnimatedStyle(() => ({
 		transform: [
@@ -221,9 +223,19 @@ const Month = React.memo(function Month({
 			{monthData.weeks.map((week, weekIndex) => (
 				<View key={weekIndex} style={styles.week(calendarHeight)}>
 					{week.map((cell) => {
-						const completedCount = taskIds.reduce(
-							(count, taskId) =>
-								monthCompletion?.get(taskId)?.has(cell.dayNumber)
+						const dateString = format(cell.date, 'yyyy-MM-dd')
+
+						const scheduledTasks = cell.isCurrentMonth
+							? activeTasks.filter(
+									(task) =>
+										task.schedule &&
+										isScheduledOnDate(task.schedule.schedule, dateString)
+								)
+							: []
+
+						const completedCount = scheduledTasks.reduce(
+							(count, task) =>
+								monthCompletion?.get(task.id)?.has(cell.dayNumber)
 									? count + 1
 									: count,
 							0
@@ -234,7 +246,7 @@ const Month = React.memo(function Month({
 								key={cell.date.getTime()}
 								cell={cell}
 								completedCount={completedCount}
-								totalCount={cell.isCurrentMonth ? totalTaskCount : 0}
+								totalCount={scheduledTasks.length}
 							/>
 						)
 					})}
@@ -259,9 +271,13 @@ export default function Calendar() {
 	const [isNeighborMonthsReady, setIsNeighborMonthsReady] = useState(false)
 
 	const { data: allTasks } = useTasks()
-	const taskIds = useMemo(
-		() => allTasks?.map((task) => task.id) ?? [],
+	const activeTasks = useMemo(
+		() => allTasks?.filter((task) => task.lifecycle === 'a') ?? [],
 		[allTasks]
+	)
+	const taskIds = useMemo(
+		() => activeTasks.map((task) => task.id),
+		[activeTasks]
 	)
 
 	useEffect(() => {
@@ -382,7 +398,7 @@ export default function Calendar() {
 								calendarWidth={calendarWidth}
 								calendarHeight={calendarHeight}
 								taskIds={taskIds}
-								totalTaskCount={taskIds.length}
+								activeTasks={activeTasks}
 							/>
 						)
 					})}
