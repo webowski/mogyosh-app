@@ -23,6 +23,7 @@ import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { capitalize } from '@/shared/lib/string'
 import { useCalendarStore } from '@/shared/model/calendar.store'
 import { STYLE_VARS } from '@/shared/styles/common'
+import { useNavStore } from '../Navigation/model/navStore'
 import { useTasks } from '../TaskList'
 
 const { width: BASE_WINDOW_WIDTH } = Dimensions.get('window')
@@ -149,11 +150,17 @@ const DayCellView = React.memo(function DayCellView({
 	const isDaySelected = useCalendarStore((state) =>
 		isSameDay(state.selectedDate, cell.date)
 	)
+	const setSwipeRoute = useNavStore((store) => store.setSwipeRoute)
 
-	const handlePress = useCallback(() => {
-		useCalendarStore.getState().setSelectedDate(cell.date)
-		router.navigate('/')
-	}, [cell.date])
+	const handlePress = useCallback(
+		() => {
+			useCalendarStore.getState().setSelectedDate(cell.date)
+			setSwipeRoute('index')
+			router.navigate('/')
+		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[cell.date]
+	)
 
 	return (
 		<Pressable
