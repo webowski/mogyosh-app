@@ -308,8 +308,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		color: theme.colors.minor
 	},
 	Image__fullscreen: {
-		flex: 1,
-		backgroundColor: '#000'
+		flex: 1
 	},
 	Image__fullscreenMedia: {
 		flex: 1

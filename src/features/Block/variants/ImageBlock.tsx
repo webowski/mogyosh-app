@@ -310,13 +310,13 @@ export default function ImageBlock({
 
 					<Modal
 						visible={isFullscreen}
-						transparent={false}
+						transparent
 						animationType='fade'
 						statusBarTranslucent
 						onRequestClose={handleCloseFullscreen}
 					>
 						<GestureHandlerRootView style={blockStyles.Image__fullscreen}>
-							<ZoomableImage uri={imageUrl} />
+							<ZoomableImage uri={imageUrl} onClose={handleCloseFullscreen} />
 							<Pressable
 								style={blockStyles.Image__fullscreenClose}
 								onPress={handleCloseFullscreen}

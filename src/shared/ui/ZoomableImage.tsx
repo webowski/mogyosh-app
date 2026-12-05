@@ -1,21 +1,26 @@
 import { Image } from 'expo-image'
-import { useWindowDimensions } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+	interpolate,
 	useAnimatedStyle,
 	useSharedValue,
 	withTiming
 } from 'react-native-reanimated'
+import { scheduleOnRN } from 'react-native-worklets'
 
 const MIN_SCALE = 1
 const MAX_SCALE = 5
 const DOUBLE_TAP_SCALE = 2.5
+const CLOSE_DISTANCE = 120
+const CLOSE_VELOCITY = 800
 
 interface ZoomableImageProps {
 	uri: string
+	onClose: () => void
 }
 
-export default function ZoomableImage({ uri }: ZoomableImageProps) {
+export default function ZoomableImage({ uri, onClose }: ZoomableImageProps) {
 	const { width, height } = useWindowDimensions()
 
 	const scale = useSharedValue(1)
@@ -47,7 +52,13 @@ export default function ZoomableImage({ uri }: ZoomableImageProps) {
 
 	const panGesture = Gesture.Pan()
 		.onUpdate((event) => {
-			if (scale.value <= MIN_SCALE) return
+			if (scale.value <= MIN_SCALE) {
+				// Swipe down to close, only with one finger
+				if (event.numberOfPointers === 1) {
+					translateY.value = Math.max(event.translationY, 0)
+				}
+				return
+			}
 			const maxTranslateX = (width * scale.value - width) / 2
 			const maxTranslateY = (height * scale.value - height) / 2
 			translateX.value = Math.min(
@@ -59,7 +70,18 @@ export default function ZoomableImage({ uri }: ZoomableImageProps) {
 				maxTranslateY
 			)
 		})
-		.onEnd(() => {
+		.onEnd((event) => {
+			if (scale.value <= MIN_SCALE) {
+				if (
+					translateY.value > CLOSE_DISTANCE ||
+					event.velocityY > CLOSE_VELOCITY
+				) {
+					scheduleOnRN(onClose)
+					return
+				}
+				translateY.value = withTiming(0)
+				return
+			}
 			savedTranslateX.value = translateX.value
 			savedTranslateY.value = translateY.value
 		})
@@ -90,11 +112,27 @@ export default function ZoomableImage({ uri }: ZoomableImageProps) {
 		]
 	}))
 
+	const backdropStyle = useAnimatedStyle(() => ({
+		opacity:
+			scale.value <= MIN_SCALE
+				? interpolate(translateY.value, [0, height / 2], [1, 0.2], 'clamp')
+				: 1
+	}))
+
 	return (
-		<GestureDetector gesture={composedGesture}>
-			<Animated.View style={[{ flex: 1 }, animatedStyle]}>
-				<Image source={{ uri }} style={{ flex: 1 }} contentFit='contain' />
-			</Animated.View>
-		</GestureDetector>
+		<View style={{ flex: 1 }}>
+			<Animated.View
+				style={[
+					StyleSheet.absoluteFill,
+					{ backgroundColor: '#000' },
+					backdropStyle
+				]}
+			/>
+			<GestureDetector gesture={composedGesture}>
+				<Animated.View style={[{ flex: 1 }, animatedStyle]}>
+					<Image source={{ uri }} style={{ flex: 1 }} contentFit='contain' />
+				</Animated.View>
+			</GestureDetector>
+		</View>
 	)
 }
