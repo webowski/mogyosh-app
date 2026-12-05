@@ -74,7 +74,7 @@ export default function ExpandableBlock({
 				<Animated.View style={animatedIconStyle}>
 					<MaterialDesignIcons
 						name='play'
-						size={16}
+						size={18}
 						color={theme.colors.major}
 					/>
 				</Animated.View>
