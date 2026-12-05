@@ -14,6 +14,7 @@ import type {
 import type { BlockId } from '@/shared/domain/ids'
 import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import { useDragSortRow } from '@/shared/modules/DragSort'
+import { STYLE_VARS } from '@/shared/styles/common'
 import { getOrderedSiblingIndex } from './model/block.utils'
 import { useBlockActionPanelStore } from './model/blockActionPanel.store'
 import {
@@ -263,18 +264,18 @@ export default function BlockNode({
 						<Animated.View style={contentStyle}>
 							<View onLayout={onLayout} style={blockStyles.Block}>
 								{content}
-								{data.settings?.journaled && (
-									<View style={blockStyles.Block__journaled} />
-								)}
 							</View>
 						</Animated.View>
-						<Animated.View style={[styles.SwipeReveal__gear, gearStyle]}>
+						<Animated.View style={[styles.SwipeReveal__editIcon, gearStyle]}>
 							<MaterialDesignIcons
 								name='pencil'
 								size={24}
 								color={theme.colors.minor}
 							/>
 						</Animated.View>
+						{data.settings?.journaled && (
+							<View style={blockStyles.Block__journaled} />
+						)}
 					</View>
 					{isChildShown &&
 						data.children.map((child) => (
@@ -301,13 +302,13 @@ const styles = StyleSheet.create((theme) => ({
 		paddingLeft: depth ? 24 : 0
 	}),
 	SwipeReveal: {
-		// overflow: 'hidden'
+		position: 'relative'
 	},
-	SwipeReveal__gear: {
+	SwipeReveal__editIcon: {
 		position: 'absolute',
 		top: 0,
 		bottom: 0,
-		right: 0,
+		right: STYLE_VARS.sidePadding * -1,
 		width: SWIPE_REVEAL_WIDTH,
 		alignItems: 'center',
 		justifyContent: 'center',
