@@ -1,7 +1,9 @@
+import { format } from 'date-fns'
+
 import type { ScheduleData } from '@/shared/domain/task'
 
 const toDateString = (date: Date): string => {
-	return date.toISOString().slice(0, 10)
+	return format(date, 'yyyy-MM-dd')
 }
 
 const parseLocalDate = (dateString: string): Date => {
