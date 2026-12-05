@@ -1,4 +1,5 @@
 import { format, isSameDay, isSameMonth } from 'date-fns'
+import { router } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dimensions, Pressable, Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
@@ -151,6 +152,7 @@ const DayCellView = React.memo(function DayCellView({
 
 	const handlePress = useCallback(() => {
 		useCalendarStore.getState().setSelectedDate(cell.date)
+		router.navigate('/')
 	}, [cell.date])
 
 	return (

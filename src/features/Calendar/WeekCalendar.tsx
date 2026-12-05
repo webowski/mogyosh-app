@@ -1,5 +1,5 @@
 import { format, isSameDay, isToday } from 'date-fns'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
 	Dimensions,
 	Pressable,
@@ -148,14 +148,16 @@ const isTodayWeek = (weekData: WeekData): boolean => {
 	return isSameDay(weekData.weekStartDate, currentWeekStartDate)
 }
 
-function makeWeeksDataArray(): WeekData[] {
+function makeWeeksDataArray(
+	anchorDate: Date = useCalendarStore.getState().selectedDate
+): WeekData[] {
 	const today = useCalendarStore.getState().today
 	const weekStartDayIndex = useSettingsStore.getState().weekStartDayIndex
 
-	const currentWeekStartDate = getWeekStartDate(today, weekStartDayIndex)
+	const anchorWeekStartDate = getWeekStartDate(anchorDate, weekStartDayIndex)
 
 	return [-2, -1, 0, 1, 2].map((offset) => {
-		const start = addDaysToDate(currentWeekStartDate, offset * 7)
+		const start = addDaysToDate(anchorWeekStartDate, offset * 7)
 		return {
 			weekStartDate: start,
 			daysList: getWeekDays(start, today)
@@ -173,6 +175,9 @@ export default function WeekCalendar() {
 	const [weeksDataArray, setWeeksDataArray] = useState(makeWeeksDataArray())
 
 	const swipeTranslationValue = useSharedValue(0)
+
+	const selectedDate = useCalendarStore((state) => state.selectedDate)
+	const isSwipeWeekChangeRef = useRef(false)
 
 	const { weekWidth, dayWidth } = useMemo(() => {
 		const weekWidth = windowWidth - STYLE_VARS.sidePadding * 2
@@ -199,6 +204,10 @@ export default function WeekCalendar() {
 			// сбрасываем смещение свайпа при смене недели
 			swipeTranslationValue.value = 0
 
+			// выбираем дату только если неделя сменилась свайпом
+			if (!isSwipeWeekChangeRef.current) return
+			isSwipeWeekChangeRef.current = false
+
 			// выбираем первый день текущей недели при смене недели
 			const selectedWeek = weeksDataArray[2]
 			// если неделя текущая
@@ -212,11 +221,28 @@ export default function WeekCalendar() {
 		[weeksDataArray]
 	)
 
+	useEffect(
+		function effectOnSelectedDateChange() {
+			// scroll to the week of the selected date if it is not the central one
+			const selectedWeekStartDate = getWeekStartDate(
+				selectedDate,
+				weekStartDayIndex
+			)
+			if (isSameDay(weeksDataArray[2].weekStartDate, selectedWeekStartDate))
+				return
+
+			setWeeksDataArray(makeWeeksDataArray(selectedDate))
+		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[selectedDate]
+	)
+
 	useLanguageChange(() => {
 		setWeeksDataArray(makeWeeksDataArray())
 	})
 
 	const updateWeekList = (targetDelta: number) => {
+		isSwipeWeekChangeRef.current = true
 		refreshTodayDate()
 
 		setWeeksDataArray((currentList) => {
