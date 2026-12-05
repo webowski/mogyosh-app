@@ -1,4 +1,4 @@
-import { endOfDay, startOfDay } from 'date-fns'
+import { endOfDay, format, startOfDay } from 'date-fns'
 
 import { blockAPI } from '@/features/Block'
 import { isScheduledOnDate } from '@/features/Schedule/model/schedule.utils'
@@ -163,7 +163,7 @@ const getTasksCountByPeriod = async (
 	const end = new Date(endDate + 'T00:00:00')
 
 	while (cursor <= end) {
-		const dateString = cursor.toISOString().slice(0, 10)
+		const dateString = format(cursor, 'yyyy-MM-dd')
 
 		for (const task of tasks) {
 			if (!task.schedule) continue
