@@ -123,7 +123,14 @@ export default function ZoomableImage({ uri, onClose }: ZoomableImageProps) {
 		<View style={{ flex: 1 }}>
 			<Animated.View
 				style={[
-					StyleSheet.absoluteFill,
+					{
+						position: 'absolute',
+						top: 0,
+						left: 0,
+						right: 0,
+						bottom: 0,
+						backgroundColor: '#000'
+					},
 					{ backgroundColor: '#000' },
 					backdropStyle
 				]}
