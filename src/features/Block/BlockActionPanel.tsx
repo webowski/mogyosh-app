@@ -44,8 +44,6 @@ export function BlockActionPanel() {
 	useEffect(() => {
 		if (isOpen) {
 			sheetRef.current?.present()
-		} else {
-			sheetRef.current?.dismiss()
 		}
 	}, [isOpen])
 
@@ -54,15 +52,19 @@ export function BlockActionPanel() {
 		close()
 	}
 
+	const dismissSheet = () => {
+		sheetRef.current?.dismiss()
+	}
+
 	const handleSelectType = (type: BlockType) => {
 		if (mode === 'change') handleChangeBlockType(type)
 		if (mode === 'add') handleAddBlockWithType(type)
-		close()
+		dismissSheet()
 	}
 
 	const handlePressRemove = () => {
 		handleRemove()
-		close()
+		dismissSheet()
 	}
 
 	return (
