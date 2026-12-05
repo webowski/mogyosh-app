@@ -489,8 +489,8 @@ const styles = StyleSheet.create((theme, rt) => ({
 	},
 
 	dayNumber: {
-		fontSize: 13 * rt.fontScale,
-		lineHeight: 13 * rt.fontScale,
+		fontSize: 15 * rt.fontScale,
+		lineHeight: 15 * rt.fontScale,
 		fontWeight: '700',
 		color: theme.colors.major
 	},
@@ -500,8 +500,8 @@ const styles = StyleSheet.create((theme, rt) => ({
 
 	day__counter: {
 		alignSelf: 'flex-end',
-		fontSize: 11 * rt.fontScale,
-		lineHeight: 11 * rt.fontScale,
+		fontSize: 13 * rt.fontScale,
+		lineHeight: 13 * rt.fontScale,
 		fontWeight: '500',
 		color: theme.colors.mutedSubtleText,
 		textAlign: 'center'
