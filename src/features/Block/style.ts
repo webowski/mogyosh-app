@@ -194,15 +194,16 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 
 	CounterSet: {
 		flexDirection: 'row',
-		gap: 10
+		gap: 14
 	},
 	Counter: {
-		flexDirection: 'row',
-		gap: 2,
-		alignItems: 'baseline'
+		flexDirection: 'column',
+		// gap: 2,
+		alignItems: 'center'
 	},
 	Counter__value: {
-		fontSize: 17,
+		fontSize: 17 * rt.fontScale,
+		lineHeight: 17 * rt.fontScale,
 		fontWeight: '400',
 		color: theme.colors.minor,
 		fontVariantNumeric: 'tabular-nums'
