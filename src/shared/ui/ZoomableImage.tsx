@@ -131,7 +131,6 @@ export default function ZoomableImage({ uri, onClose }: ZoomableImageProps) {
 						bottom: 0,
 						backgroundColor: '#000'
 					},
-					{ backgroundColor: '#000' },
 					backdropStyle
 				]}
 			/>
