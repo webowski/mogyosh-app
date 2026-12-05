@@ -52,7 +52,8 @@ export default function CounterBlock({
 
 	const unitLabel = findUnitById(data.settings?.units)
 		? t(findUnitById(data.settings?.units)!.labelKey)
-		: t('units.selectPlaceholder')
+		: // : t('units.selectPlaceholder')
+			'---'
 
 	const handleOpenValuePicker = () => {
 		openCounterValueSheet({
