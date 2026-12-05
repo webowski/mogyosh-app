@@ -18,6 +18,8 @@ import { useUnistyles } from 'react-native-unistyles'
 import { useAuthStore } from '@/features/Auth/model/auth.store'
 import type { BlockInputRefsMap, BlockProps } from '@/shared/domain/block'
 import Checkbox from '@/shared/ui/Checkbox'
+import ZoomableImage from '@/shared/ui/ZoomableImage'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { prepareBlockImage } from '../model/prepareBlockImage'
 import { useBlockLogic } from '../model/useBlockLogic'
 import { useUpdateBlock } from '../model/useUpdateBlock'
@@ -313,15 +315,8 @@ export default function ImageBlock({
 						statusBarTranslucent
 						onRequestClose={handleCloseFullscreen}
 					>
-						<Pressable
-							style={blockStyles.Image__fullscreen}
-							onPress={handleCloseFullscreen}
-						>
-							<Image
-								source={{ uri: imageUrl }}
-								style={blockStyles.Image__fullscreenMedia}
-								contentFit='contain'
-							/>
+						<GestureHandlerRootView style={blockStyles.Image__fullscreen}>
+							<ZoomableImage uri={imageUrl} />
 							<Pressable
 								style={blockStyles.Image__fullscreenClose}
 								onPress={handleCloseFullscreen}
@@ -329,7 +324,7 @@ export default function ImageBlock({
 							>
 								<MaterialDesignIcons name='close' size={24} color='#fff' />
 							</Pressable>
-						</Pressable>
+						</GestureHandlerRootView>
 					</Modal>
 				</>
 			)}
