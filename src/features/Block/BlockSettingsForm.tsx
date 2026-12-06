@@ -1,14 +1,17 @@
-import { MenuView } from '@expo/ui/community/menu'
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, TextInput, View } from 'react-native'
+import { Pressable, Text, TextInput, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 import type { BlockEntity, BlockSettings } from '@/shared/domain/block'
-import { findUnitById, type UnitCategory, UNITS } from '@/shared/domain/units'
+import { findUnitById, type UnitCategory } from '@/shared/domain/units'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Toggle } from '@/shared/ui/Toggle'
+import { useCounterValueSheetStore } from './model/counterValueSheet.store'
+import { useUnitSheetStore } from './model/unitSheet.store'
+
+const VALUE_PICKER_MAX = 500
+const COUNT_PICKER_MAX = 200
 
 type BlockSettingsFormProps = {
 	block: BlockEntity
@@ -32,20 +35,41 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 		quantity: 'Количество'
 	}
 
-	const unitMenuActions = useMemo(() => {
-		const categories = Array.from(new Set(UNITS.map((unit) => unit.category)))
-		return categories.map((category) => ({
-			id: category,
-			title: t(`units.category.${category}`),
-			subactions: UNITS.filter((unit) => unit.category === category).map(
-				(unit) => ({
-					id: unit.id,
-					title: t(`units.${unit.id}`),
-					state: (settings.units === unit.id ? 'on' : 'off') as 'on' | 'off'
-				})
-			)
-		}))
-	}, [settings.units, t])
+	const openCounterValueSheet = useCounterValueSheetStore((state) => state.open)
+	const openUnitSheet = useUnitSheetStore((state) => state.open)
+
+	const unitLabel = findUnitById(settings.units)
+		? t(findUnitById(settings.units)!.labelKey)
+		: t('units.selectPlaceholder')
+
+	const handleOpenValuePicker = () => {
+		openCounterValueSheet({
+			blockId: block.id,
+			taskId: block.task_id,
+			field: 'value',
+			title: findUnitById(settings.units)
+				? t(findUnitById(settings.units)!.labelKey)
+				: t('block.Current value'),
+			maxValue: VALUE_PICKER_MAX
+		})
+	}
+
+	const handleOpenCountPicker = () => {
+		openCounterValueSheet({
+			blockId: block.id,
+			taskId: block.task_id,
+			field: 'count',
+			title: t('units.reps'),
+			maxValue: COUNT_PICKER_MAX
+		})
+	}
+
+	const handleOpenUnitSheet = () => {
+		openUnitSheet({
+			blockId: block.id,
+			taskId: block.task_id
+		})
+	}
 
 	return (
 		<View style={styles.Form}>
@@ -195,40 +219,21 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 						<Text style={styles.Form__labelText}>
 							{t('block.Current value')}
 						</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String(settings.value ?? 0)}
-							onEndEditing={(event) =>
-								onChange({ value: Number(event.nativeEvent.text || 0) })
-							}
-						/>
+						<Pressable onPress={handleOpenValuePicker}>
+							<Text style={styles.Form__input}>{settings.value ?? 0}</Text>
+						</Pressable>
 					</View>
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>{t('form.units')}</Text>
-						<MenuView
-							actions={unitMenuActions}
-							onPressAction={(event) =>
-								onChange({ units: event.nativeEvent.event })
-							}
-						>
-							<Text style={styles.Form__input}>
-								{findUnitById(settings.units)
-									? t(findUnitById(settings.units)!.labelKey)
-									: t('units.selectPlaceholder')}
-							</Text>
-						</MenuView>
+						<Pressable onPress={handleOpenUnitSheet}>
+							<Text style={styles.Form__input}>{unitLabel}</Text>
+						</Pressable>
 					</View>
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>{t('block.Repetitions')}</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String(settings.count ?? 0)}
-							onEndEditing={(event) =>
-								onChange({ count: Number(event.nativeEvent.text || 0) })
-							}
-						/>
+						<Pressable onPress={handleOpenCountPicker}>
+							<Text style={styles.Form__input}>{settings.count ?? 0}</Text>
+						</Pressable>
 					</View>
 				</>
 			)}
