@@ -70,10 +70,8 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 			: 'count'
 
 	const activeData = activeMode === 'count' ? (countData ?? []) : valuesData
-	const startReference =
-		activeMode === 'count'
-			? blockData.settings.startCount
-			: blockData.settings.start
+	// Series is sorted by date, so the first point is the earliest recorded value
+	const startReference = activeData.length > 1 ? activeData[0].value : undefined
 	const goalReference =
 		activeMode === 'count'
 			? blockData.settings.goalCount

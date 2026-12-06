@@ -90,17 +90,6 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							}
 						/>
 					</View>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>{t('block.Start value')}</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String(settings.start ?? 0)}
-							onEndEditing={(event) =>
-								onChange({ start: Number(event.nativeEvent.text || 0) })
-							}
-						/>
-					</View>
 
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>
