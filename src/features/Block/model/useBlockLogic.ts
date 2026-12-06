@@ -126,7 +126,11 @@ export function useBlockLogic({
 
 	const buildCheckboxStatePayload = (checked: boolean): unknown => {
 		if (blockType === 'c') {
-			return { value: data.settings?.value ?? 0, completed: checked }
+			return {
+				value: data.settings?.value,
+				count: data.settings?.count,
+				completed: checked
+			}
 		}
 		if (blockType === 't') {
 			return { durationSeconds: (data.settings?.duration ?? 0) / 1000 }
@@ -165,6 +169,7 @@ export function useBlockLogic({
 			data.id,
 			data.task_id,
 			data.settings?.value,
+			data.settings?.count,
 			data.settings?.duration,
 			blockType
 		]

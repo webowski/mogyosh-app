@@ -6,12 +6,15 @@ import {
 	Text as SkiaText,
 	useFont
 } from '@shopify/react-native-skia'
-import { Platform, Text, View } from 'react-native'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Platform, Pressable, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 import { CartesianChart, Line as VictoryLine } from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
 import { formatDayChartLabel } from '@/shared/lib/time'
+import { findUnitById } from '../domain/units'
 
 type PointData = {
 	date: Date
@@ -20,8 +23,11 @@ type PointData = {
 
 type ChartPoint = { label: string; value: number }
 
+type ChartMode = 'value' | 'count'
+
 type ChartProps = {
 	valuesData: PointData[]
+	countData?: PointData[]
 	blockData: BlockEntity
 }
 
@@ -46,12 +52,43 @@ const webFontSource =
 		? 'https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me5Q.ttf'
 		: null
 
-export function Chart({ valuesData, blockData }: ChartProps) {
+export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const { theme } = useUnistyles()
+	const { t } = useTranslation()
 	const webFont = useFont(webFontSource, AXIS_FONT_SIZE)
 	const font = Platform.OS === 'web' ? webFont : nativeFont
 
-	const seriesData: ChartPoint[] = valuesData.map((point) => ({
+	const hasValueData = valuesData.length > 0
+	const hasCountData = (countData?.length ?? 0) > 0
+	const isSwitchable = blockData.type === 'c' && hasValueData && hasCountData
+
+	const [selectedMode, setSelectedMode] = useState<ChartMode>('value')
+	const activeMode: ChartMode = isSwitchable
+		? selectedMode
+		: hasValueData
+			? 'value'
+			: 'count'
+
+	const activeData = activeMode === 'count' ? (countData ?? []) : valuesData
+	const startReference =
+		activeMode === 'count'
+			? blockData.settings.startCount
+			: blockData.settings.start
+	const goalReference =
+		activeMode === 'count'
+			? blockData.settings.goalCount
+			: blockData.settings.goal
+
+	const valueLabel = findUnitById(blockData.settings.units)
+		? t(findUnitById(blockData.settings.units)!.labelKey)
+		: t('block.Current value')
+
+	const modeOptions = [
+		{ mode: 'value', label: valueLabel },
+		{ mode: 'count', label: t('units.reps') }
+	] as const
+
+	const seriesData: ChartPoint[] = activeData.map((point) => ({
 		label: formatDayChartLabel(point.date),
 		value: point.value
 	}))
@@ -60,13 +97,11 @@ export function Chart({ valuesData, blockData }: ChartProps) {
 
 	const minValue = Math.min(
 		...values,
-		...(blockData.settings.start !== undefined
-			? [blockData.settings.start]
-			: [])
+		...(startReference !== undefined ? [startReference] : [])
 	)
 	const maxValue = Math.max(
 		...values,
-		...(blockData.settings.goal !== undefined ? [blockData.settings.goal] : [])
+		...(goalReference !== undefined ? [goalReference] : [])
 	)
 
 	return (
@@ -79,17 +114,51 @@ export function Chart({ valuesData, blockData }: ChartProps) {
 				paddingBottom: 8
 			}}
 		>
-			<Text
+			<View
 				style={{
-					fontSize: 16,
-					fontWeight: '600',
-					color: theme.colors.major,
+					flexDirection: 'row',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: 12,
 					marginBottom: 8
 				}}
-				numberOfLines={2}
 			>
-				{blockData.text_content}
-			</Text>
+				<Text
+					style={{
+						flex: 1,
+						fontSize: 16,
+						fontWeight: '600',
+						color: theme.colors.major
+					}}
+					numberOfLines={2}
+				>
+					{blockData.text_content}
+				</Text>
+				{isSwitchable && (
+					<View style={{ flexDirection: 'row', gap: 12 }}>
+						{modeOptions.map((option) => (
+							<Pressable
+								key={option.mode}
+								hitSlop={8}
+								onPress={() => setSelectedMode(option.mode)}
+							>
+								<Text
+									style={{
+										fontSize: 14,
+										color:
+											activeMode === option.mode
+												? theme.colors.primary
+												: theme.colors.minor,
+										fontWeight: activeMode === option.mode ? '600' : '400'
+									}}
+								>
+									{option.label}
+								</Text>
+							</Pressable>
+						))}
+					</View>
+				)}
+			</View>
 
 			<View style={{ height: 220 }}>
 				<CartesianChart
@@ -109,8 +178,10 @@ export function Chart({ valuesData, blockData }: ChartProps) {
 					}}
 				>
 					{({ points, chartBounds, yScale }) => {
-						const startValue = yScale(blockData.settings.start)
-						const goalValue = yScale(blockData.settings.goal)
+						// const startValue = yScale(blockData.settings.start)
+						// const goalValue = yScale(blockData.settings.goal)
+						const startValue = yScale(startReference)
+						const goalValue = yScale(goalReference)
 
 						return (
 							<>

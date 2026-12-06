@@ -163,6 +163,7 @@ export type StatsChartItem = {
 	kind: 'chart'
 	block: BlockEntity
 	series: { date: Date; value: number }[]
+	countSeries?: { date: Date; value: number }[]
 }
 
 /** Flat Progress row in document order */

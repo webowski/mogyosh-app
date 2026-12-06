@@ -1,9 +1,10 @@
 import type { BlockEntity } from '@/shared/domain/block'
-import { getStatValueFromDayState } from './blockStatValue'
+import { getStatValueFromDayState, type StatField } from './blockStatValue'
 import { parseByteaHex } from './dayLayout'
 
 export const getBlockStatSeries = (
-	block: Pick<BlockEntity, 'type' | 'states' | 'settings'>
+	block: Pick<BlockEntity, 'type' | 'states' | 'settings'>,
+	field: StatField = 'value'
 ): { date: Date; value: number }[] => {
 	if (!block.settings?.in_stats) return []
 
@@ -15,7 +16,12 @@ export const getBlockStatSeries = (
 		const [year, month] = monthState.month.split('-').map(Number)
 
 		for (let dayOfMonth = 1; dayOfMonth <= 31; dayOfMonth++) {
-			const value = getStatValueFromDayState(block.type, monthBytes, dayOfMonth)
+			const value = getStatValueFromDayState(
+				block.type,
+				monthBytes,
+				dayOfMonth,
+				field
+			)
 			if (value !== null) {
 				series.push({
 					date: new Date(Date.UTC(year, month - 1, dayOfMonth)),

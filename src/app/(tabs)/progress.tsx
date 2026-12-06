@@ -58,7 +58,11 @@ export default function ProgressScreen() {
 
 				return (
 					<View key={item.block.id} style={{ marginBottom: 12 }}>
-						<Chart valuesData={item.series} blockData={item.block} />
+						<Chart
+							valuesData={item.series}
+							countData={item.countSeries}
+							blockData={item.block}
+						/>
 					</View>
 				)
 			})}

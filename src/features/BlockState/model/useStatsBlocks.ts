@@ -75,8 +75,10 @@ const buildStatsItems = (blocks: BlockEntity[]): StatsItem[] => {
 		}
 
 		const series = getBlockStatSeries(block)
-		if (series.length > 0) {
-			statsItems.push({ kind: 'chart', block, series })
+		const countSeries =
+			block.type === 'c' ? getBlockStatSeries(block, 'count') : []
+		if (series.length > 0 || countSeries.length > 0) {
+			statsItems.push({ kind: 'chart', block, series, countSeries })
 		}
 	}
 
