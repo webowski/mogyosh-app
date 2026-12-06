@@ -34,6 +34,8 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 		volume: 'Объём',
 		quantity: 'Количество'
 	}
+	const isValueSet = typeof settings.value === 'number'
+	const isCountSet = typeof settings.count === 'number'
 
 	const openCounterValueSheet = useCounterValueSheetStore((state) => state.open)
 	const openUnitSheet = useUnitSheetStore((state) => state.open)
@@ -43,6 +45,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 		: t('units.selectPlaceholder')
 
 	const handleOpenValuePicker = () => {
+		if (!isValueSet) onChange({ value: 0 })
 		openCounterValueSheet({
 			blockId: block.id,
 			taskId: block.task_id,
@@ -55,6 +58,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 	}
 
 	const handleOpenCountPicker = () => {
+		if (!isCountSet) onChange({ count: 0 })
 		openCounterValueSheet({
 			blockId: block.id,
 			taskId: block.task_id,
@@ -97,25 +101,60 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							}
 						/>
 					</View>
+
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>
 							{t('block.Current value')}
 						</Text>
-						<Pressable onPress={handleOpenValuePicker}>
-							<Text style={styles.Form__input}>{settings.value ?? 0}</Text>
-						</Pressable>
+						<View style={styles.Form__valueGroup}>
+							<Pressable onPress={handleOpenValuePicker}>
+								<Text style={styles.Form__input}>
+									{isValueSet ? settings.value : '—'}
+								</Text>
+							</Pressable>
+							{isValueSet && (
+								<Pressable
+									hitSlop={8}
+									onPress={() => onChange({ value: undefined })}
+								>
+									<MaterialDesignIcons
+										name='close-circle-outline'
+										size={20}
+										color={theme.colors.minor}
+									/>
+								</Pressable>
+							)}
+						</View>
 					</View>
+
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>{t('form.units')}</Text>
 						<Pressable onPress={handleOpenUnitSheet}>
 							<Text style={styles.Form__input}>{unitLabel}</Text>
 						</Pressable>
 					</View>
+
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>{t('block.Repetitions')}</Text>
-						<Pressable onPress={handleOpenCountPicker}>
-							<Text style={styles.Form__input}>{settings.count ?? 0}</Text>
-						</Pressable>
+						<View style={styles.Form__valueGroup}>
+							<Pressable onPress={handleOpenCountPicker}>
+								<Text style={styles.Form__input}>
+									{isCountSet ? settings.count : '—'}
+								</Text>
+							</Pressable>
+							{isCountSet && (
+								<Pressable
+									hitSlop={8}
+									onPress={() => onChange({ count: undefined })}
+								>
+									<MaterialDesignIcons
+										name='close-circle-outline'
+										size={20}
+										color={theme.colors.minor}
+									/>
+								</Pressable>
+							)}
+						</View>
 					</View>
 				</>
 			)}
@@ -275,6 +314,11 @@ const styles = StyleSheet.create((theme) => ({
 		color: theme.colors.major,
 		minWidth: 100,
 		textAlign: 'right'
+	},
+	Form__valueGroup: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		gap: 8
 	},
 	Form__modeToggle: {
 		flexDirection: 'row',

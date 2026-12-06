@@ -40,8 +40,10 @@ export default function CounterBlock({
 		blockType: 'c'
 	})
 
-	const value = data.settings?.value ?? 0
-	const count = data.settings?.count ?? 0
+	const value = data.settings?.value
+	const count = data.settings?.count
+	const hasValue = typeof value === 'number'
+	const hasCount = typeof count === 'number'
 
 	const unitLabel = findUnitById(data.settings?.units)
 		? t(findUnitById(data.settings?.units)!.labelKey)
@@ -64,14 +66,18 @@ export default function CounterBlock({
 					}}
 				/>
 				<View style={blockStyles.CounterSet}>
-					<View style={blockStyles.Counter}>
-						<Text style={blockStyles.Counter__value}>{value}</Text>
-						<Text style={blockStyles.Counter__units}>{unitLabel}</Text>
-					</View>
-					<View style={blockStyles.Counter}>
-						<Text style={blockStyles.Counter__value}>{count}</Text>
-						<Text style={blockStyles.Counter__units}>{t('units.reps')}</Text>
-					</View>
+					{hasValue && (
+						<View style={blockStyles.Counter}>
+							<Text style={blockStyles.Counter__value}>{value}</Text>
+							<Text style={blockStyles.Counter__units}>{unitLabel}</Text>
+						</View>
+					)}
+					{hasCount && (
+						<View style={blockStyles.Counter}>
+							<Text style={blockStyles.Counter__value}>{count}</Text>
+							<Text style={blockStyles.Counter__units}>{t('units.reps')}</Text>
+						</View>
+					)}
 				</View>
 			</View>
 			<View style={blockStyles.Timer__actions}>
