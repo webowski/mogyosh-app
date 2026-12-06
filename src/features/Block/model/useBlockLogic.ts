@@ -223,6 +223,19 @@ export function useBlockLogic({
 	const handleFocus = () => {
 		setFocusedBlockId(data.id)
 
+		if (pendingCaretToEnd.current && Platform.OS !== 'web') {
+			pendingCaretToEnd.current = false
+			// Native focus resets the caret to the start, so move it to the end afterwards
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					const textLength = latestTextRef.current.length
+					;(
+						inputRef.current as EnrichedMarkdownTextInputInstance | null
+					)?.setSelection(textLength, textLength)
+				})
+			})
+		}
+
 		// On Android, when the row is wrapped in a Pan gesture (drag-sort),
 		// the first tap can end up giving the input native focus (cursor
 		// blinks) without the soft keyboard actually showing — the second
@@ -275,72 +288,56 @@ export function useBlockLogic({
 		setTimeout(focusNewInput, 50)
 	}
 
-	useEffect(
-		() => {
+	useEffect(() => {
+		if (pendingFocusId?.current !== data.id) return
+
+		let isCancelled = false
+		let attemptIndex = 0
+		const maxAttempts = 8
+		const retryDelaysMs = [0, 16, 32, 50, 80, 120, 200, 320]
+
+		const tryFocus = () => {
+			if (isCancelled) return
 			if (pendingFocusId?.current !== data.id) return
 
-			let isCancelled = false
-			let attemptIndex = 0
-			const maxAttempts = 8
-			const retryDelaysMs = [0, 16, 32, 50, 80, 120, 200, 320]
+			const currentRef = inputRef.current
+			if (!currentRef) {
+				scheduleNextAttempt()
+				return
+			}
 
-			const tryFocus = () => {
-				if (isCancelled) return
-				if (pendingFocusId?.current !== data.id) return
+			focusInputElement(currentRef)
+			pendingFocusId.current = null
+		}
 
-				const currentRef = inputRef.current
-				if (!currentRef) {
-					scheduleNextAttempt()
-					return
-				}
-
-				focusInputElement(currentRef)
-				if (pendingCaretToEnd.current) {
-					pendingCaretToEnd.current = false
-					// Web already collapses the caret to the end in focusInputElement
-					if (Platform.OS !== 'web') {
-						const textLength = data.text_content.length
-						;(currentRef as EnrichedMarkdownTextInputInstance).setSelection(
-							textLength,
-							textLength
-						)
-					}
-				}
+		const scheduleNextAttempt = () => {
+			if (isCancelled) return
+			if (attemptIndex >= maxAttempts) {
 				pendingFocusId.current = null
+				pendingCaretToEnd.current = false
+				return
 			}
 
-			const scheduleNextAttempt = () => {
-				if (isCancelled) return
-				if (attemptIndex >= maxAttempts) {
-					pendingFocusId.current = null
-					pendingCaretToEnd.current = false
-					return
-				}
+			const delayMs = retryDelaysMs[attemptIndex] ?? 50
+			attemptIndex += 1
 
-				const delayMs = retryDelaysMs[attemptIndex] ?? 50
-				attemptIndex += 1
-
-				if (delayMs === 0) {
-					tryFocus()
-					return
-				}
-
-				const timeoutId = setTimeout(tryFocus, delayMs)
-				timeoutIds.push(timeoutId)
+			if (delayMs === 0) {
+				tryFocus()
+				return
 			}
 
-			const timeoutIds: ReturnType<typeof setTimeout>[] = []
-			scheduleNextAttempt()
+			const timeoutId = setTimeout(tryFocus, delayMs)
+			timeoutIds.push(timeoutId)
+		}
 
-			return () => {
-				isCancelled = true
-				timeoutIds.forEach((timeoutId) => clearTimeout(timeoutId))
-			}
-		},
+		const timeoutIds: ReturnType<typeof setTimeout>[] = []
+		scheduleNextAttempt()
 
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[data.id, pendingFocusId, pendingCaretToEnd, inputRef]
-	)
+		return () => {
+			isCancelled = true
+			timeoutIds.forEach((timeoutId) => clearTimeout(timeoutId))
+		}
+	}, [data.id, pendingFocusId, pendingCaretToEnd, inputRef])
 
 	return {
 		inputRef,
