@@ -59,6 +59,10 @@ export function useBlockLogic({
 		(state) => state.setFocusedBlockId
 	)
 
+	const pendingCaretToEnd = useEditorToolbarStore(
+		(state) => state.pendingCaretToEnd
+	)
+
 	const getOrCreateRef = () => {
 		if (!inputRefs) return { current: null }
 		if (!inputRefs.has(data.id)) {
@@ -271,55 +275,72 @@ export function useBlockLogic({
 		setTimeout(focusNewInput, 50)
 	}
 
-	useEffect(() => {
-		if (pendingFocusId?.current !== data.id) return
-
-		let isCancelled = false
-		let attemptIndex = 0
-		const maxAttempts = 8
-		const retryDelaysMs = [0, 16, 32, 50, 80, 120, 200, 320]
-
-		const tryFocus = () => {
-			if (isCancelled) return
+	useEffect(
+		() => {
 			if (pendingFocusId?.current !== data.id) return
 
-			const currentRef = inputRef.current
-			if (!currentRef) {
-				scheduleNextAttempt()
-				return
-			}
+			let isCancelled = false
+			let attemptIndex = 0
+			const maxAttempts = 8
+			const retryDelaysMs = [0, 16, 32, 50, 80, 120, 200, 320]
 
-			focusInputElement(currentRef)
-			pendingFocusId.current = null
-		}
+			const tryFocus = () => {
+				if (isCancelled) return
+				if (pendingFocusId?.current !== data.id) return
 
-		const scheduleNextAttempt = () => {
-			if (isCancelled) return
-			if (attemptIndex >= maxAttempts) {
+				const currentRef = inputRef.current
+				if (!currentRef) {
+					scheduleNextAttempt()
+					return
+				}
+
+				focusInputElement(currentRef)
+				if (pendingCaretToEnd.current) {
+					pendingCaretToEnd.current = false
+					// Web already collapses the caret to the end in focusInputElement
+					if (Platform.OS !== 'web') {
+						const textLength = data.text_content.length
+						;(currentRef as EnrichedMarkdownTextInputInstance).setSelection(
+							textLength,
+							textLength
+						)
+					}
+				}
 				pendingFocusId.current = null
-				return
 			}
 
-			const delayMs = retryDelaysMs[attemptIndex] ?? 50
-			attemptIndex += 1
+			const scheduleNextAttempt = () => {
+				if (isCancelled) return
+				if (attemptIndex >= maxAttempts) {
+					pendingFocusId.current = null
+					pendingCaretToEnd.current = false
+					return
+				}
 
-			if (delayMs === 0) {
-				tryFocus()
-				return
+				const delayMs = retryDelaysMs[attemptIndex] ?? 50
+				attemptIndex += 1
+
+				if (delayMs === 0) {
+					tryFocus()
+					return
+				}
+
+				const timeoutId = setTimeout(tryFocus, delayMs)
+				timeoutIds.push(timeoutId)
 			}
 
-			const timeoutId = setTimeout(tryFocus, delayMs)
-			timeoutIds.push(timeoutId)
-		}
+			const timeoutIds: ReturnType<typeof setTimeout>[] = []
+			scheduleNextAttempt()
 
-		const timeoutIds: ReturnType<typeof setTimeout>[] = []
-		scheduleNextAttempt()
+			return () => {
+				isCancelled = true
+				timeoutIds.forEach((timeoutId) => clearTimeout(timeoutId))
+			}
+		},
 
-		return () => {
-			isCancelled = true
-			timeoutIds.forEach((timeoutId) => clearTimeout(timeoutId))
-		}
-	}, [data.id, pendingFocusId, inputRef])
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[data.id, pendingFocusId, pendingCaretToEnd, inputRef]
+	)
 
 	return {
 		inputRef,

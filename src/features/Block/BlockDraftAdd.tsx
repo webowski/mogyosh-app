@@ -4,6 +4,7 @@ import { Platform, Pressable } from 'react-native'
 import type { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { StyleSheet } from 'react-native-unistyles'
 
+import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import { MarkdownInput } from '@/shared/ui/MarkdownInput'
 import { blockStyles } from './style'
 
@@ -63,6 +64,7 @@ export default function BlockDraftAdd({ ref, onAddBlock }: BlockDraftAddProps) {
 		if (markdown.length === 0 || hasCreatedBlock.current) return
 
 		hasCreatedBlock.current = true
+		useEditorToolbarStore.getState().pendingCaretToEnd.current = true
 		onAddBlock(markdown)
 		// Не скрываем draft здесь: оставляем инпут смонтированным,
 		// пока pendingFocusId не перенесёт фокус на новый блок.

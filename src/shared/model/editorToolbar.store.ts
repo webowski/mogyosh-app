@@ -18,6 +18,7 @@ type EditorToolbarStore = {
 	setCustomInputFocused: (isFocused: boolean) => void
 
 	pendingFocusId: RefObject<BlockId | null>
+	pendingCaretToEnd: RefObject<boolean>
 
 	activeItemId: ItemId | null
 	setActiveItemId: (taskId: ItemId | null) => void
@@ -38,6 +39,7 @@ export const useEditorToolbarStore = create<EditorToolbarStore>((set, get) => ({
 		set({ isCustomInputFocused: isFocused }),
 
 	pendingFocusId: { current: null },
+	pendingCaretToEnd: { current: false },
 
 	activeItemId: null,
 	setActiveItemId: (taskId: ItemId | null) => set({ activeItemId: taskId }),
