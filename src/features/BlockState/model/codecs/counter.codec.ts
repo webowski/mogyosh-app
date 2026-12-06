@@ -10,9 +10,9 @@ export type CounterState = {
 export const counterCodecV1: BlockStateCodec<CounterState> = {
 	version: 1,
 	encode: (state) =>
-		pack([state.value ?? null, state.completed ?? false, state.count ?? null]),
+		pack([state.value ?? null, state.count ?? null, state.completed ?? false]),
 	decode: (bytes) => {
-		const [value, completed, count] = unpack(bytes) as [
+		const [value, count, completed] = unpack(bytes) as [
 			number | null,
 			number | null,
 			boolean
