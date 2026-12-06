@@ -84,7 +84,8 @@ export const lightTheme = {
 		surface: 'hsl(0, 0%, 100%)',
 		surfaceSubtle: 'hsl(0, 0%, 99%)',
 
-		surfaceDeep: 'hsl(220, 23%, 98%)',
+		// surfaceDeep: 'hsl(220, 23%, 98%)',
+		surfaceDeep: 'hsl(216, 46%, 98%)',
 
 		surfaceClosest: 'hsl(0, 0%, 100%)',
 
