@@ -73,6 +73,103 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 
 	return (
 		<View style={styles.Form}>
+			{block.type === 'c' && (
+				<>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>{t('block.Goal')}</Text>
+						<TextInput
+							style={styles.Form__input}
+							keyboardType='numeric'
+							defaultValue={String(settings.goal ?? 0)}
+							onEndEditing={(event) =>
+								onChange({ goal: Number(event.nativeEvent.text || 0) })
+							}
+						/>
+					</View>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>{t('block.Start value')}</Text>
+						<TextInput
+							style={styles.Form__input}
+							keyboardType='numeric'
+							defaultValue={String(settings.start ?? 0)}
+							onEndEditing={(event) =>
+								onChange({ start: Number(event.nativeEvent.text || 0) })
+							}
+						/>
+					</View>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>
+							{t('block.Current value')}
+						</Text>
+						<Pressable onPress={handleOpenValuePicker}>
+							<Text style={styles.Form__input}>{settings.value ?? 0}</Text>
+						</Pressable>
+					</View>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>{t('form.units')}</Text>
+						<Pressable onPress={handleOpenUnitSheet}>
+							<Text style={styles.Form__input}>{unitLabel}</Text>
+						</Pressable>
+					</View>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>{t('block.Repetitions')}</Text>
+						<Pressable onPress={handleOpenCountPicker}>
+							<Text style={styles.Form__input}>{settings.count ?? 0}</Text>
+						</Pressable>
+					</View>
+				</>
+			)}
+
+			{(block.type === 't' || block.type === 'sw') && (
+				<>
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>
+							{t('block.Duration (sec)')}
+						</Text>
+						<TextInput
+							style={styles.Form__input}
+							keyboardType='numeric'
+							defaultValue={String((settings.duration ?? 0) / 1000)}
+							onEndEditing={(event) =>
+								onChange({
+									duration: Number(event.nativeEvent.text || 0) * 1000
+								})
+							}
+						/>
+					</View>
+				</>
+			)}
+
+			{block.type === 't' && (
+				<View style={styles.Form__row}>
+					<Text style={styles.Form__labelText}>{t('block.Mode')}</Text>
+					<View style={styles.Form__modeToggle}>
+						<Text
+							style={[
+								styles.Form__modeOption,
+								settings.timerDirection !== 'decreasing' &&
+									styles.Form__modeOption_active
+							]}
+							onPress={() => onChange({ timerDirection: 'increasing' })}
+						>
+							{t('block.Up')}
+						</Text>
+						<Text
+							style={[
+								styles.Form__modeOption,
+								settings.timerDirection === 'decreasing' &&
+									styles.Form__modeOption_active
+							]}
+							onPress={() => onChange({ timerDirection: 'decreasing' })}
+						>
+							{t('block.Down')}
+						</Text>
+					</View>
+				</View>
+			)}
+
+			<View style={styles.Form__divider} />
+
 			<View style={styles.Form__row}>
 				<View style={styles.Form__rowLabel}>
 					<MaterialDesignIcons
@@ -123,51 +220,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							onChange={(in_stats) => onChange({ in_stats })}
 						/>
 					</View>
-
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>
-							{t('block.Duration (sec)')}
-						</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String((settings.duration ?? 0) / 1000)}
-							onEndEditing={(event) =>
-								onChange({
-									duration: Number(event.nativeEvent.text || 0) * 1000
-								})
-							}
-						/>
-					</View>
 				</>
-			)}
-
-			{block.type === 't' && (
-				<View style={styles.Form__row}>
-					<Text style={styles.Form__labelText}>{t('block.Mode')}</Text>
-					<View style={styles.Form__modeToggle}>
-						<Text
-							style={[
-								styles.Form__modeOption,
-								settings.timerDirection !== 'decreasing' &&
-									styles.Form__modeOption_active
-							]}
-							onPress={() => onChange({ timerDirection: 'increasing' })}
-						>
-							{t('block.Up')}
-						</Text>
-						<Text
-							style={[
-								styles.Form__modeOption,
-								settings.timerDirection === 'decreasing' &&
-									styles.Form__modeOption_active
-							]}
-							onPress={() => onChange({ timerDirection: 'decreasing' })}
-						>
-							{t('block.Down')}
-						</Text>
-					</View>
-				</View>
 			)}
 
 			{['p', 'c', 'h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e'].includes(
@@ -189,53 +242,6 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 						onChange={(in_stats) => onChange({ in_stats })}
 					/>
 				</View>
-			)}
-
-			{block.type === 'c' && (
-				<>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>{t('block.Goal')}</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String(settings.goal ?? 0)}
-							onEndEditing={(event) =>
-								onChange({ goal: Number(event.nativeEvent.text || 0) })
-							}
-						/>
-					</View>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>{t('block.Start value')}</Text>
-						<TextInput
-							style={styles.Form__input}
-							keyboardType='numeric'
-							defaultValue={String(settings.start ?? 0)}
-							onEndEditing={(event) =>
-								onChange({ start: Number(event.nativeEvent.text || 0) })
-							}
-						/>
-					</View>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>
-							{t('block.Current value')}
-						</Text>
-						<Pressable onPress={handleOpenValuePicker}>
-							<Text style={styles.Form__input}>{settings.value ?? 0}</Text>
-						</Pressable>
-					</View>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>{t('form.units')}</Text>
-						<Pressable onPress={handleOpenUnitSheet}>
-							<Text style={styles.Form__input}>{unitLabel}</Text>
-						</Pressable>
-					</View>
-					<View style={styles.Form__row}>
-						<Text style={styles.Form__labelText}>{t('block.Repetitions')}</Text>
-						<Pressable onPress={handleOpenCountPicker}>
-							<Text style={styles.Form__input}>{settings.count ?? 0}</Text>
-						</Pressable>
-					</View>
-				</>
 			)}
 		</View>
 	)
@@ -281,5 +287,10 @@ const styles = StyleSheet.create((theme) => ({
 	Form__modeOption_active: {
 		color: theme.colors.primary,
 		fontWeight: '600'
+	},
+	Form__divider: {
+		marginBlock: 8,
+		borderTopWidth: 1,
+		borderColor: theme.colors.border
 	}
 }))
