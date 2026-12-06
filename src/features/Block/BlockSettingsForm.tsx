@@ -145,6 +145,20 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							)}
 						</View>
 					</View>
+
+					<View style={styles.Form__row}>
+						<Text style={styles.Form__labelText}>
+							{`${t('block.Goal')} (${t('units.reps')})`}
+						</Text>
+						<TextInput
+							style={styles.Form__input}
+							keyboardType='numeric'
+							defaultValue={String(settings.goalCount ?? 0)}
+							onEndEditing={(event) =>
+								onChange({ goalCount: Number(event.nativeEvent.text || 0) })
+							}
+						/>
+					</View>
 				</>
 			)}
 
