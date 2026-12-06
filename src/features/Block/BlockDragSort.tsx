@@ -1,5 +1,6 @@
 import type { Ref, RefObject } from 'react'
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
+import { Pressable } from 'react-native'
 import { Pressable as GesturePressable } from 'react-native-gesture-handler'
 import {
 	KeyboardAwareScrollView,
@@ -25,7 +26,7 @@ import {
 	type DragSortDropPayload
 } from '@/shared/modules/DragSort'
 import { staticStyles, STYLE_VARS } from '@/shared/styles/common'
-import BlockDraftAdd from './BlockDraftAdd'
+import BlockDraftAdd, { type BlockDraftAddHandle } from './BlockDraftAdd'
 
 type BlockDragSortLayerProps = {
 	blockTree: BlockData[]
@@ -85,6 +86,7 @@ export function BlockDragSortContent({
 	useDragSortAutoScroll(scrollAnimatedRef)
 	useSyncDragSortFlatOrder(flattenBlockTree(blockTree))
 	const containerRef = useDragSortContainerRef()
+	const draftAddRef = useRef<BlockDraftAddHandle>(null)
 
 	return (
 		<KeyboardAwareScrollView
@@ -95,6 +97,7 @@ export function BlockDragSortContent({
 			onScroll={scrollHandler}
 			scrollEventThrottle={16}
 			style={staticStyles.ScrollBox}
+			contentContainerStyle={{ flexGrow: 1 }}
 			overScrollMode='never'
 			bottomOffset={STYLE_VARS.editorToolbarHeight * 1.25}
 			keyboardShouldPersistTaps='always'
@@ -130,9 +133,15 @@ export function BlockDragSortContent({
 				{/* <Pressable style={[styles.ButtonAdd]} onPress={() => onAddBlock()}>
 					<MaterialIcons name='add' size={28} color={theme.colors.minor} />
 				</Pressable> */}
-				<BlockDraftAdd
-					onAddBlock={(initialText) => onAddBlock(undefined, initialText)}
-				/>
+				<Pressable
+					style={styles.DraftAddArea}
+					onPress={() => draftAddRef.current?.startEditing()}
+				>
+					<BlockDraftAdd
+						ref={draftAddRef}
+						onAddBlock={(initialText) => onAddBlock(undefined, initialText)}
+					/>
+				</Pressable>
 			</GesturePressable>
 		</KeyboardAwareScrollView>
 	)
@@ -150,5 +159,8 @@ const styles = StyleSheet.create((theme) => ({
 		borderTopRightRadius: STYLE_VARS.radius_sm,
 		borderBottomLeftRadius: STYLE_VARS.radius_lg,
 		borderBottomRightRadius: STYLE_VARS.radius_lg
+	},
+	DraftAddArea: {
+		flexGrow: 1
 	}
 }))

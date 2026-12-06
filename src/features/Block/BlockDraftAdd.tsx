@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import type { Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Platform, Pressable } from 'react-native'
 import type { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { StyleSheet } from 'react-native-unistyles'
@@ -6,11 +7,16 @@ import { StyleSheet } from 'react-native-unistyles'
 import { MarkdownInput } from '@/shared/ui/MarkdownInput'
 import { blockStyles } from './style'
 
+export interface BlockDraftAddHandle {
+	startEditing: () => void
+}
+
 interface BlockDraftAddProps {
+	ref?: Ref<BlockDraftAddHandle>
 	onAddBlock: (initialText: string) => void
 }
 
-export default function BlockDraftAdd({ onAddBlock }: BlockDraftAddProps) {
+export default function BlockDraftAdd({ ref, onAddBlock }: BlockDraftAddProps) {
 	const [isEditing, setIsEditing] = useState(false)
 	const draftInputRef = useRef<
 		EnrichedMarkdownTextInputInstance | HTMLDivElement
@@ -38,6 +44,12 @@ export default function BlockDraftAdd({ onAddBlock }: BlockDraftAddProps) {
 		hasCreatedBlock.current = false
 		setIsEditing(true)
 	}
+
+	useImperativeHandle(ref, () => ({
+		startEditing: () => {
+			if (!isEditing) handlePressEmptyArea()
+		}
+	}))
 
 	const handleChangeMarkdown = (markdown: string) => {
 		if (markdown.length === 0 || hasCreatedBlock.current) return
