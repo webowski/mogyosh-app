@@ -106,8 +106,7 @@
       "javascript",
       "typescript",
       "python",
-      "swift",
-      "kotlin"
+      "swift"
     ]
   },
   "private": true
