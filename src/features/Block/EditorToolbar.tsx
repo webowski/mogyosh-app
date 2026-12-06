@@ -2,6 +2,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+	Keyboard,
 	ScrollView as NativeScrollView,
 	Platform,
 	Pressable,
@@ -64,6 +65,15 @@ export default function EditorToolbar() {
 		} else {
 			;(ref as EnrichedMarkdownTextInputInstance).blur()
 		}
+	}
+
+	const focusedBlockId = useEditorToolbarStore((state) => state.focusedBlockId)
+
+	const handleHideKeyboard = () => {
+		if (focusedBlockId) {
+			blurBlock(focusedBlockId)
+		}
+		Keyboard.dismiss()
 	}
 
 	const pendingFocusId = useEditorToolbarStore((state) => state.pendingFocusId)
@@ -149,115 +159,130 @@ export default function EditorToolbar() {
 						}
 					}
 				>
-					<ScrollView
-						horizontal
-						style={{}}
-						bounces={false}
-						showsHorizontalScrollIndicator={false}
-						keyboardShouldPersistTaps='always'
-						contentContainerStyle={{
-							// paddingHorizontal: 8,
-							paddingHorizontal: STYLE_VARS.sidePadding,
-							flexDirection: 'row',
-							gap: 8
-						}}
-					>
-						<Button variant='bare' onPress={openAddBlockMenu} preventFocusSteal>
-							<MaterialDesignIcons
-								name='plus-thick'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
-
-						<Button
-							variant='bare'
-							onPress={openChangeBlockTypeMenu}
-							disabled={!focusedBlock}
-							preventFocusSteal
+					<View style={styles.Toolbar}>
+						<ScrollView
+							horizontal
+							style={styles.Toolbar__scroll}
+							bounces={false}
+							showsHorizontalScrollIndicator={false}
+							keyboardShouldPersistTaps='always'
+							contentContainerStyle={styles.Toolbar__scrollContent}
 						>
-							<MaterialDesignIcons
-								name='swap-horizontal-bold'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button
+								variant='bare'
+								onPress={openAddBlockMenu}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='plus-thick'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button
-							variant='bare'
-							onPress={openBlockSettingsSheet}
-							disabled={!focusedBlock}
-							preventFocusSteal
-						>
-							<MaterialDesignIcons
-								name='cog-box'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button
+								variant='bare'
+								onPress={openChangeBlockTypeMenu}
+								disabled={!focusedBlock}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='swap-horizontal-bold'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button
-							variant='bare'
-							disabled={!canMoveUp}
-							onPress={handleMoveUp}
-							preventFocusSteal
-						>
-							<MaterialDesignIcons
-								name='arrow-up-bold'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button
+								variant='bare'
+								onPress={openBlockSettingsSheet}
+								disabled={!focusedBlock}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='cog-box'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button
-							variant='bare'
-							disabled={!canMoveDown}
-							onPress={handleMoveDown}
-							preventFocusSteal
-						>
-							<MaterialDesignIcons
-								name='arrow-down-bold'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button
+								variant='bare'
+								disabled={!canMoveUp}
+								onPress={handleMoveUp}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='arrow-up-bold'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button variant='bare' onPress={handleRemove}>
-							<MaterialDesignIcons
-								name='delete-forever'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button
+								variant='bare'
+								disabled={!canMoveDown}
+								onPress={handleMoveDown}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='arrow-down-bold'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button
-							variant='bare'
-							disabled={undoStack.length === 0}
-							onPress={handleUndo}
-						>
-							<MaterialDesignIcons
-								name='arrow-u-left-top-bold'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
+							<Button variant='bare' onPress={handleRemove}>
+								<MaterialDesignIcons
+									name='delete-forever'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button variant='bare' onPress={() => {}}>
-							B
-						</Button>
+							<Button
+								variant='bare'
+								disabled={undoStack.length === 0}
+								onPress={handleUndo}
+							>
+								<MaterialDesignIcons
+									name='arrow-u-left-top-bold'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
 
-						<Button variant='bare' onPress={() => {}}>
-							I
-						</Button>
+							<Button variant='bare' onPress={() => {}}>
+								B
+							</Button>
 
-						<Button variant='bare' onPress={() => {}}>
-							<MaterialDesignIcons
-								name='link'
-								color={theme.colors.major}
-								size={24}
-							/>
-						</Button>
-					</ScrollView>
+							<Button variant='bare' onPress={() => {}}>
+								I
+							</Button>
+
+							<Button variant='bare' onPress={() => {}}>
+								<MaterialDesignIcons
+									name='link'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
+						</ScrollView>
+
+						<View style={styles.Toolbar__fixedBox}>
+							<Button
+								variant='bare'
+								onPress={handleHideKeyboard}
+								preventFocusSteal
+							>
+								<MaterialDesignIcons
+									name='keyboard-close'
+									color={theme.colors.major}
+									size={24}
+								/>
+							</Button>
+						</View>
+					</View>
 				</KeyboardToolbar.Content>
 			</KeyboardToolbar>
 
@@ -307,6 +332,23 @@ export default function EditorToolbar() {
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
+	Toolbar: {
+		flexDirection: 'row',
+		alignItems: 'center',
+		paddingVertical: 8
+		// paddingRight: STYLE_VARS.sidePadding
+	},
+	Toolbar__scroll: {
+		flex: 1
+	},
+	Toolbar__scrollContent: {
+		paddingLeft: STYLE_VARS.sidePadding,
+		paddingRight: 8,
+		flexDirection: 'row',
+		gap: 8,
+		alignItems: 'center'
+	},
+
 	Toolbar__set: {
 		paddingVertical: 8,
 		paddingHorizontal: STYLE_VARS.sidePadding,
@@ -321,6 +363,12 @@ const styles = StyleSheet.create((theme, rt) => ({
 		right: 0,
 		bottom: 0
 	},
+
+	Toolbar__fixedBox: {
+		borderLeftWidth: 1,
+		borderColor: theme.colors.borderSubtle
+	},
+
 	TypeMenu: {
 		position: 'absolute',
 		left: STYLE_VARS.sidePadding,
