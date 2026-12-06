@@ -24,6 +24,14 @@ const HEADING_SIZES: Record<ExpandableHeadingVariant, number> = {
 	h4e: TEXT_VARS['h4']
 }
 
+const TOGGLE_ICON_SIZE = 20
+
+const getToggleIconMarginTop = (fontSize: number) => {
+	const lineFactor = 1.2
+	const lineHeight = fontSize * lineFactor
+	return (lineHeight - TOGGLE_ICON_SIZE) / 2
+}
+
 type ExpandableHeadingBlockProps = BlockProps & {
 	variant: ExpandableHeadingVariant
 	inputRefs?: BlockInputRefsMap
@@ -60,6 +68,9 @@ export default function ExpandableHeadingBlock({
 	const rotationProgress = useSharedValue(1) // 1 = expanded (90deg), 0 = collapsed
 	const [isExpanded, setIsExpanded] = useState(false)
 
+	const headingFontSize = HEADING_SIZES[variant]
+	const toggleIconMarginTop = getToggleIconMarginTop(headingFontSize)
+
 	const animatedIconStyle = useAnimatedStyle(() => ({
 		transform: [{ rotate: `${rotationProgress.value * 90}deg` }]
 	}))
@@ -75,21 +86,22 @@ export default function ExpandableHeadingBlock({
 		<View style={blockStyles.Expandible}>
 			<Pressable
 				onPress={toggleExpand}
-				style={{ marginRight: 4, marginTop: 2 }}
+				style={{ marginRight: 4, marginTop: toggleIconMarginTop }}
 			>
 				<Animated.View style={animatedIconStyle}>
 					<MaterialDesignIcons
 						name='play'
-						size={20}
+						size={TOGGLE_ICON_SIZE}
 						color={theme.colors.major}
 					/>
 				</Animated.View>
 			</Pressable>
+
 			<MarkdownInput
 				ref={inputRef}
 				blockText={data.text_content}
 				style={[{ flex: 1 }, checkedStyle]}
-				textStyle={blockStyles.heading(HEADING_SIZES[variant])}
+				textStyle={blockStyles.heading(headingFontSize)}
 				onChangeMarkdown={handleChangeText}
 				onEnterPress={handleAddAfter}
 				onFocus={handleFocus}
