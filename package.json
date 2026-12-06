@@ -98,5 +98,11 @@
       "react-native-worklets": "<rootDir>/__mocks__/react-native-worklets.ts"
     }
   },
+  "enriched-markdown": {
+    "enableCodeHighlight": true,
+    "enableMath": false,
+    "enableVideo": false,
+    "codeHighlightLanguages": ["javascript", "typescript", "python", "swift", "kotlin"]
+  },
   "private": true
 }
