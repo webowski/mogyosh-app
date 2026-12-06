@@ -151,7 +151,7 @@ export default function ImageBlock({
 		const result = await ImagePicker.launchImageLibraryAsync({
 			mediaTypes: ['images'],
 			allowsEditing: true,
-			quality: 0.85,
+			quality: 1,
 			exif: false
 		})
 
@@ -177,7 +177,7 @@ export default function ImageBlock({
 		const result = await ImagePicker.launchCameraAsync({
 			mediaTypes: ['images'],
 			allowsEditing: true,
-			quality: 0.85,
+			quality: 1,
 			exif: false
 		})
 
