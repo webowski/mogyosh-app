@@ -148,7 +148,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 
 					<View style={styles.Form__row}>
 						<Text style={styles.Form__labelText}>
-							{`${t('block.Goal')} (${t('units.reps')})`}
+							{t('block.Repetitions goal')}
 						</Text>
 						<TextInput
 							style={styles.Form__input}
