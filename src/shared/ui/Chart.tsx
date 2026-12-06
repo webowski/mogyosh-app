@@ -74,7 +74,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const startReference = activeData.length > 1 ? activeData[0].value : undefined
 	const goalReference =
 		activeMode === 'count'
-			? blockData.settings.goalCount
+			? blockData.settings.countGoal
 			: blockData.settings.goal
 
 	const valueLabel = findUnitById(blockData.settings.units)

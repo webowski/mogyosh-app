@@ -153,9 +153,9 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 						<TextInput
 							style={styles.Form__input}
 							keyboardType='numeric'
-							defaultValue={String(settings.goalCount ?? 0)}
+							defaultValue={String(settings.countGoal ?? 0)}
 							onEndEditing={(event) =>
-								onChange({ goalCount: Number(event.nativeEvent.text || 0) })
+								onChange({ countGoal: Number(event.nativeEvent.text || 0) })
 							}
 						/>
 					</View>

@@ -56,7 +56,7 @@ export type CounterBlockSettings = CommonBlockSettings & {
 
 	count?: number
 	countUnits?: string
-	goalCount?: number
+	countGoal?: number
 }
 
 export type LinkViewMode = 'shortcut' | 'url'
