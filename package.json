@@ -102,7 +102,13 @@
     "enableCodeHighlight": true,
     "enableMath": false,
     "enableVideo": false,
-    "codeHighlightLanguages": ["javascript", "typescript", "python", "swift", "kotlin"]
+    "codeHighlightLanguages": [
+      "javascript",
+      "typescript",
+      "python",
+      "swift",
+      "kotlin"
+    ]
   },
   "private": true
 }
