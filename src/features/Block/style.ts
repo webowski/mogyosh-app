@@ -77,7 +77,8 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		gap: 8,
 		paddingVertical: 6
 	},
-	Expandible__button: { marginTop: 4 },
+
+	Expandible__button: { marginTop: 5 },
 
 	Penoblok: {
 		flexDirection: 'row',
