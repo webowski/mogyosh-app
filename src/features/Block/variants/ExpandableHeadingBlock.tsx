@@ -27,9 +27,14 @@ const HEADING_SIZES: Record<ExpandableHeadingVariant, number> = {
 const TOGGLE_ICON_SIZE = 20
 
 const getToggleIconMarginTop = (fontSize: number) => {
-	const lineFactor = 1.2
-	const lineHeight = fontSize * lineFactor
-	return (lineHeight - TOGGLE_ICON_SIZE) / 2
+	const lineHeight = fontSize * 1.6
+	const mathematicalCenter = (lineHeight - TOGGLE_ICON_SIZE) / 2
+
+	// Optical correction: smaller headings need extra top offset
+	// so the icon doesn't sit too high relative to the first line
+	const opticalBoost = (TEXT_VARS.h1 - fontSize) * 0.3
+
+	return mathematicalCenter + opticalBoost
 }
 
 type ExpandableHeadingBlockProps = BlockProps & {
