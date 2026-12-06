@@ -49,16 +49,31 @@ export default function BlockDraftAdd({ ref, onAddBlock }: BlockDraftAddProps) {
 		startEditing: handlePressEmptyArea
 	}))
 
+	const clearDraftInput = () => {
+		const ref = draftInputRef.current
+		if (!ref) return
+		if (Platform.OS === 'web') {
+			;(ref as HTMLDivElement).innerText = ''
+		} else {
+			;(ref as EnrichedMarkdownTextInputInstance).setValue('')
+		}
+	}
+
 	const handleChangeMarkdown = (markdown: string) => {
 		if (markdown.length === 0 || hasCreatedBlock.current) return
 
 		hasCreatedBlock.current = true
 		onAddBlock(markdown)
-		setIsEditing(false)
+		// Не скрываем draft здесь: оставляем инпут смонтированным,
+		// пока pendingFocusId не перенесёт фокус на новый блок.
+		// Иначе клавиатура закрывается при размонтировании.
+		// setIsEditing(false)
+		clearDraftInput()
 	}
 
 	const handleBlur = () => {
-		if (!hasCreatedBlock.current) setIsEditing(false)
+		// if (!hasCreatedBlock.current) setIsEditing(false)
+		setIsEditing(false)
 	}
 
 	const handleBackspaceOnEmpty = () => {
