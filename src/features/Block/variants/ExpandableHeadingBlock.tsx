@@ -91,7 +91,7 @@ export default function ExpandableHeadingBlock({
 		<View style={blockStyles.Expandible}>
 			<Pressable
 				onPress={toggleExpand}
-				style={{ marginRight: 4, marginTop: toggleIconMarginTop }}
+				style={{ marginRight: 0, marginTop: toggleIconMarginTop }}
 			>
 				<Animated.View style={animatedIconStyle}>
 					<MaterialDesignIcons
