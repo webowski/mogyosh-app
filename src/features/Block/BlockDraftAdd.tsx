@@ -23,22 +23,20 @@ export default function BlockDraftAdd({ ref, onAddBlock }: BlockDraftAddProps) {
 	>(null)
 	const hasCreatedBlock = useRef(false)
 
-	const focusDraftInput = () => {
-		const ref = draftInputRef.current
-		if (!ref) return
-		if (Platform.OS === 'web') {
-			;(ref as HTMLDivElement).focus()
-		} else {
-			;(ref as EnrichedMarkdownTextInputInstance).focus()
-		}
-	}
-
 	useEffect(() => {
 		if (!isEditing) return
 
 		// Double rAF to ensure the input is mounted before focusing
 		requestAnimationFrame(() => {
-			requestAnimationFrame(focusDraftInput)
+			requestAnimationFrame(() => {
+				const ref = draftInputRef.current
+				if (!ref) return
+				if (Platform.OS === 'web') {
+					;(ref as HTMLDivElement).focus()
+				} else {
+					;(ref as EnrichedMarkdownTextInputInstance).focus()
+				}
+			})
 		})
 	}, [isEditing])
 
@@ -48,14 +46,7 @@ export default function BlockDraftAdd({ ref, onAddBlock }: BlockDraftAddProps) {
 	}
 
 	useImperativeHandle(ref, () => ({
-		startEditing: () => {
-			// Input may stay mounted without focus (keyboard closed without blur)
-			if (isEditing) {
-				focusDraftInput()
-				return
-			}
-			handlePressEmptyArea()
-		}
+		startEditing: handlePressEmptyArea
 	}))
 
 	const handleChangeMarkdown = (markdown: string) => {

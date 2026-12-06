@@ -135,6 +135,7 @@ export const MarkdownInput = forwardRef<
 						onEnterPress={onEnterPress}
 						onBackspaceOnEmpty={onBackspaceOnEmpty}
 						onFocus={onFocus}
+						onBlur={onBlur}
 					/>
 				</Animated.View>
 			)
@@ -152,6 +153,7 @@ export const MarkdownInput = forwardRef<
 					scrollEnabled={false}
 					multiline
 					onFocus={handleNativeFocus}
+					onBlur={onBlur}
 					onKeyPress={handleKeyPress}
 					onChangeText={handleTextChange}
 					onChangeMarkdown={handleMarkdownChange}
@@ -191,6 +193,7 @@ interface WebDivInputProps {
 	onEnterPress?: (textAfterCursor?: string) => void
 	onBackspaceOnEmpty?: () => void
 	onFocus?: () => void
+	onBlur?: () => void
 }
 
 function WebDivInput({
@@ -201,7 +204,8 @@ function WebDivInput({
 	onChangeMarkdown,
 	onEnterPress,
 	onBackspaceOnEmpty,
-	onFocus
+	onFocus,
+	onBlur
 }: WebDivInputProps) {
 	const { theme } = useUnistyles()
 	const localRef = useRef<HTMLDivElement>(null)
@@ -232,6 +236,7 @@ function WebDivInput({
 				onChangeMarkdown?.(text)
 			}}
 			onFocus={onFocus}
+			onBlur={onBlur}
 			onKeyDown={(event) => {
 				if (event.key === 'Enter') {
 					event.preventDefault()
