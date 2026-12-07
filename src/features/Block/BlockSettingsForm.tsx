@@ -244,30 +244,20 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				/>
 			</View>
 
-			{(block.type === 't' || block.type === 'sw') && (
-				<>
-					<View style={styles.Form__row}>
-						<View style={styles.Form__rowLabel}>
-							<MaterialDesignIcons
-								name='chart-line'
-								size={20}
-								color={theme.colors.major}
-							/>
-							<Text style={styles.Form__labelText}>
-								{t('block.Show in stats')}
-							</Text>
-						</View>
-						<Toggle
-							value={settings.in_stats ?? false}
-							onChange={(in_stats) => onChange({ in_stats })}
-						/>
-					</View>
-				</>
-			)}
-
-			{['p', 'c', 'h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e'].includes(
-				block.type
-			) && (
+			{[
+				'p',
+				'c',
+				't',
+				'sw',
+				'h1',
+				'h2',
+				'h3',
+				'h4',
+				'h1e',
+				'h2e',
+				'h3e',
+				'h4e'
+			].includes(block.type) && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
 						<MaterialDesignIcons
