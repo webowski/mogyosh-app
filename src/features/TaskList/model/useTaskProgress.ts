@@ -41,16 +41,21 @@ export const useTaskProgress = (taskId: TaskId | null) => {
 /**
  * Calculate progress from blocks array directly for a specific calendar day
  * Useful when you already have blocks data
+ * Only checkable blocks are counted
  */
 export const calculateProgress = (blocks: BlockEntity[], date: Date) => {
-	if (blocks.length === 0) {
+	const checkableBlocks = blocks.filter(
+		(block) => block.settings?.checkable === true
+	)
+
+	if (checkableBlocks.length === 0) {
 		return { completedCount: 0, totalCount: 0, progress: 0 }
 	}
 
-	const completedCount = blocks.filter((block) =>
+	const completedCount = checkableBlocks.filter((block) =>
 		isBlockCompleted(block, date)
 	).length
-	const totalCount = blocks.length
+	const totalCount = checkableBlocks.length
 	const progress = completedCount / totalCount
 
 	return { completedCount, totalCount, progress }
