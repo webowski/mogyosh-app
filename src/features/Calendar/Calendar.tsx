@@ -10,7 +10,7 @@ import Animated, {
 	useSharedValue,
 	withTiming
 } from 'react-native-reanimated'
-import { StyleSheet } from 'react-native-unistyles'
+import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { isScheduledOnDate } from '@/features/Schedule/model/schedule.utils'
@@ -23,6 +23,7 @@ import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { capitalize } from '@/shared/lib/string'
 import { useCalendarStore } from '@/shared/model/calendar.store'
 import { STYLE_VARS } from '@/shared/styles/common'
+import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 import { useNavStore } from '../Navigation/model/navStore'
 import { useTasks } from '../TaskList'
 
@@ -152,6 +153,16 @@ const DayCellView = React.memo(function DayCellView({
 	)
 	const setSwipeRoute = useNavStore((store) => store.setSwipeRoute)
 
+	const { theme } = useUnistyles()
+
+	const isAllCompleted = totalCount > 0 && completedCount === totalCount
+	// const isAllCompleted = true
+	const checkColor = isDaySelected
+		? theme.colors.selectedText
+		: cell.isToday
+			? theme.colors.currentText
+			: theme.colors.success
+
 	const handlePress = useCallback(
 		() => {
 			useCalendarStore.getState().setSelectedDate(cell.date)
@@ -192,6 +203,11 @@ const DayCellView = React.memo(function DayCellView({
 				>
 					{completedCount}/{totalCount}
 				</Text>
+			)}
+			{isAllCompleted && (
+				<View style={styles.day__check} pointerEvents='none'>
+					<MaterialDesignIcons name='check-bold' size={22} color={checkColor} />
+				</View>
 			)}
 		</Pressable>
 	)
@@ -472,6 +488,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 
 	day: {
 		flex: 1,
+		position: 'relative',
 		padding: 6,
 		alignItems: 'flex-start',
 		justifyContent: 'space-between',
@@ -514,5 +531,13 @@ const styles = StyleSheet.create((theme, rt) => ({
 		fontWeight: '500',
 		color: theme.colors.mutedSubtleText,
 		textAlign: 'center'
+	},
+
+	day__check: {
+		position: 'absolute',
+		inset: 0,
+		alignItems: 'center',
+		justifyContent: 'center',
+		zIndex: 10
 	}
 }))
