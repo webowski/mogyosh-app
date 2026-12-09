@@ -191,7 +191,9 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 			? 'value'
 			: 'count'
 
-	const activeData = activeMode === 'count' ? (countData ?? []) : valuesData
+	const activeData = useMemo(() => {
+		return activeMode === 'count' ? (countData ?? []) : valuesData
+	}, [activeMode, countData, valuesData])
 
 	// Baseline from the earliest recorded value in the full history
 	const startReference = activeData.length > 1 ? activeData[0].value : undefined
