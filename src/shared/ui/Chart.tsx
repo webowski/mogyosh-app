@@ -6,13 +6,22 @@ import {
 	Text as SkiaText,
 	useFont
 } from '@shopify/react-native-skia'
-import { useState } from 'react'
+import {
+	format,
+	isAfter,
+	startOfMonth,
+	startOfWeek,
+	subDays,
+	subYears
+} from 'date-fns'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 import { CartesianChart, Line as VictoryLine } from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
+import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
 import { formatDayChartLabel } from '@/shared/lib/time'
 import { findUnitById } from '../domain/units'
 
@@ -25,6 +34,8 @@ type ChartPoint = { label: string; value: number }
 
 type ChartMode = 'value' | 'count'
 
+type ChartPeriod = '7d' | '30d' | '90d' | '1y' | 'all'
+
 type ChartProps = {
 	valuesData: PointData[]
 	countData?: PointData[]
@@ -33,6 +44,17 @@ type ChartProps = {
 
 const AXIS_FONT_SIZE = 11
 const POINT_LABEL_FONT_SIZE = 11
+
+// Max points to keep value labels readable on mobile
+const MAX_LABELED_POINTS = 14
+
+const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
+	{ period: '7d', labelKey: 'chart.period.7d' },
+	{ period: '30d', labelKey: 'chart.period.30d' },
+	{ period: '90d', labelKey: 'chart.period.90d' },
+	{ period: '1y', labelKey: 'chart.period.1y' },
+	{ period: 'all', labelKey: 'chart.period.all' }
+]
 
 // Native fonts are resolved synchronously via matchFont, web fonts require useFont
 const nativeFont =
@@ -52,6 +74,104 @@ const webFontSource =
 		? 'https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me5Q.ttf'
 		: null
 
+function getPeriodStartDate(period: ChartPeriod, now: Date): Date | null {
+	switch (period) {
+		case '7d':
+			return subDays(now, 7)
+		case '30d':
+			return subDays(now, 30)
+		case '90d':
+			return subDays(now, 90)
+		case '1y':
+			return subYears(now, 1)
+		case 'all':
+			return null
+	}
+}
+
+function filterPointsByPeriod(
+	points: PointData[],
+	period: ChartPeriod
+): PointData[] {
+	const periodStartDate = getPeriodStartDate(period, new Date())
+	if (periodStartDate === null) return points
+
+	return points.filter(
+		(point) =>
+			isAfter(point.date, periodStartDate) ||
+			point.date.getTime() === periodStartDate.getTime()
+	)
+}
+
+/**
+ * Aggregate discrete progress points so value labels stay readable.
+ * Uses last value in each bucket (typical for progress metrics).
+ */
+function aggregatePoints(
+	points: PointData[],
+	period: ChartPeriod
+): PointData[] {
+	if (points.length === 0) return []
+
+	const shouldAggregateWeekly = period === '90d'
+	const shouldAggregateMonthly = period === '1y' || period === 'all'
+
+	if (!shouldAggregateWeekly && !shouldAggregateMonthly) {
+		// For short ranges keep daily points; if still too dense — sample evenly
+		if (points.length <= MAX_LABELED_POINTS) return points
+		return sampleEvenly(points, MAX_LABELED_POINTS)
+	}
+
+	const bucketMap = new Map<string, PointData>()
+
+	for (const point of points) {
+		const bucketDate = shouldAggregateMonthly
+			? startOfMonth(point.date)
+			: startOfWeek(point.date, { weekStartsOn: 1 })
+
+		const bucketKey = bucketDate.toISOString()
+		// Keep the last value inside the bucket (points are pre-sorted)
+		bucketMap.set(bucketKey, {
+			date: bucketDate,
+			value: point.value
+		})
+	}
+
+	const aggregatedPoints = Array.from(bucketMap.values()).sort(
+		(firstPoint, secondPoint) =>
+			firstPoint.date.getTime() - secondPoint.date.getTime()
+	)
+
+	if (aggregatedPoints.length <= MAX_LABELED_POINTS) return aggregatedPoints
+	return sampleEvenly(aggregatedPoints, MAX_LABELED_POINTS)
+}
+
+function sampleEvenly(points: PointData[], maxCount: number): PointData[] {
+	if (points.length <= maxCount) return points
+
+	const sampledPoints: PointData[] = []
+	const lastIndex = points.length - 1
+
+	for (let sampleIndex = 0; sampleIndex < maxCount; sampleIndex++) {
+		const sourceIndex = Math.round((sampleIndex * lastIndex) / (maxCount - 1))
+		sampledPoints.push(points[sourceIndex])
+	}
+
+	return sampledPoints
+}
+
+function formatChartXLabel(date: Date, period: ChartPeriod): string {
+	if (period === '1y' || period === 'all') {
+		return format(date, 'LLL', { locale: getDateFnsLocale() })
+	}
+
+	if (period === '90d') {
+		return formatDayChartLabel(date)
+	}
+
+	return formatDayChartLabel(date)
+}
+
 export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const { theme } = useUnistyles()
 	const { t } = useTranslation()
@@ -63,6 +183,8 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const isSwitchable = blockData.type === 'c' && hasValueData && hasCountData
 
 	const [selectedMode, setSelectedMode] = useState<ChartMode>('value')
+	const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('30d')
+
 	const activeMode: ChartMode = isSwitchable
 		? selectedMode
 		: hasValueData
@@ -70,7 +192,8 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 			: 'count'
 
 	const activeData = activeMode === 'count' ? (countData ?? []) : valuesData
-	// Series is sorted by date, so the first point is the earliest recorded value
+
+	// Baseline from the earliest recorded value in the full history
 	const startReference = activeData.length > 1 ? activeData[0].value : undefined
 	const goalReference =
 		activeMode === 'count'
@@ -82,25 +205,36 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		: t('block.Current value')
 
 	const modeOptions = [
-		{ mode: 'value', label: valueLabel },
-		{ mode: 'count', label: t('units.reps') }
-	] as const
+		{ mode: 'value' as const, label: valueLabel },
+		{ mode: 'count' as const, label: t('units.reps') }
+	]
 
-	const seriesData: ChartPoint[] = activeData.map((point) => ({
-		label: formatDayChartLabel(point.date),
-		value: point.value
-	}))
+	const seriesData: ChartPoint[] = useMemo(() => {
+		const filteredPoints = filterPointsByPeriod(activeData, selectedPeriod)
+		const preparedPoints = aggregatePoints(filteredPoints, selectedPeriod)
+
+		return preparedPoints.map((point) => ({
+			label: formatChartXLabel(point.date, selectedPeriod),
+			value: point.value
+		}))
+	}, [activeData, selectedPeriod])
 
 	const values = seriesData.map((point) => point.value)
 
-	const minValue = Math.min(
-		...values,
-		...(startReference !== undefined ? [startReference] : [])
-	)
-	const maxValue = Math.max(
-		...values,
-		...(goalReference !== undefined ? [goalReference] : [])
-	)
+	const minValue =
+		values.length > 0
+			? Math.min(
+					...values,
+					...(startReference !== undefined ? [startReference] : [])
+				)
+			: 0
+	const maxValue =
+		values.length > 0
+			? Math.max(
+					...values,
+					...(goalReference !== undefined ? [goalReference] : [])
+				)
+			: 1
 
 	return (
 		<View
@@ -158,88 +292,145 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				)}
 			</View>
 
+			<View
+				style={{
+					flexDirection: 'row',
+					flexWrap: 'wrap',
+					gap: 8,
+					marginBottom: 10
+				}}
+			>
+				{PERIOD_OPTIONS.map((option) => {
+					const isSelected = selectedPeriod === option.period
+
+					return (
+						<Pressable
+							key={option.period}
+							hitSlop={6}
+							onPress={() => setSelectedPeriod(option.period)}
+							style={{
+								paddingHorizontal: 10,
+								paddingVertical: 4,
+								borderRadius: 6,
+								backgroundColor: isSelected
+									? theme.colors.primary
+									: theme.colors.borderSubtle
+							}}
+						>
+							<Text
+								style={{
+									fontSize: 12,
+									fontWeight: isSelected ? '600' : '400',
+									color: isSelected ? theme.colors.surface : theme.colors.minor
+								}}
+							>
+								{t(option.labelKey)}
+							</Text>
+						</Pressable>
+					)
+				})}
+			</View>
+
 			<View style={{ height: 220 }}>
-				<CartesianChart
-					data={seriesData}
-					xKey='label'
-					yKeys={['value']}
-					domain={{ y: [minValue, maxValue] }}
-					domainPadding={{ left: 10, right: 10, top: 10 }}
-					padding={{ top: 28, bottom: 8, left: 8, right: 8 }}
-					axisOptions={{
-						font,
-						tickCount: { x: values.length, y: 5 },
-						lineColor: theme.colors.borderSubtle,
-						labelColor: theme.colors.mutedText,
-						formatXLabel: (value) => `${value}`,
-						formatYLabel: (value) => `${Math.round(value)}`
-					}}
-				>
-					{({ points, chartBounds, yScale }) => {
-						// const startValue = yScale(blockData.settings.start)
-						// const goalValue = yScale(blockData.settings.goal)
-						const startValue = yScale(startReference)
-						const goalValue = yScale(goalReference)
+				{seriesData.length === 0 ? (
+					<View
+						style={{
+							flex: 1,
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<Text style={{ fontSize: 13, color: theme.colors.mutedText }}>
+							—
+						</Text>
+					</View>
+				) : (
+					<CartesianChart
+						data={seriesData}
+						xKey='label'
+						yKeys={['value']}
+						domain={{ y: [minValue, maxValue] }}
+						domainPadding={{ left: 10, right: 10, top: 10 }}
+						padding={{ top: 28, bottom: 8, left: 8, right: 8 }}
+						axisOptions={{
+							font,
+							tickCount: { x: values.length, y: 5 },
+							lineColor: theme.colors.borderSubtle,
+							labelColor: theme.colors.mutedText,
+							formatXLabel: (value) => `${value}`,
+							formatYLabel: (value) => `${Math.round(value)}`
+						}}
+					>
+						{({ points, chartBounds, yScale }) => {
+							const startValue =
+								startReference !== undefined
+									? yScale(startReference)
+									: undefined
+							const goalValue =
+								goalReference !== undefined ? yScale(goalReference) : undefined
 
-						return (
-							<>
-								{startValue && (
-									<SkiaLine
-										p1={{ x: chartBounds.left, y: startValue }}
-										p2={{ x: chartBounds.right, y: startValue }}
-										color={theme.colors.danger}
-										strokeWidth={1.5}
+							return (
+								<>
+									{startValue !== undefined && (
+										<SkiaLine
+											p1={{ x: chartBounds.left, y: startValue }}
+											p2={{ x: chartBounds.right, y: startValue }}
+											color={theme.colors.danger}
+											strokeWidth={1.5}
+										/>
+									)}
+
+									{goalValue !== undefined && (
+										<SkiaLine
+											p1={{ x: chartBounds.left, y: goalValue }}
+											p2={{ x: chartBounds.right, y: goalValue }}
+											color={theme.colors.success}
+											strokeWidth={1.5}
+										/>
+									)}
+
+									<VictoryLine
+										points={points.value}
+										color={theme.colors.primary}
+										strokeWidth={2.5}
 									/>
-								)}
 
-								{goalValue && (
-									<SkiaLine
-										p1={{ x: chartBounds.left, y: goalValue }}
-										p2={{ x: chartBounds.right, y: goalValue }}
-										color={theme.colors.success}
-										strokeWidth={1.5}
-									/>
-								)}
+									{points.value.map((point, index) => {
+										if (point.y == null) return null
 
-								<VictoryLine
-									points={points.value}
-									color={theme.colors.primary}
-									strokeWidth={2.5}
-								/>
+										const pointValueLabel = `${point.yValue}`
+										const labelWidth = font
+											? font.getTextWidth(pointValueLabel)
+											: 0
 
-								{points.value.map((point, index) => {
-									if (point.y == null) return null
-
-									const valueLabel = `${point.yValue}`
-									const labelWidth = font ? font.getTextWidth(valueLabel) : 0
-
-									return (
-										<Group key={`${point.xValue}-${index}`}>
-											<Circle cx={point.x} cy={point.y} r={3} color='white' />
-											<Circle
-												cx={point.x}
-												cy={point.y}
-												r={3}
-												color={theme.colors.primary}
-												style='stroke'
-												strokeWidth={2.5}
-											/>
-											{font && (
-												<SkiaText
-													x={point.x - labelWidth / 2}
-													y={point.y - 10}
-													text={valueLabel}
-													font={font}
-													color={theme.colors.major}
+										return (
+											<Group key={`${point.xValue}-${index}`}>
+												<Circle cx={point.x} cy={point.y} r={3} color='white' />
+												<Circle
+													cx={point.x}
+													cy={point.y}
+													r={3}
+													color={theme.colors.primary}
+													style='stroke'
+													strokeWidth={2.5}
 												/>
-											)}
-										</Group>
-									)
-								})}
-							</>
-						)
-					}}
-				</CartesianChart>
+												{font && (
+													<SkiaText
+														x={point.x - labelWidth / 2}
+														y={point.y - 10}
+														text={pointValueLabel}
+														font={font}
+														color={theme.colors.major}
+													/>
+												)}
+											</Group>
+										)
+									})}
+								</>
+							)
+						}}
+					</CartesianChart>
+				)}
 			</View>
 		</View>
 	)

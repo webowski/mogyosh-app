@@ -201,6 +201,15 @@
 		},
 		"system": { "metric": "metric", "imperial": "imperial" }
 	},
+	"chart": {
+		"period": {
+			"7d": "7D",
+			"30d": "30D",
+			"90d": "3M",
+			"1y": "1Y",
+			"all": "All"
+		}
+	},
 	"error": {
 		"Enter the task title": "Enter the task title",
 		"network": {

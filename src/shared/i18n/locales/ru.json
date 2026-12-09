@@ -184,6 +184,15 @@
 		},
 		"system": { "metric": "метр.", "imperial": "имп." }
 	},
+	"chart": {
+		"period": {
+			"7d": "7д",
+			"30d": "30д",
+			"90d": "3м",
+			"1y": "1г",
+			"all": "Всё"
+		}
+	},
 	"error": {
 		"Enter the task title": "Введите заголовок задачи",
 		"network": {
