@@ -1,28 +1,28 @@
 import {
 	Circle,
 	Group,
+	LinearGradient,
 	matchFont,
 	Line as SkiaLine,
 	Text as SkiaText,
-	useFont
+	useFont,
+	vec
 } from '@shopify/react-native-skia'
-import {
-	format,
-	startOfDay,
-	startOfMonth,
-	startOfWeek,
-	subDays,
-	subYears
-} from 'date-fns'
+import { format, startOfDay, subDays, subYears } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
-import { CartesianChart, Line as VictoryLine } from 'victory-native'
+import {
+	Area,
+	CartesianChart,
+	Scatter,
+	useChartTransformState,
+	Line as VictoryLine
+} from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
 import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
-import { formatDayChartLabel } from '@/shared/lib/time'
 import { findUnitById } from '../domain/units'
 
 type PointData = {
@@ -30,7 +30,10 @@ type PointData = {
 	value: number
 }
 
-type ChartPoint = { label: string; value: number }
+type ChartPoint = {
+	timestamp: number
+	value: number
+}
 
 type ChartMode = 'value' | 'count'
 
@@ -43,10 +46,6 @@ type ChartProps = {
 }
 
 const AXIS_FONT_SIZE = 11
-const POINT_LABEL_FONT_SIZE = 11
-
-// Max points to keep value labels readable on mobile
-const MAX_LABELED_POINTS = 14
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -74,110 +73,39 @@ const webFontSource =
 		? 'https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me5Q.ttf'
 		: null
 
-function getPeriodStartDate(period: ChartPeriod, now: Date): Date | null {
+function getPeriodStartTimestamp(
+	period: ChartPeriod,
+	endTimestamp: number
+): number | null {
+	const endDate = new Date(endTimestamp)
+
 	switch (period) {
 		case '7d':
-			return subDays(now, 7)
+			return startOfDay(subDays(endDate, 7)).getTime()
 		case '30d':
-			return subDays(now, 30)
+			return startOfDay(subDays(endDate, 30)).getTime()
 		case '90d':
-			return subDays(now, 90)
+			return startOfDay(subDays(endDate, 90)).getTime()
 		case '1y':
-			return subYears(now, 1)
+			return startOfDay(subYears(endDate, 1)).getTime()
 		case 'all':
 			return null
 	}
 }
 
-function filterPointsByPeriod(
-	points: PointData[],
-	period: ChartPeriod
-): PointData[] {
-	const periodStartDate = getPeriodStartDate(period, new Date())
-	if (periodStartDate === null) return points
-
-	// Compare by calendar day to avoid UTC vs local off-by-one
-	const rangeStart = startOfDay(periodStartDate).getTime()
-
-	return points.filter(
-		(point) => startOfDay(point.date).getTime() >= rangeStart
-	)
-}
-
-/**
- * Aggregate only when there are too many points for readable labels.
- * Granularity is chosen from data density, not forced by the selected period.
- */
-function aggregatePoints(points: PointData[]): PointData[] {
-	if (points.length === 0) return []
-	if (points.length <= MAX_LABELED_POINTS) return points
-
-	const firstDate = points[0].date
-	const lastDate = points[points.length - 1].date
-	const spanInDays =
-		(startOfDay(lastDate).getTime() - startOfDay(firstDate).getTime()) /
-		(1000 * 60 * 60 * 24)
-
-	// Prefer coarser buckets as the visible span grows
-	const useMonthlyBuckets = spanInDays > 120
-	const useWeeklyBuckets = !useMonthlyBuckets && spanInDays > 40
-
-	if (!useWeeklyBuckets && !useMonthlyBuckets) {
-		return sampleEvenly(points, MAX_LABELED_POINTS)
-	}
-
-	const bucketMap = new Map<string, PointData>()
-
-	for (const point of points) {
-		const bucketDate = useMonthlyBuckets
-			? startOfMonth(point.date)
-			: startOfWeek(point.date, { weekStartsOn: 1 })
-
-		const bucketKey = bucketDate.toISOString()
-		// Keep the last value inside the bucket (points are pre-sorted)
-		bucketMap.set(bucketKey, {
-			date: bucketDate,
-			value: point.value
-		})
-	}
-
-	const aggregatedPoints = Array.from(bucketMap.values()).sort(
-		(firstPoint, secondPoint) =>
-			firstPoint.date.getTime() - secondPoint.date.getTime()
-	)
-
-	if (aggregatedPoints.length <= MAX_LABELED_POINTS) return aggregatedPoints
-	return sampleEvenly(aggregatedPoints, MAX_LABELED_POINTS)
-}
-
-function sampleEvenly(points: PointData[], maxCount: number): PointData[] {
-	if (points.length <= maxCount) return points
-
-	const sampledPoints: PointData[] = []
-	const lastIndex = points.length - 1
-
-	for (let sampleIndex = 0; sampleIndex < maxCount; sampleIndex++) {
-		const sourceIndex = Math.round((sampleIndex * lastIndex) / (maxCount - 1))
-		sampledPoints.push(points[sourceIndex])
-	}
-
-	return sampledPoints
-}
-
-function formatChartXLabel(date: Date, points: PointData[]): string {
-	if (points.length === 0) return formatDayChartLabel(date)
-
-	const firstDate = points[0].date
-	const lastDate = points[points.length - 1].date
-	const spanInDays =
-		(startOfDay(lastDate).getTime() - startOfDay(firstDate).getTime()) /
-		(1000 * 60 * 60 * 24)
+function formatAxisDateLabel(timestamp: number, spanInDays: number): string {
+	const date = new Date(timestamp)
+	const locale = getDateFnsLocale()
 
 	if (spanInDays > 120) {
-		return format(date, 'LLL', { locale: getDateFnsLocale() })
+		return format(date, 'LLL yy', { locale })
 	}
 
-	return formatDayChartLabel(date)
+	if (spanInDays > 45) {
+		return format(date, 'd LLL', { locale })
+	}
+
+	return format(date, 'd.M', { locale })
 }
 
 export function Chart({ valuesData, countData, blockData }: ChartProps) {
@@ -192,6 +120,9 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 
 	const [selectedMode, setSelectedMode] = useState<ChartMode>('value')
 	const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('30d')
+
+	// Pan / pinch only on X so vertical ScrollView keeps working
+	const { state: transformState } = useChartTransformState()
 
 	const activeMode: ChartMode = isSwitchable
 		? selectedMode
@@ -219,15 +150,13 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		{ mode: 'count' as const, label: t('units.reps') }
 	]
 
+	// All raw points, proportional in time — no aggregation
 	const seriesData: ChartPoint[] = useMemo(() => {
-		const filteredPoints = filterPointsByPeriod(activeData, selectedPeriod)
-		const preparedPoints = aggregatePoints(filteredPoints)
-
-		return preparedPoints.map((point) => ({
-			label: formatChartXLabel(point.date, preparedPoints),
+		return activeData.map((point) => ({
+			timestamp: startOfDay(point.date).getTime(),
 			value: point.value
 		}))
-	}, [activeData, selectedPeriod])
+	}, [activeData])
 
 	const values = seriesData.map((point) => point.value)
 
@@ -245,6 +174,35 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 					...(goalReference !== undefined ? [goalReference] : [])
 				)
 			: 1
+
+	const dataSpanInDays = useMemo(() => {
+		if (seriesData.length < 2) return 0
+		const firstTimestamp = seriesData[0].timestamp
+		const lastTimestamp = seriesData[seriesData.length - 1].timestamp
+		return (lastTimestamp - firstTimestamp) / (1000 * 60 * 60 * 24)
+	}, [seriesData])
+
+	// Viewport = visible time window. If all data already fits into the period,
+	// do not force an empty left side — show the full series.
+	const viewport = useMemo(() => {
+		if (seriesData.length === 0 || selectedPeriod === 'all') return undefined
+
+		const lastTimestamp = seriesData[seriesData.length - 1].timestamp
+		const firstTimestamp = seriesData[0].timestamp
+		const periodStartTimestamp = getPeriodStartTimestamp(
+			selectedPeriod,
+			lastTimestamp
+		)
+
+		if (periodStartTimestamp === null) return undefined
+		if (firstTimestamp >= periodStartTimestamp) return undefined
+
+		return {
+			x: [periodStartTimestamp, lastTimestamp] as [number, number]
+		}
+	}, [seriesData, selectedPeriod])
+
+	const xTickCount = Math.min(6, Math.max(2, seriesData.length))
 
 	return (
 		<View
@@ -341,7 +299,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				})}
 			</View>
 
-			<View style={{ height: 220 }}>
+			<View style={{ height: 240 }}>
 				{seriesData.length === 0 ? (
 					<View
 						style={{
@@ -357,19 +315,39 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				) : (
 					<CartesianChart
 						data={seriesData}
-						xKey='label'
+						xKey='timestamp'
 						yKeys={['value']}
 						domain={{ y: [minValue, maxValue] }}
-						domainPadding={{ left: 10, right: 10, top: 10 }}
-						padding={{ top: 28, bottom: 8, left: 8, right: 8 }}
-						axisOptions={{
+						viewport={viewport}
+						domainPadding={{ left: 16, right: 16, top: 28, bottom: 4 }}
+						padding={{ top: 12, bottom: 4, left: 4, right: 4 }}
+						transformState={transformState}
+						transformConfig={{
+							// Prefer horizontal chart gestures; keep vertical scroll usable
+							pan: {
+								activateAfterLongPress: 120
+							},
+							pinch: {
+								dimensions: 'x'
+							}
+						}}
+						xAxis={{
 							font,
-							tickCount: { x: values.length, y: 5 },
+							tickCount: xTickCount,
 							lineColor: theme.colors.borderSubtle,
 							labelColor: theme.colors.mutedText,
-							formatXLabel: (value) => `${value}`,
-							formatYLabel: (value) => `${Math.round(value)}`
+							formatXLabel: (timestamp) =>
+								formatAxisDateLabel(Number(timestamp), dataSpanInDays)
 						}}
+						yAxis={[
+							{
+								font,
+								tickCount: 5,
+								lineColor: theme.colors.borderSubtle,
+								labelColor: theme.colors.mutedText,
+								formatYLabel: (value) => `${Math.round(Number(value))}`
+							}
+						]}
 					>
 						{({ points, chartBounds, yScale }) => {
 							const startValue =
@@ -399,14 +377,35 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 										/>
 									)}
 
+									<Area
+										points={points.value}
+										y0={chartBounds.bottom}
+										curveType='monotoneX'
+										opacity={0.18}
+									>
+										<LinearGradient
+											start={vec(0, chartBounds.top)}
+											end={vec(0, chartBounds.bottom)}
+											colors={[theme.colors.primary, 'transparent']}
+										/>
+									</Area>
+
 									<VictoryLine
 										points={points.value}
 										color={theme.colors.primary}
 										strokeWidth={2.5}
+										curveType='monotoneX'
 									/>
 
+									<Scatter
+										points={points.value}
+										color={theme.colors.primary}
+										radius={4}
+									/>
+
+									{/* Permanent value labels */}
 									{points.value.map((point, index) => {
-										if (point.y == null) return null
+										if (point.y == null || point.x == null) return null
 
 										const pointValueLabel = `${point.yValue}`
 										const labelWidth = font
@@ -415,11 +414,16 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 
 										return (
 											<Group key={`${point.xValue}-${index}`}>
-												<Circle cx={point.x} cy={point.y} r={3} color='white' />
 												<Circle
 													cx={point.x}
 													cy={point.y}
-													r={3}
+													r={3.5}
+													color={theme.colors.surface}
+												/>
+												<Circle
+													cx={point.x}
+													cy={point.y}
+													r={3.5}
 													color={theme.colors.primary}
 													style='stroke'
 													strokeWidth={2.5}
@@ -427,7 +431,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 												{font && (
 													<SkiaText
 														x={point.x - labelWidth / 2}
-														y={point.y - 10}
+														y={point.y - 12}
 														text={pointValueLabel}
 														font={font}
 														color={theme.colors.major}
