@@ -376,11 +376,10 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						}}
 						xAxis={{
 							font,
-							// Explicit daily ticks → grid lines + labels for every calendar day
 							tickValues: dailyTickValues,
+							tickCount: dailyTickValues.length, // без этого downsampleTicks срежет до 5
 							lineColor: theme.colors.borderSubtle,
 							labelColor: theme.colors.mutedText,
-							// Optional: slightly rotate when the grid is dense
 							labelRotate: dayCount > 14 ? -45 : 0,
 							formatXLabel: (timestamp) =>
 								formatAxisDateLabel(Number(timestamp), dayCount)
