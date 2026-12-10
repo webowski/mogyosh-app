@@ -368,7 +368,8 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						transformState={transformState}
 						transformConfig={{
 							pan: {
-								activateAfterLongPress: 120
+								activateAfterLongPress: 120,
+								dimensions: 'x'
 							},
 							pinch: {
 								dimensions: 'x'
