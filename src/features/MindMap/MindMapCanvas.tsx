@@ -1,13 +1,6 @@
-import {
-	Canvas,
-	Group,
-	Line,
-	RoundedRect,
-	Text,
-	vec
-} from '@shopify/react-native-skia'
 import { useMemo } from 'react'
 import { SharedValue, useDerivedValue } from 'react-native-reanimated'
+import { Canvas, Group, Line, RoundedRect, Text, vec } from 'react-native-skia'
 
 import { flattenLayout, FONT_SIZE, NODE_HEIGHT } from './model/layout'
 import { EDGE_COLOR, getNodeColors, LINE_MINOR_COLOR } from './model/theme'

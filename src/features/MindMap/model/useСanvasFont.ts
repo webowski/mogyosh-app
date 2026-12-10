@@ -1,5 +1,5 @@
-import { matchFont, useFont } from '@shopify/react-native-skia'
 import { Platform } from 'react-native'
+import { matchFont, useFont } from 'react-native-skia'
 
 export const CANVAS_FONT_SIZE = 15
 

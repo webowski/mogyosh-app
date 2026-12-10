@@ -1,3 +1,7 @@
+import { format, startOfDay, subDays, subYears } from 'date-fns'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Platform, Pressable, Text, View } from 'react-native'
 import {
 	Circle,
 	Group,
@@ -7,11 +11,7 @@ import {
 	Text as SkiaText,
 	useFont,
 	vec
-} from '@shopify/react-native-skia'
-import { format, startOfDay, subDays, subYears } from 'date-fns'
-import { useMemo, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, Text, View } from 'react-native'
+} from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
 import {
 	Area,
