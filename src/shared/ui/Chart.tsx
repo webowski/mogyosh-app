@@ -1,4 +1,10 @@
-import { format, startOfDay, subDays, subYears } from 'date-fns'
+import {
+	eachDayOfInterval,
+	format,
+	startOfDay,
+	subDays,
+	subYears
+} from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
@@ -46,6 +52,7 @@ type ChartProps = {
 }
 
 const AXIS_FONT_SIZE = 11
+const DAY_MS = 1000 * 60 * 60 * 24
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -73,6 +80,20 @@ const webFontSource =
 		? 'https://fonts.gstatic.com/s/roboto/v32/KFOmCnqEu92Fr1Me5Q.ttf'
 		: null
 
+function buildDailyTimestamps(
+	rangeStartTimestamp: number,
+	rangeEndTimestamp: number
+): number[] {
+	const startDate = startOfDay(new Date(rangeStartTimestamp))
+	const endDate = startOfDay(new Date(rangeEndTimestamp))
+
+	if (endDate.getTime() < startDate.getTime()) return []
+
+	return eachDayOfInterval({ start: startDate, end: endDate }).map((date) =>
+		startOfDay(date).getTime()
+	)
+}
+
 function getPeriodStartTimestamp(
 	period: ChartPeriod,
 	endTimestamp: number
@@ -93,16 +114,17 @@ function getPeriodStartTimestamp(
 	}
 }
 
-function formatAxisDateLabel(timestamp: number, spanInDays: number): string {
+function formatAxisDateLabel(timestamp: number, dayCount: number): string {
 	const date = new Date(timestamp)
 	const locale = getDateFnsLocale()
 
-	if (spanInDays > 120) {
-		return format(date, 'LLL yy', { locale })
+	// Keep labels short so a dense daily grid stays readable
+	if (dayCount > 60) {
+		return format(date, 'd', { locale })
 	}
 
-	if (spanInDays > 45) {
-		return format(date, 'd LLL', { locale })
+	if (dayCount > 14) {
+		return format(date, 'd.M', { locale })
 	}
 
 	return format(date, 'd.M', { locale })
@@ -175,32 +197,51 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				)
 			: 1
 
-	const dataSpanInDays = useMemo(() => {
-		if (seriesData.length < 2) return 0
-		const firstTimestamp = seriesData[0].timestamp
-		const lastTimestamp = seriesData[seriesData.length - 1].timestamp
-		return (lastTimestamp - firstTimestamp) / (1000 * 60 * 60 * 24)
-	}, [seriesData])
+	const { xDomain, dailyTickValues, viewport } = useMemo(() => {
+		if (seriesData.length === 0) {
+			return {
+				xDomain: undefined as [number, number] | undefined,
+				dailyTickValues: [] as number[],
+				viewport: undefined as { x: [number, number] } | undefined
+			}
+		}
 
-	// Viewport = visible time window. If all data already fits into the period,
-	// do not force an empty left side — show the full series.
-	const viewport = useMemo(() => {
-		if (seriesData.length === 0 || selectedPeriod === 'all') return undefined
+		const firstDataTimestamp = seriesData[0].timestamp
+		const lastDataTimestamp = seriesData[seriesData.length - 1].timestamp
 
-		const lastTimestamp = seriesData[seriesData.length - 1].timestamp
-		const firstTimestamp = seriesData[0].timestamp
+		// End of the axis window: last data day (stable, no "empty today" jump)
+		const rangeEndTimestamp = lastDataTimestamp
+
 		const periodStartTimestamp = getPeriodStartTimestamp(
 			selectedPeriod,
-			lastTimestamp
+			rangeEndTimestamp
 		)
 
-		if (periodStartTimestamp === null) return undefined
-		if (firstTimestamp >= periodStartTimestamp) return undefined
+		// For a concrete period — calendar window; for "all" — from first to last point
+		const rangeStartTimestamp =
+			periodStartTimestamp === null
+				? firstDataTimestamp
+				: Math.min(periodStartTimestamp, firstDataTimestamp)
 
-		return {
-			x: [periodStartTimestamp, lastTimestamp] as [number, number]
-		}
+		// Uniform daily grid independent of which days have values
+		const dailyTickValues = buildDailyTimestamps(
+			rangeStartTimestamp,
+			rangeEndTimestamp
+		)
+
+		const xDomain: [number, number] = [rangeStartTimestamp, rangeEndTimestamp]
+
+		// Viewport only when data starts before the selected period
+		// (otherwise the full domain already matches the period window)
+		const viewport =
+			periodStartTimestamp !== null && firstDataTimestamp < periodStartTimestamp
+				? { x: [periodStartTimestamp, rangeEndTimestamp] as [number, number] }
+				: undefined
+
+		return { xDomain, dailyTickValues, viewport }
 	}, [seriesData, selectedPeriod])
+
+	const dayCount = dailyTickValues.length
 
 	const xTickCount = Math.min(6, Math.max(2, seriesData.length))
 
@@ -317,13 +358,15 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						data={seriesData}
 						xKey='timestamp'
 						yKeys={['value']}
-						domain={{ y: [minValue, maxValue] }}
+						domain={{
+							x: xDomain,
+							y: [minValue, maxValue]
+						}}
 						viewport={viewport}
-						domainPadding={{ left: 16, right: 16, top: 28, bottom: 4 }}
+						domainPadding={{ left: 12, right: 12, top: 28, bottom: 4 }}
 						padding={{ top: 12, bottom: 4, left: 4, right: 4 }}
 						transformState={transformState}
 						transformConfig={{
-							// Prefer horizontal chart gestures; keep vertical scroll usable
 							pan: {
 								activateAfterLongPress: 120
 							},
@@ -333,11 +376,14 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						}}
 						xAxis={{
 							font,
-							tickCount: xTickCount,
+							// Explicit daily ticks → grid lines + labels for every calendar day
+							tickValues: dailyTickValues,
 							lineColor: theme.colors.borderSubtle,
 							labelColor: theme.colors.mutedText,
+							// Optional: slightly rotate when the grid is dense
+							labelRotate: dayCount > 14 ? -45 : 0,
 							formatXLabel: (timestamp) =>
-								formatAxisDateLabel(Number(timestamp), dataSpanInDays)
+								formatAxisDateLabel(Number(timestamp), dayCount)
 						}}
 						yAxis={[
 							{
