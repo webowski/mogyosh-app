@@ -9,20 +9,18 @@ import '@/shared/styles/themes'
 
 // Инициализируем Skia только для веб-платформы перед рендером
 if (Platform.OS === 'web') {
-	import('@shopify/react-native-skia/lib/module/web').then(
-		({ LoadSkiaWeb }) => {
-			LoadSkiaWeb({
-				locateFile: (file: string) => `/${file}` // ищет canvaskit.wasm в public/
+	import('react-native-skia/lib/module/web').then(({ LoadSkiaWeb }) => {
+		LoadSkiaWeb({
+			locateFile: (file: string) => `/${file}` // ищет canvaskit.wasm в public/
+		})
+			.then(() => {
+				renderRootComponent(App)
 			})
-				.then(() => {
-					renderRootComponent(App)
-				})
-				.catch((err) => {
-					console.error('Failed to load Skia web:', err)
-					renderRootComponent(App)
-				})
-		}
-	)
+			.catch((err) => {
+				console.error('Failed to load Skia web:', err)
+				renderRootComponent(App)
+			})
+	})
 } else {
 	renderRootComponent(App)
 }
