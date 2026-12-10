@@ -8,7 +8,7 @@ import {
 } from '@shopify/react-native-skia'
 import {
 	format,
-	isAfter,
+	startOfDay,
 	startOfMonth,
 	startOfWeek,
 	subDays,
@@ -96,36 +96,40 @@ function filterPointsByPeriod(
 	const periodStartDate = getPeriodStartDate(period, new Date())
 	if (periodStartDate === null) return points
 
+	// Compare by calendar day to avoid UTC vs local off-by-one
+	const rangeStart = startOfDay(periodStartDate).getTime()
+
 	return points.filter(
-		(point) =>
-			isAfter(point.date, periodStartDate) ||
-			point.date.getTime() === periodStartDate.getTime()
+		(point) => startOfDay(point.date).getTime() >= rangeStart
 	)
 }
 
 /**
- * Aggregate discrete progress points so value labels stay readable.
- * Uses last value in each bucket (typical for progress metrics).
+ * Aggregate only when there are too many points for readable labels.
+ * Granularity is chosen from data density, not forced by the selected period.
  */
-function aggregatePoints(
-	points: PointData[],
-	period: ChartPeriod
-): PointData[] {
+function aggregatePoints(points: PointData[]): PointData[] {
 	if (points.length === 0) return []
+	if (points.length <= MAX_LABELED_POINTS) return points
 
-	const shouldAggregateWeekly = period === '90d'
-	const shouldAggregateMonthly = period === '1y' || period === 'all'
+	const firstDate = points[0].date
+	const lastDate = points[points.length - 1].date
+	const spanInDays =
+		(startOfDay(lastDate).getTime() - startOfDay(firstDate).getTime()) /
+		(1000 * 60 * 60 * 24)
 
-	if (!shouldAggregateWeekly && !shouldAggregateMonthly) {
-		// For short ranges keep daily points; if still too dense — sample evenly
-		if (points.length <= MAX_LABELED_POINTS) return points
+	// Prefer coarser buckets as the visible span grows
+	const useMonthlyBuckets = spanInDays > 120
+	const useWeeklyBuckets = !useMonthlyBuckets && spanInDays > 40
+
+	if (!useWeeklyBuckets && !useMonthlyBuckets) {
 		return sampleEvenly(points, MAX_LABELED_POINTS)
 	}
 
 	const bucketMap = new Map<string, PointData>()
 
 	for (const point of points) {
-		const bucketDate = shouldAggregateMonthly
+		const bucketDate = useMonthlyBuckets
 			? startOfMonth(point.date)
 			: startOfWeek(point.date, { weekStartsOn: 1 })
 
@@ -160,13 +164,17 @@ function sampleEvenly(points: PointData[], maxCount: number): PointData[] {
 	return sampledPoints
 }
 
-function formatChartXLabel(date: Date, period: ChartPeriod): string {
-	if (period === '1y' || period === 'all') {
-		return format(date, 'LLL', { locale: getDateFnsLocale() })
-	}
+function formatChartXLabel(date: Date, points: PointData[]): string {
+	if (points.length === 0) return formatDayChartLabel(date)
 
-	if (period === '90d') {
-		return formatDayChartLabel(date)
+	const firstDate = points[0].date
+	const lastDate = points[points.length - 1].date
+	const spanInDays =
+		(startOfDay(lastDate).getTime() - startOfDay(firstDate).getTime()) /
+		(1000 * 60 * 60 * 24)
+
+	if (spanInDays > 120) {
+		return format(date, 'LLL', { locale: getDateFnsLocale() })
 	}
 
 	return formatDayChartLabel(date)
@@ -213,10 +221,10 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 
 	const seriesData: ChartPoint[] = useMemo(() => {
 		const filteredPoints = filterPointsByPeriod(activeData, selectedPeriod)
-		const preparedPoints = aggregatePoints(filteredPoints, selectedPeriod)
+		const preparedPoints = aggregatePoints(filteredPoints)
 
 		return preparedPoints.map((point) => ({
-			label: formatChartXLabel(point.date, selectedPeriod),
+			label: formatChartXLabel(point.date, preparedPoints),
 			value: point.value
 		}))
 	}, [activeData, selectedPeriod])
