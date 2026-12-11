@@ -404,14 +404,23 @@ function ChartCanvas({
 					<Line
 						points={points.value}
 						color={theme.colors.primary}
-						strokeWidth={2}
+						strokeWidth={3}
 						curveType='monotoneX'
 					/>
+
+					<Scatter
+						points={points.value}
+						radius={4}
+						color={theme.colors.surface}
+						style='fill'
+					/>
+
 					<Scatter
 						points={points.value}
 						radius={3}
-						style='fill'
 						color={theme.colors.primary}
+						strokeWidth={3}
+						style='stroke'
 					/>
 				</>
 			)}
