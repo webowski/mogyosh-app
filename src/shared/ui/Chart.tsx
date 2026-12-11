@@ -114,22 +114,6 @@ function getPeriodStartTimestamp(
 	}
 }
 
-function formatAxisDateLabel(timestamp: number, dayCount: number): string {
-	const date = new Date(timestamp)
-	const locale = getDateFnsLocale()
-
-	// Keep labels short so a dense daily grid stays readable
-	if (dayCount > 60) {
-		return format(date, 'd', { locale })
-	}
-
-	if (dayCount > 14) {
-		return format(date, 'd.M', { locale })
-	}
-
-	return format(date, 'd.M', { locale })
-}
-
 export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const { theme } = useUnistyles()
 	const { t } = useTranslation()
