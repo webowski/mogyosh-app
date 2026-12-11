@@ -14,9 +14,16 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
 import type { SkFont } from 'react-native-skia'
-import { matchFont, Line as SkiaLine, useFont, vec } from 'react-native-skia'
+import {
+	LinearGradient,
+	matchFont,
+	Line as SkiaLine,
+	useFont,
+	vec
+} from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
 import {
+	Area,
 	CartesianChart,
 	Line,
 	Scatter,
@@ -401,6 +408,20 @@ function ChartCanvas({
 							strokeWidth={1.5}
 						/>
 					)}
+
+					<Area
+						points={points.value}
+						y0={chartBounds.bottom}
+						curveType='monotoneX'
+						opacity={0.18}
+					>
+						<LinearGradient
+							start={vec(0, chartBounds.top)}
+							end={vec(0, chartBounds.bottom)}
+							colors={[theme.colors.primary, 'hsla(225, 100%, 70%, 0)']}
+						/>
+					</Area>
+
 					<Line
 						points={points.value}
 						color={theme.colors.primary}
