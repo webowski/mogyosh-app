@@ -1,10 +1,27 @@
-import { startOfDay } from 'date-fns'
+import type { Interval } from 'date-fns'
+import {
+	eachDayOfInterval,
+	eachMonthOfInterval,
+	eachWeekOfInterval,
+	format,
+	getISOWeek,
+	startOfDay,
+	subDays,
+	subMonths,
+	subYears
+} from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
-import { matchFont, useFont } from 'react-native-skia'
+import type { SkFont } from 'react-native-skia'
+import { matchFont, Line as SkiaLine, useFont, vec } from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
-import { CartesianChart, useChartTransformState } from 'victory-native'
+import {
+	CartesianChart,
+	Line,
+	Scatter,
+	useChartTransformState
+} from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
 import { findUnitById } from '../domain/units'
@@ -21,7 +38,7 @@ type ChartPoint = {
 
 type ChartMode = 'value' | 'count'
 
-type ChartPeriod = '7d' | '30d' | '90d' | '1y' | 'all'
+type ChartPeriod = '7d' | '1mo' | '3mo' | '1y'
 
 type ChartProps = {
 	valuesData: PointData[]
@@ -31,13 +48,49 @@ type ChartProps = {
 
 const AXIS_FONT_SIZE = 11
 
+type PeriodConfig = {
+	getStartDate: (endDate: Date) => Date
+	getTickDates: (interval: Interval) => Date[]
+	labelFormat: string
+}
+
+const START_LINE_COLOR = '#E5484D'
+const GOAL_LINE_COLOR = '#30A46C'
+
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
-	{ period: '30d', labelKey: 'chart.period.30d' },
-	{ period: '90d', labelKey: 'chart.period.90d' },
-	{ period: '1y', labelKey: 'chart.period.1y' },
-	{ period: 'all', labelKey: 'chart.period.all' }
+	{ period: '1mo', labelKey: 'chart.period.1mo' },
+	{ period: '3mo', labelKey: 'chart.period.3mo' },
+	{ period: '1y', labelKey: 'chart.period.1y' }
 ]
+
+const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
+	'7d': {
+		getStartDate: (endDate) => subDays(endDate, 7),
+		getTickDates: (interval) => eachDayOfInterval(interval),
+		labelFormat: 'dd.MM'
+	},
+	'1mo': {
+		getStartDate: (endDate) => subMonths(endDate, 1),
+		getTickDates: (interval) =>
+			eachWeekOfInterval(interval, { weekStartsOn: 1 }),
+		labelFormat: 'dd.MM'
+	},
+	'3mo': {
+		getStartDate: (endDate) => subMonths(endDate, 3),
+		getTickDates: (interval) =>
+			eachWeekOfInterval(interval, { weekStartsOn: 1 }).filter(
+				(date) => getISOWeek(date) % 2 === 0
+			),
+		labelFormat: 'dd.MM'
+	},
+	'1y': {
+		getStartDate: (endDate) => subYears(endDate, 1),
+		getTickDates: (interval) =>
+			eachMonthOfInterval(interval).filter((date) => date.getMonth() % 2 === 0),
+		labelFormat: 'MM.yy'
+	}
+}
 
 // Native fonts are resolved synchronously via matchFont, web fonts require useFont
 const nativeFont =
@@ -68,7 +121,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const isSwitchable = blockData.type === 'c' && hasValueData && hasCountData
 
 	const [selectedMode, setSelectedMode] = useState<ChartMode>('value')
-	const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('30d')
+	const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('1mo')
 
 	// Pan / pinch only on X so vertical ScrollView keeps working
 	const { state: transformState } = useChartTransformState()
@@ -109,20 +162,39 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 
 	const values = seriesData.map((point) => point.value)
 
-	const minValue =
-		values.length > 0
-			? Math.min(
-					...values,
-					...(startReference !== undefined ? [startReference] : [])
-				)
-			: 0
-	const maxValue =
-		values.length > 0
-			? Math.max(
-					...values,
-					...(goalReference !== undefined ? [goalReference] : [])
-				)
-			: 1
+	const referenceValues = [startReference, goalReference].filter(
+		(value): value is number => typeof value === 'number'
+	)
+	const allValues = [...values, ...referenceValues]
+	const minValue = allValues.length > 0 ? Math.min(...allValues) : 0
+	const maxValue = allValues.length > 0 ? Math.max(...allValues) : 1
+	const yPadding = (maxValue - minValue) * 0.1 || 1
+	const yDomain: [number, number] = [minValue - yPadding, maxValue + yPadding]
+
+	// Period controls only the viewport window, the series stays whole
+	const periodConfig = PERIOD_CONFIGS[selectedPeriod]
+	const lastTimestamp = seriesData.at(-1)?.timestamp ?? 0
+	const viewportEndTimestamp = Math.max(
+		startOfDay(new Date()).getTime(),
+		lastTimestamp
+	)
+	const viewportStartTimestamp = periodConfig
+		.getStartDate(new Date(viewportEndTimestamp))
+		.getTime()
+	const domainStartTimestamp = Math.min(
+		seriesData[0]?.timestamp ?? viewportStartTimestamp,
+		viewportStartTimestamp
+	)
+
+	const tickTimestamps = useMemo(() => {
+		return periodConfig
+			.getTickDates({
+				start: new Date(domainStartTimestamp),
+				end: new Date(viewportEndTimestamp)
+			})
+			.map((date) => date.getTime())
+			.filter((timestamp) => timestamp >= domainStartTimestamp)
+	}, [periodConfig, domainStartTimestamp, viewportEndTimestamp])
 
 	return (
 		<View
@@ -233,9 +305,116 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						</Text>
 					</View>
 				) : (
-					<CartesianChart></CartesianChart>
+					<ChartCanvas
+						// Remount resets pan / pinch transform when period or mode changes
+						key={`${selectedPeriod}-${activeMode}`}
+						seriesData={seriesData}
+						font={font}
+						xDomain={[domainStartTimestamp, viewportEndTimestamp]}
+						yDomain={yDomain}
+						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
+						tickTimestamps={tickTimestamps}
+						labelFormat={periodConfig.labelFormat}
+						startReference={startReference}
+						goalReference={goalReference}
+					/>
 				)}
 			</View>
 		</View>
+	)
+}
+
+type ChartCanvasProps = {
+	seriesData: ChartPoint[]
+	font: SkFont | null
+	xDomain: [number, number]
+	yDomain: [number, number]
+	viewportXDomain: [number, number]
+	tickTimestamps: number[]
+	labelFormat: string
+	startReference?: number
+	goalReference?: number
+}
+
+function ChartCanvas({
+	seriesData,
+	font,
+	xDomain,
+	yDomain,
+	viewportXDomain,
+	tickTimestamps,
+	labelFormat,
+	startReference,
+	goalReference
+}: ChartCanvasProps) {
+	const { theme } = useUnistyles()
+
+	// Pan / pinch only on X so vertical ScrollView keeps working
+	const { state: transformState } = useChartTransformState()
+
+	return (
+		<CartesianChart
+			data={seriesData}
+			xKey='timestamp'
+			yKeys={['value']}
+			domain={{ x: xDomain, y: yDomain }}
+			viewport={{ x: viewportXDomain, y: yDomain }}
+			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
+			transformState={transformState}
+			transformConfig={{
+				pan: { dimensions: 'x', activateAfterLongPress: 150 },
+				pinch: { dimensions: 'x' }
+			}}
+			xAxis={{
+				font,
+				tickValues: tickTimestamps,
+				labelColor: theme.colors.minor,
+				lineColor: theme.colors.borderSubtle,
+				formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
+			}}
+			yAxis={[
+				{
+					font,
+					yKeys: ['value'],
+					tickCount: 4,
+					labelColor: theme.colors.minor,
+					lineColor: theme.colors.borderSubtle,
+					formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
+				}
+			]}
+		>
+			{({ points, yScale, chartBounds }) => (
+				<>
+					{startReference !== undefined && (
+						<SkiaLine
+							p1={vec(chartBounds.left, yScale(startReference))}
+							p2={vec(chartBounds.right, yScale(startReference))}
+							color={START_LINE_COLOR}
+							strokeWidth={1.5}
+						/>
+					)}
+					{goalReference !== undefined && (
+						<SkiaLine
+							p1={vec(chartBounds.left, yScale(goalReference))}
+							p2={vec(chartBounds.right, yScale(goalReference))}
+							color={GOAL_LINE_COLOR}
+							strokeWidth={1.5}
+						/>
+					)}
+					<Line
+						points={points.value}
+						color={theme.colors.primary}
+						strokeWidth={2}
+						curveType='monotoneX'
+					/>
+					<Scatter
+						points={points.value}
+						radius={3}
+						style='fill'
+						color={theme.colors.primary}
+					/>
+				</>
+			)}
+		</CartesianChart>
 	)
 }
