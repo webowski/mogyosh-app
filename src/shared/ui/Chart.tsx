@@ -236,10 +236,6 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		return { xDomain, dailyTickValues, viewport }
 	}, [seriesData, selectedPeriod])
 
-	const dayCount = dailyTickValues.length
-
-	const xTickCount = Math.min(6, Math.max(2, seriesData.length))
-
 	return (
 		<View
 			style={{
