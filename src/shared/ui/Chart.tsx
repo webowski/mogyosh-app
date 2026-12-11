@@ -201,15 +201,13 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		if (seriesData.length === 0) {
 			return {
 				xDomain: undefined as [number, number] | undefined,
-				dailyTickValues: [] as number[],
+				dailyTickValues: null as number[] | null,
 				viewport: undefined as { x: [number, number] } | undefined
 			}
 		}
 
 		const firstDataTimestamp = seriesData[0].timestamp
 		const lastDataTimestamp = seriesData[seriesData.length - 1].timestamp
-
-		// End of the axis window: last data day (stable, no "empty today" jump)
 		const rangeEndTimestamp = lastDataTimestamp
 
 		const periodStartTimestamp = getPeriodStartTimestamp(
@@ -217,22 +215,19 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 			rangeEndTimestamp
 		)
 
-		// For a concrete period — calendar window; for "all" — from first to last point
 		const rangeStartTimestamp =
 			periodStartTimestamp === null
 				? firstDataTimestamp
 				: Math.min(periodStartTimestamp, firstDataTimestamp)
 
-		// Uniform daily grid independent of which days have values
-		const dailyTickValues = buildDailyTimestamps(
-			rangeStartTimestamp,
-			rangeEndTimestamp
-		)
-
 		const xDomain: [number, number] = [rangeStartTimestamp, rangeEndTimestamp]
 
-		// Viewport only when data starts before the selected period
-		// (otherwise the full domain already matches the period window)
+		// Daily grid only for 7d; other periods let victory-native pick ticks
+		const dailyTickValues =
+			selectedPeriod === '7d'
+				? buildDailyTimestamps(rangeStartTimestamp, rangeEndTimestamp)
+				: null
+
 		const viewport =
 			periodStartTimestamp !== null && firstDataTimestamp < periodStartTimestamp
 				? { x: [periodStartTimestamp, rangeEndTimestamp] as [number, number] }
@@ -377,13 +372,31 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						}}
 						xAxis={{
 							font,
-							tickValues: dailyTickValues,
-							tickCount: dailyTickValues.length, // без этого downsampleTicks срежет до 5
+							...(dailyTickValues
+								? {
+										tickValues: dailyTickValues,
+										tickCount: dailyTickValues.length
+									}
+								: {
+										// victory-native default spacing for 30d / 90d / 1y / all
+										tickCount: 6
+									}),
 							lineColor: theme.colors.borderSubtle,
 							labelColor: theme.colors.mutedText,
-							labelRotate: dayCount > 14 ? -45 : 0,
-							formatXLabel: (timestamp) =>
-								formatAxisDateLabel(Number(timestamp), dayCount)
+							formatXLabel: (timestamp) => {
+								const date = new Date(Number(timestamp))
+								const locale = getDateFnsLocale()
+
+								if (selectedPeriod === '1y' || selectedPeriod === 'all') {
+									return format(date, 'LLL yy', { locale })
+								}
+
+								if (selectedPeriod === '90d') {
+									return format(date, 'd LLL', { locale })
+								}
+
+								return format(date, 'd.M', { locale })
+							}
 						}}
 						yAxis={[
 							{
