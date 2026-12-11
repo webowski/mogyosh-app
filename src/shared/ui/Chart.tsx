@@ -3,7 +3,6 @@ import {
 	eachDayOfInterval,
 	eachMonthOfInterval,
 	eachWeekOfInterval,
-	format,
 	getISOWeek,
 	startOfDay,
 	subDays,
@@ -364,31 +363,31 @@ function ChartCanvas({
 			data={seriesData}
 			xKey='timestamp'
 			yKeys={['value']}
-			domain={{ x: xDomain, y: yDomain }}
-			viewport={{ x: viewportXDomain, y: yDomain }}
-			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
-			transformState={transformState}
-			transformConfig={{
-				pan: { dimensions: 'x', activateAfterLongPress: 150 },
-				pinch: { dimensions: 'x' }
-			}}
-			xAxis={{
-				font,
-				tickValues: tickTimestamps,
-				labelColor: theme.colors.minor,
-				lineColor: theme.colors.borderSubtle,
-				formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
-			}}
-			yAxis={[
-				{
-					font,
-					yKeys: ['value'],
-					tickCount: 4,
-					labelColor: theme.colors.minor,
-					lineColor: theme.colors.borderSubtle,
-					formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
-				}
-			]}
+			// domain={{ x: xDomain, y: yDomain }}
+			// viewport={{ x: viewportXDomain, y: yDomain }}
+			// domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
+			// transformState={transformState}
+			// transformConfig={{
+			// 	pan: { dimensions: 'x', activateAfterLongPress: 150 },
+			// 	pinch: { dimensions: 'x' }
+			// }}
+			// xAxis={{
+			// 	font,
+			// 	tickValues: tickTimestamps,
+			// 	labelColor: theme.colors.minor,
+			// 	lineColor: theme.colors.borderSubtle,
+			// 	formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
+			// }}
+			// yAxis={[
+			// 	{
+			// 		font,
+			// 		yKeys: ['value'],
+			// 		tickCount: 4,
+			// 		labelColor: theme.colors.minor,
+			// 		lineColor: theme.colors.borderSubtle,
+			// 		formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
+			// 	}
+			// ]}
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
