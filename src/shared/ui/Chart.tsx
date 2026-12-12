@@ -3,6 +3,7 @@ import {
 	eachDayOfInterval,
 	eachMonthOfInterval,
 	eachWeekOfInterval,
+	format,
 	getISOWeek,
 	startOfDay,
 	subDays,
@@ -62,6 +63,8 @@ type PeriodConfig = {
 
 const START_LINE_COLOR = '#E5484D'
 const GOAL_LINE_COLOR = '#30A46C'
+// Reference lines are drawn inside the transformed group, so they must extend far beyond the visible area
+const REFERENCE_LINE_EXTENT = 100000
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -363,46 +366,58 @@ function ChartCanvas({
 			data={seriesData}
 			xKey='timestamp'
 			yKeys={['value']}
-			// domain={{ x: xDomain, y: yDomain }}
-			// viewport={{ x: viewportXDomain, y: yDomain }}
-			// domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
-			// transformState={transformState}
-			// transformConfig={{
-			// 	pan: { dimensions: 'x', activateAfterLongPress: 150 },
-			// 	pinch: { dimensions: 'x' }
-			// }}
-			// xAxis={{
-			// 	font,
-			// 	tickValues: tickTimestamps,
-			// 	labelColor: theme.colors.minor,
-			// 	lineColor: theme.colors.borderSubtle,
-			// 	formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
-			// }}
-			// yAxis={[
-			// 	{
-			// 		font,
-			// 		yKeys: ['value'],
-			// 		tickCount: 4,
-			// 		labelColor: theme.colors.minor,
-			// 		lineColor: theme.colors.borderSubtle,
-			// 		formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
-			// 	}
-			// ]}
+			domain={{ x: xDomain, y: yDomain }}
+			viewport={{ x: viewportXDomain, y: yDomain }}
+			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
+			transformState={transformState}
+			transformConfig={{
+				pan: { dimensions: 'x', activateAfterLongPress: 150 },
+				pinch: { dimensions: 'x' }
+			}}
+			xAxis={{
+				font,
+				tickValues: tickTimestamps,
+				labelColor: theme.colors.minor,
+				lineColor: theme.colors.borderSubtle,
+				formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
+			}}
+			yAxis={[
+				{
+					font,
+					yKeys: ['value'],
+					tickCount: 4,
+					labelColor: theme.colors.minor,
+					lineColor: theme.colors.borderSubtle,
+					formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
+				}
+			]}
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
 					{startReference !== undefined && (
 						<SkiaLine
-							p1={vec(chartBounds.left, yScale(startReference))}
-							p2={vec(chartBounds.right, yScale(startReference))}
+							p1={vec(
+								chartBounds.left - REFERENCE_LINE_EXTENT,
+								yScale(startReference)
+							)}
+							p2={vec(
+								chartBounds.right + REFERENCE_LINE_EXTENT,
+								yScale(startReference)
+							)}
 							color={START_LINE_COLOR}
 							strokeWidth={1.5}
 						/>
 					)}
 					{goalReference !== undefined && (
 						<SkiaLine
-							p1={vec(chartBounds.left, yScale(goalReference))}
-							p2={vec(chartBounds.right, yScale(goalReference))}
+							p1={vec(
+								chartBounds.left - REFERENCE_LINE_EXTENT,
+								yScale(goalReference)
+							)}
+							p2={vec(
+								chartBounds.right + REFERENCE_LINE_EXTENT,
+								yScale(goalReference)
+							)}
 							color={GOAL_LINE_COLOR}
 							strokeWidth={1.5}
 						/>
