@@ -58,6 +58,7 @@ const START_LINE_COLOR = '#E5484D'
 const GOAL_LINE_COLOR = '#30A46C'
 // Reference lines are drawn inside the transformed group, so they must extend far beyond the visible area
 const REFERENCE_LINE_EXTENT = 100000
+const Y_AXIS_TICK_COUNT = 5
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -92,6 +93,32 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 			eachMonthOfInterval(interval).filter((date) => date.getMonth() % 2 === 0),
 		labelFormat: 'd MMM yy'
 	}
+}
+
+// Returns evenly spaced "nice" tick values (1, 2, 5 * 10^n) inside the domain
+function getNiceTickValues(
+	minValue: number,
+	maxValue: number,
+	targetCount: number
+) {
+	const rawStep = (maxValue - minValue) / (targetCount - 1)
+	const magnitude = 10 ** Math.floor(Math.log10(rawStep))
+	const normalizedStep = rawStep / magnitude
+	const niceMultiplier =
+		normalizedStep <= 1
+			? 1
+			: normalizedStep <= 2
+				? 2
+				: normalizedStep <= 5
+					? 5
+					: 10
+	const step = niceMultiplier * magnitude
+	const firstTick = Math.ceil(minValue / step) * step
+	const tickCount = Math.floor((maxValue - firstTick) / step) + 1
+
+	return Array.from({ length: Math.max(tickCount, 0) }, (_, index) =>
+		Number((firstTick + index * step).toFixed(10))
+	)
 }
 
 // Native fonts are resolved synchronously via matchFont, web fonts require useFont
@@ -347,6 +374,11 @@ function ChartCanvas({
 
 	// Pan / pinch only on X so vertical ScrollView keeps working
 	const { state: transformState } = useChartTransformState()
+	const yTickValues = getNiceTickValues(
+		yDomain[0],
+		yDomain[1],
+		Y_AXIS_TICK_COUNT
+	)
 
 	return (
 		<CartesianChart
@@ -358,8 +390,8 @@ function ChartCanvas({
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
 			axisOptions={{
 				font,
-				tickCount: { x: xTickValues.length, y: 5 },
-				tickValues: { x: xTickValues },
+				tickCount: { x: xTickValues.length, y: yTickValues.length },
+				tickValues: { x: xTickValues, y: yTickValues },
 				formatXLabel: (value) =>
 					format(new Date(value), labelFormat, { locale: ru }).replace('.', ''),
 				axisSide: { x: 'bottom', y: 'left' },
