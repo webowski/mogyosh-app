@@ -355,7 +355,10 @@ function ChartCanvas({
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
 				lineColor: theme.colors.borderSubtle,
-				lineWidth: { grid: { x: 0, y: StyleSheet.hairlineWidth }, frame: 0 }
+				lineWidth: {
+					grid: { x: StyleSheet.hairlineWidth, y: StyleSheet.hairlineWidth },
+					frame: 0
+				}
 			}}
 			transformState={transformState}
 			transformConfig={{
