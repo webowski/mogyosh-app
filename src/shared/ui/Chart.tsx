@@ -72,7 +72,7 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 	'7d': {
 		getStartDate: (endDate) => subDays(endDate, 7),
 		getTickDates: (interval) => eachDayOfInterval(interval),
-		labelFormat: 'eee, d MMM'
+		labelFormat: 'd MMM'
 	},
 	'1mo': {
 		getStartDate: (endDate) => subMonths(endDate, 1),
@@ -92,7 +92,7 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 		getStartDate: (endDate) => subYears(endDate, 1),
 		getTickDates: (interval) =>
 			eachMonthOfInterval(interval).filter((date) => date.getMonth() % 2 === 0),
-		labelFormat: 'd MMM yy'
+		labelFormat: 'd MMM'
 	}
 }
 
