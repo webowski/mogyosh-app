@@ -361,8 +361,8 @@ function ChartCanvas({
 			}}
 			transformState={transformState}
 			transformConfig={{
-				pan: { activateAfterLongPress: 150 },
-				pinch: {}
+				pan: { dimensions: 'x', activateAfterLongPress: 150 },
+				pinch: { dimensions: 'x' }
 			}}
 		>
 			{({ points, yScale, chartBounds }) => (
