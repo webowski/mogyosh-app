@@ -1,4 +1,4 @@
-import type { Interval } from 'date-fns'
+import type { Interval, Locale } from 'date-fns'
 import {
 	eachDayOfInterval,
 	eachMonthOfInterval,
@@ -24,6 +24,7 @@ import {
 } from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
+import { enUS, ru } from 'date-fns/locale'
 import { findUnitById } from '../domain/units'
 
 type PointData = {
@@ -95,6 +96,12 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 	}
 }
 
+// Maps i18n language codes to date-fns locales
+const DATE_LOCALES: Record<string, Locale> = {
+	ru,
+	en: enUS
+}
+
 // Returns evenly spaced "nice" tick values (1, 2, 5 * 10^n) inside the domain
 function getNiceTickValues(
 	minValue: number,
@@ -141,7 +148,8 @@ const webFontSource =
 
 export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const { theme } = useUnistyles()
-	const { t } = useTranslation()
+	const { t, i18n } = useTranslation()
+	const dateLocale = DATE_LOCALES[i18n.language.split('-')[0]] ?? enUS
 	const webFont = useFont(webFontSource, AXIS_FONT_SIZE)
 	const font = Platform.OS === 'web' ? webFont : nativeFont
 
@@ -298,6 +306,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						yDomain={yDomain}
 						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
 						labelFormat={periodConfig.labelFormat}
+						dateLocale={dateLocale}
 						xTickValues={xTickValues}
 						startReference={startReference}
 						goalReference={goalReference}
@@ -354,6 +363,7 @@ type ChartCanvasProps = {
 	yDomain: [number, number]
 	viewportXDomain: [number, number]
 	labelFormat: string
+	dateLocale: Locale
 	xTickValues: number[]
 	startReference?: number
 	goalReference?: number
@@ -366,6 +376,7 @@ function ChartCanvas({
 	yDomain,
 	viewportXDomain,
 	labelFormat,
+	dateLocale,
 	xTickValues,
 	startReference,
 	goalReference
@@ -393,7 +404,10 @@ function ChartCanvas({
 				tickCount: { x: xTickValues.length, y: yTickValues.length },
 				tickValues: { x: xTickValues, y: yTickValues },
 				formatXLabel: (value) =>
-					format(new Date(value), labelFormat, { locale: ru }).replace('.', ''),
+					format(new Date(value), labelFormat, { locale: dateLocale }).replace(
+						'.',
+						''
+					),
 				axisSide: { x: 'bottom', y: 'left' },
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
