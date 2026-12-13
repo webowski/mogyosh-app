@@ -367,7 +367,7 @@ function ChartCanvas({
 								yScale(startReference)
 							)}
 							color={START_LINE_COLOR}
-							strokeWidth={1.5}
+							strokeWidth={1}
 						/>
 					)}
 					{goalReference !== undefined && (
@@ -381,7 +381,7 @@ function ChartCanvas({
 								yScale(goalReference)
 							)}
 							color={GOAL_LINE_COLOR}
-							strokeWidth={1.5}
+							strokeWidth={1}
 						/>
 					)}
 
