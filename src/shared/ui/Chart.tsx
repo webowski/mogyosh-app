@@ -423,7 +423,7 @@ function ChartCanvas({
 						/>
 					)}
 
-					<Area
+					{/* <Area
 						points={points.value}
 						y0={chartBounds.bottom}
 						curveType='monotoneX'
@@ -434,7 +434,7 @@ function ChartCanvas({
 							end={vec(0, chartBounds.bottom)}
 							colors={[theme.colors.primary, 'hsla(225, 100%, 70%, 0)']}
 						/>
-					</Area>
+					</Area> */}
 
 					<Line
 						points={points.value}
