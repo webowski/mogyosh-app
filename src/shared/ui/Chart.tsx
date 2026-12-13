@@ -194,7 +194,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				borderRadius: 8,
 				paddingTop: 12,
 				paddingHorizontal: 12,
-				paddingBottom: 8
+				paddingBottom: 12
 			}}
 		>
 			<View
@@ -243,12 +243,41 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 				)}
 			</View>
 
+			<View style={{ height: 240 }}>
+				{seriesData.length === 0 ? (
+					<View
+						style={{
+							flex: 1,
+							alignItems: 'center',
+							justifyContent: 'center'
+						}}
+					>
+						<Text style={{ fontSize: 13, color: theme.colors.mutedText }}>
+							—
+						</Text>
+					</View>
+				) : (
+					<ChartCanvas
+						// Remount resets pan / pinch transform when period or mode changes
+						key={`${selectedPeriod}-${activeMode}`}
+						seriesData={seriesData}
+						font={font}
+						xDomain={[domainStartTimestamp, viewportEndTimestamp]}
+						yDomain={yDomain}
+						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
+						labelFormat={periodConfig.labelFormat}
+						startReference={startReference}
+						goalReference={goalReference}
+					/>
+				)}
+			</View>
+
 			<View
 				style={{
 					flexDirection: 'row',
 					flexWrap: 'wrap',
 					gap: 8,
-					marginBottom: 10
+					marginTop: 0
 				}}
 			>
 				{PERIOD_OPTIONS.map((option) => {
@@ -280,35 +309,6 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						</Pressable>
 					)
 				})}
-			</View>
-
-			<View style={{ height: 240 }}>
-				{seriesData.length === 0 ? (
-					<View
-						style={{
-							flex: 1,
-							alignItems: 'center',
-							justifyContent: 'center'
-						}}
-					>
-						<Text style={{ fontSize: 13, color: theme.colors.mutedText }}>
-							—
-						</Text>
-					</View>
-				) : (
-					<ChartCanvas
-						// Remount resets pan / pinch transform when period or mode changes
-						key={`${selectedPeriod}-${activeMode}`}
-						seriesData={seriesData}
-						font={font}
-						xDomain={[domainStartTimestamp, viewportEndTimestamp]}
-						yDomain={yDomain}
-						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
-						labelFormat={periodConfig.labelFormat}
-						startReference={startReference}
-						goalReference={goalReference}
-					/>
-				)}
 			</View>
 		</View>
 	)
