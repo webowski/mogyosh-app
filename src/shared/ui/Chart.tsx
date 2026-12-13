@@ -11,7 +11,7 @@ import {
 } from 'date-fns'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { SkFont } from 'react-native-skia'
 import { matchFont, Line as SkiaLine, useFont, vec } from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
@@ -348,6 +348,17 @@ function ChartCanvas({
 			domain={{ x: xDomain, y: yDomain }}
 			viewport={{ x: viewportXDomain, y: yDomain }}
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
+			axisOptions={{
+				font,
+				// Only the Y axis is rendered, X ticks are disabled
+				tickCount: { x: 0, y: 5 },
+				axisSide: { x: 'bottom', y: 'left' },
+				labelPosition: { x: 'outset', y: 'outset' },
+				labelColor: theme.colors.minor,
+				lineColor: theme.colors.borderSubtle,
+				// Horizontal grid lines only, no frame and no vertical lines
+				lineWidth: { grid: { x: 0, y: StyleSheet.hairlineWidth }, frame: 0 }
+			}}
 			transformState={transformState}
 			transformConfig={{
 				pan: { activateAfterLongPress: 150 },
