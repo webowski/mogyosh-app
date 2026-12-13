@@ -3,7 +3,6 @@ import {
 	eachDayOfInterval,
 	eachMonthOfInterval,
 	eachWeekOfInterval,
-	format,
 	getISOWeek,
 	startOfDay,
 	subDays,
@@ -14,16 +13,9 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, Text, View } from 'react-native'
 import type { SkFont } from 'react-native-skia'
-import {
-	LinearGradient,
-	matchFont,
-	Line as SkiaLine,
-	useFont,
-	vec
-} from 'react-native-skia'
+import { matchFont, Line as SkiaLine, useFont, vec } from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
 import {
-	Area,
 	CartesianChart,
 	Line,
 	Scatter,
@@ -195,16 +187,6 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		viewportStartTimestamp
 	)
 
-	const tickTimestamps = useMemo(() => {
-		return periodConfig
-			.getTickDates({
-				start: new Date(domainStartTimestamp),
-				end: new Date(viewportEndTimestamp)
-			})
-			.map((date) => date.getTime())
-			.filter((timestamp) => timestamp >= domainStartTimestamp)
-	}, [periodConfig, domainStartTimestamp, viewportEndTimestamp])
-
 	return (
 		<View
 			style={{
@@ -322,7 +304,6 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						xDomain={[domainStartTimestamp, viewportEndTimestamp]}
 						yDomain={yDomain}
 						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
-						tickTimestamps={tickTimestamps}
 						labelFormat={periodConfig.labelFormat}
 						startReference={startReference}
 						goalReference={goalReference}
@@ -339,7 +320,6 @@ type ChartCanvasProps = {
 	xDomain: [number, number]
 	yDomain: [number, number]
 	viewportXDomain: [number, number]
-	tickTimestamps: number[]
 	labelFormat: string
 	startReference?: number
 	goalReference?: number
@@ -351,7 +331,6 @@ function ChartCanvas({
 	xDomain,
 	yDomain,
 	viewportXDomain,
-	tickTimestamps,
 	labelFormat,
 	startReference,
 	goalReference
@@ -371,26 +350,9 @@ function ChartCanvas({
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
 			transformState={transformState}
 			transformConfig={{
-				pan: { dimensions: 'x', activateAfterLongPress: 150 },
-				pinch: { dimensions: 'x' }
+				pan: { activateAfterLongPress: 150 },
+				pinch: {}
 			}}
-			xAxis={{
-				font,
-				tickValues: tickTimestamps,
-				labelColor: theme.colors.minor,
-				lineColor: theme.colors.borderSubtle,
-				formatXLabel: (timestamp) => format(new Date(timestamp), labelFormat)
-			}}
-			yAxis={[
-				{
-					font,
-					yKeys: ['value'],
-					tickCount: 4,
-					labelColor: theme.colors.minor,
-					lineColor: theme.colors.borderSubtle,
-					formatYLabel: (value) => String(Math.round(Number(value) * 10) / 10)
-				}
-			]}
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
