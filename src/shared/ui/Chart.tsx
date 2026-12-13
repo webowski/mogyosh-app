@@ -14,17 +14,25 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { SkFont } from 'react-native-skia'
-import { matchFont, Line as SkiaLine, useFont, vec } from 'react-native-skia'
+import {
+	Circle,
+	matchFont,
+	Line as SkiaLine,
+	useFont,
+	vec
+} from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
 import {
 	CartesianChart,
 	Line,
 	Scatter,
+	useChartPressState,
 	useChartTransformState
 } from 'victory-native'
 
 import { BlockEntity } from '@/shared/domain/block'
 import { enUS, ru } from 'date-fns/locale'
+import { SharedValue } from 'react-native-reanimated'
 import { findUnitById } from '../domain/units'
 
 type PointData = {
@@ -391,6 +399,11 @@ function ChartCanvas({
 		Y_AXIS_TICK_COUNT
 	)
 
+	const { state: pressState, isActive } = useChartPressState({
+		x: 0,
+		y: { value: 0 }
+	})
+
 	return (
 		<CartesianChart
 			data={seriesData}
@@ -414,11 +427,12 @@ function ChartCanvas({
 				lineColor: theme.colors.borderSubtle,
 				lineWidth: { grid: { x: 0, y: StyleSheet.hairlineWidth }, frame: 0 }
 			}}
-			transformState={transformState}
-			transformConfig={{
-				pan: { dimensions: 'x', activateAfterLongPress: 150 },
-				pinch: { dimensions: 'x' }
-			}}
+			// transformState={transformState}
+			// transformConfig={{
+			// 	pan: { dimensions: 'x', activateAfterLongPress: 150 },
+			// 	pinch: { dimensions: 'x' }
+			// }}
+			chartPressState={pressState}
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
@@ -485,8 +499,33 @@ function ChartCanvas({
 						strokeWidth={3}
 						style='stroke'
 					/>
+					{isActive && (
+						<ChartTooltip
+							x={pressState.x.position}
+							y={pressState.y.value.position}
+						/>
+					)}
 				</>
 			)}
 		</CartesianChart>
+	)
+}
+
+const ChartTooltip = ({
+	x,
+	y
+}: {
+	x: SharedValue<number>
+	y: SharedValue<number>
+}) => {
+	const { theme } = useUnistyles()
+	return (
+		<Circle
+			cx={x}
+			cy={y}
+			r={20}
+			color={theme.colors.mutedSubtleFill}
+			opacity={0.8}
+		/>
 	)
 }
