@@ -350,13 +350,11 @@ function ChartCanvas({
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
 			axisOptions={{
 				font,
-				// Only the Y axis is rendered, X ticks are disabled
 				tickCount: { x: 0, y: 5 },
 				axisSide: { x: 'bottom', y: 'left' },
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
 				lineColor: theme.colors.borderSubtle,
-				// Horizontal grid lines only, no frame and no vertical lines
 				lineWidth: { grid: { x: 0, y: StyleSheet.hairlineWidth }, frame: 0 }
 			}}
 			transformState={transformState}
