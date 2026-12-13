@@ -3,6 +3,7 @@ import {
 	eachDayOfInterval,
 	eachMonthOfInterval,
 	eachWeekOfInterval,
+	format,
 	getISOWeek,
 	startOfDay,
 	subDays,
@@ -69,13 +70,13 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 	'7d': {
 		getStartDate: (endDate) => subDays(endDate, 7),
 		getTickDates: (interval) => eachDayOfInterval(interval),
-		labelFormat: 'dd.MM'
+		labelFormat: 'eee, d MMM'
 	},
 	'1mo': {
 		getStartDate: (endDate) => subMonths(endDate, 1),
 		getTickDates: (interval) =>
 			eachWeekOfInterval(interval, { weekStartsOn: 1 }),
-		labelFormat: 'dd.MM'
+		labelFormat: 'd MMM'
 	},
 	'3mo': {
 		getStartDate: (endDate) => subMonths(endDate, 3),
@@ -83,13 +84,13 @@ const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 			eachWeekOfInterval(interval, { weekStartsOn: 1 }).filter(
 				(date) => getISOWeek(date) % 2 === 0
 			),
-		labelFormat: 'dd.MM'
+		labelFormat: 'd MMM'
 	},
 	'1y': {
 		getStartDate: (endDate) => subYears(endDate, 1),
 		getTickDates: (interval) =>
 			eachMonthOfInterval(interval).filter((date) => date.getMonth() % 2 === 0),
-		labelFormat: 'MM.yy'
+		labelFormat: 'd MMM yy'
 	}
 }
 
@@ -187,6 +188,10 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		viewportStartTimestamp
 	)
 
+	const xTickValues = periodConfig
+		.getTickDates({ start: domainStartTimestamp, end: viewportEndTimestamp })
+		.map((date) => date.getTime())
+
 	return (
 		<View
 			style={{
@@ -266,6 +271,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						yDomain={yDomain}
 						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
 						labelFormat={periodConfig.labelFormat}
+						xTickValues={xTickValues}
 						startReference={startReference}
 						goalReference={goalReference}
 					/>
@@ -321,6 +327,7 @@ type ChartCanvasProps = {
 	yDomain: [number, number]
 	viewportXDomain: [number, number]
 	labelFormat: string
+	xTickValues: number[]
 	startReference?: number
 	goalReference?: number
 }
@@ -332,6 +339,7 @@ function ChartCanvas({
 	yDomain,
 	viewportXDomain,
 	labelFormat,
+	xTickValues,
 	startReference,
 	goalReference
 }: ChartCanvasProps) {
@@ -350,15 +358,15 @@ function ChartCanvas({
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
 			axisOptions={{
 				font,
-				tickCount: { x: 0, y: 5 },
+				tickCount: { x: xTickValues.length, y: 5 },
+				tickValues: { x: xTickValues },
+				formatXLabel: (value) =>
+					format(new Date(value), labelFormat, { locale: ru }).replace('.', ''),
 				axisSide: { x: 'bottom', y: 'left' },
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
 				lineColor: theme.colors.borderSubtle,
-				lineWidth: {
-					grid: { x: StyleSheet.hairlineWidth, y: StyleSheet.hairlineWidth },
-					frame: 0
-				}
+				lineWidth: { grid: { x: 0, y: StyleSheet.hairlineWidth }, frame: 0 }
 			}}
 			transformState={transformState}
 			transformConfig={{
