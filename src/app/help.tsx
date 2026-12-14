@@ -5,6 +5,11 @@ import { Text, useWindowDimensions, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 
 import { ActionsPanel } from '@/features/ActionsPanel/ActionsPanel'
+import {
+	TASK_EXAMPLES,
+	TaskExampleItem,
+	useCreateTaskExample
+} from '@/features/TaskExamples'
 import SVGNavDiagram from '@/shared/images/nav-diagram.svg'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { textStyles } from '@/shared/styles/text'
@@ -19,6 +24,8 @@ export default function HelpScreen() {
 	const { theme } = useUnistyles()
 	const { t } = useTranslation('content')
 	const { width: windowWidth } = useWindowDimensions()
+
+	const { createTaskExample, pendingExampleId } = useCreateTaskExample()
 
 	// Horizontal padding of ScrollBox is sidePadding on both sides
 	const diagramWidth = windowWidth - 16 * 2
@@ -68,6 +75,18 @@ export default function HelpScreen() {
 
 				<View style={{ marginTop: 24 }}>
 					<Text style={textStyles.heading1}>{t('help.Task examples')}</Text>
+				</View>
+
+				<View>
+					{TASK_EXAMPLES.map((example) => (
+						<TaskExampleItem
+							key={example.id}
+							example={example}
+							isLoading={pendingExampleId === example.id}
+							isDisabled={pendingExampleId !== null}
+							onAdd={createTaskExample}
+						/>
+					))}
 				</View>
 			</ScrollBox>
 

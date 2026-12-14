@@ -1,0 +1,34 @@
+{
+	"workout": {
+		"title": "Workout",
+		"description": "Doing exercises one after another",
+		"taskTitle": "Workout",
+		"squats": "Squats",
+		"pushUps": "Push-ups",
+		"plank": "Plank",
+		"rest": "Rest"
+	},
+	"shopping": {
+		"title": "Buy",
+		"description": "Task list",
+		"taskTitle": "Buy",
+		"milk": "Milk",
+		"bread": "Bread",
+		"eggs": "Eggs",
+		"apples": "Apples"
+	},
+	"recipe": {
+		"title": "Recipe",
+		"description": "Cooking a dish with a timer for each step",
+		"taskTitle": "Pasta with tomato sauce",
+		"ingredients": "Ingredients",
+		"spaghetti": "Spaghetti — 200 g",
+		"tomatoes": "Canned tomatoes — 400 g",
+		"garlic": "Garlic — 2 cloves",
+		"oliveOil": "Olive oil",
+		"cooking": "Cooking",
+		"boilWater": "Boil water",
+		"boilPasta": "Cook the spaghetti",
+		"cookSauce": "Make the sauce"
+	}
+}
