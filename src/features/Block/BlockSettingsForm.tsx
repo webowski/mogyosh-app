@@ -245,7 +245,6 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 			</View>
 
 			{[
-				'p',
 				'c',
 				't',
 				'sw',
@@ -256,7 +255,8 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				'h1e',
 				'h2e',
 				'h3e',
-				'h4e'
+				'h4e',
+				'p'
 			].includes(block.type) && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
