@@ -60,6 +60,7 @@ export default function NavPanel({
 	const selectedDate = useCalendarStore((state) => state.selectedDate)
 	const swipeSwitchItems = useNavStore((state) => state.swipeSwitchItems)
 	const actionSheetItem = useNavStore((state) => state.actionSheetItem)
+	const setSwipeRoute = useNavStore((state) => state.setSwipeRoute)
 	const openCreateTaskSheet = useTaskCreateStore((state) => state.open)
 	const isSortMode = useTaskListViewStore((state) => state.isSortMode)
 	const setSortMode = useTaskListViewStore((state) => state.setSortMode)
@@ -165,6 +166,7 @@ export default function NavPanel({
 				<SwipeSwitchGridMenu
 					onSelect={(routeName) => {
 						setIsActionSheetOpen(false)
+						setSwipeRoute(routeName)
 						if (currentRoute !== routeName) {
 							navigation.navigate(routeName)
 						}
