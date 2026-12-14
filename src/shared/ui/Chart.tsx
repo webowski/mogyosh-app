@@ -43,7 +43,7 @@ type PointData = {
 
 type ChartPoint = {
 	timestamp: number
-	value: number
+	pointValue: number
 }
 
 type ChartMode = 'value' | 'count'
@@ -202,11 +202,11 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const seriesData: ChartPoint[] = useMemo(() => {
 		return activeData.map((point) => ({
 			timestamp: startOfDay(point.date).getTime(),
-			value: point.value
+			pointValue: point.value
 		}))
 	}, [activeData])
 
-	const values = seriesData.map((point) => point.value)
+	const values = seriesData.map((point) => point.pointValue)
 
 	const referenceValues = [startReference, goalReference].filter(
 		(value): value is number => typeof value === 'number'
@@ -411,18 +411,18 @@ function ChartCanvas({
 
 	const { state: pressState, isActive } = useChartPressState({
 		x: 0,
-		y: { value: 0 }
+		y: { pointValue: 0 }
 	})
 
 	const pickedValue = useDerivedValue(() => {
-		return '$' + pressState.y.value.value.value.toFixed(2)
+		return `${pressState.y.pointValue.value.value}`
 	}, [pressState])
 
 	return (
 		<CartesianChart
 			data={seriesData}
 			xKey='timestamp'
-			yKeys={['value']}
+			yKeys={['pointValue']}
 			domain={{ x: xDomain, y: yDomain }}
 			viewport={{ x: viewportXDomain, y: yDomain }}
 			domainPadding={{ left: 8, right: 8, top: 8, bottom: 8 }}
@@ -430,11 +430,10 @@ function ChartCanvas({
 				font,
 				tickCount: { x: xTickValues.length, y: yTickValues.length },
 				tickValues: { x: xTickValues, y: yTickValues },
-				formatXLabel: (value) =>
-					format(new Date(value), labelFormat, { locale: dateLocale }).replace(
-						'.',
-						''
-					),
+				formatXLabel: (timestamp) =>
+					format(new Date(timestamp), labelFormat, {
+						locale: dateLocale
+					}).replace('.', ''),
 				axisSide: { x: 'bottom', y: 'left' },
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
@@ -501,21 +500,21 @@ function ChartCanvas({
 					</Area> */}
 
 					<Line
-						points={points.value}
+						points={points.pointValue}
 						color={theme.colors.primary}
 						strokeWidth={3}
 						curveType='monotoneX'
 					/>
 
 					<Scatter
-						points={points.value}
+						points={points.pointValue}
 						radius={4}
 						color={theme.colors.surface}
 						style='fill'
 					/>
 
 					<Scatter
-						points={points.value}
+						points={points.pointValue}
 						radius={3}
 						color={theme.colors.primary}
 						strokeWidth={3}
@@ -524,7 +523,7 @@ function ChartCanvas({
 					{isActive && (
 						<ChartTooltip
 							x={pressState.x.position}
-							y={pressState.y.value.position}
+							y={pressState.y.pointValue.position}
 						/>
 					)}
 				</>
