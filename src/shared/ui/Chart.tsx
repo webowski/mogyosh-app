@@ -79,6 +79,8 @@ const BADGE_PADDING_VERTICAL = 8
 const BADGE_VALUE_FONT_SIZE = 17
 const BADGE_DATE_FONT_SIZE = 11
 const BADGE_HIDE_DELAY_MS = 3000
+// Tooltip circle radius plus a small gap
+const BADGE_POINT_CLEARANCE = 24
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -586,9 +588,11 @@ function ChartCanvas({
 
 							<ChartValueBadge
 								pointX={pressState.x.position}
-								y={chartBounds.top + BADGE_OFFSET}
+								pointY={pressState.y.pointValue.position}
 								minX={chartBounds.left}
 								maxX={chartBounds.right}
+								minY={chartBounds.top}
+								maxY={chartBounds.bottom}
 								valueText={valueText}
 								dateText={dateText}
 								valueFont={chartValueFont}
@@ -616,9 +620,11 @@ const ChartTooltip = ({ x, y }: ChartTooltipProps) => {
 
 type ChartValueBadgeProps = {
 	pointX: SharedValue<number>
-	y: number
+	pointY: SharedValue<number>
 	minX: number
 	maxX: number
+	minY: number
+	maxY: number
 	valueText: SharedValue<string>
 	dateText: SharedValue<string>
 	valueFont: SkFont
@@ -627,9 +633,11 @@ type ChartValueBadgeProps = {
 
 function ChartValueBadge({
 	pointX,
-	y,
+	pointY,
 	minX,
 	maxX,
+	minY,
+	maxY,
 	valueText,
 	dateText,
 	valueFont,
@@ -651,14 +659,28 @@ function ChartValueBadge({
 	})
 
 	const textX = useDerivedValue(() => badgeX.value + BADGE_PADDING_HORIZONTAL)
-	const valueBaselineY = y + BADGE_PADDING_VERTICAL + 13
-	const dateBaselineY = y + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
+
+	// Badge keeps the same distance from the point: above by default, below when there is no room on top
+	const badgeY = useDerivedValue(() => {
+		const aboveY = pointY.value - BADGE_POINT_CLEARANCE - BADGE_HEIGHT
+		const belowY = pointY.value + BADGE_POINT_CLEARANCE
+		const hasRoomAbove = aboveY >= minY + BADGE_OFFSET
+
+		return hasRoomAbove ? aboveY : Math.min(belowY, maxY - BADGE_HEIGHT)
+	})
+
+	const valueBaselineY = useDerivedValue(
+		() => badgeY.value + BADGE_PADDING_VERTICAL + 13
+	)
+	const dateBaselineY = useDerivedValue(
+		() => badgeY.value + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
+	)
 
 	return (
 		<>
 			<RoundedRect
 				x={badgeX}
-				y={y}
+				y={badgeY}
 				width={badgeWidth}
 				height={BADGE_HEIGHT}
 				r={BADGE_RADIUS}
@@ -668,7 +690,7 @@ function ChartValueBadge({
 			</RoundedRect>
 			<RoundedRect
 				x={badgeX}
-				y={y}
+				y={badgeY}
 				width={badgeWidth}
 				height={BADGE_HEIGHT}
 				r={BADGE_RADIUS}
