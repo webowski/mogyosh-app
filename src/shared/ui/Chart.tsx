@@ -585,8 +585,10 @@ function ChartCanvas({
 							/>
 
 							<ChartValueBadge
-								x={chartBounds.left + BADGE_OFFSET}
+								pointX={pressState.x.position}
 								y={chartBounds.top + BADGE_OFFSET}
+								minX={chartBounds.left}
+								maxX={chartBounds.right}
 								valueText={valueText}
 								dateText={dateText}
 								valueFont={chartValueFont}
@@ -600,13 +602,12 @@ function ChartCanvas({
 	)
 }
 
-const ChartTooltip = ({
-	x,
-	y
-}: {
+type ChartTooltipProps = {
 	x: SharedValue<number>
 	y: SharedValue<number>
-}) => {
+}
+
+const ChartTooltip = ({ x, y }: ChartTooltipProps) => {
 	const { theme } = useUnistyles()
 	return (
 		<Circle cx={x} cy={y} r={16} color={theme.colors.primary} opacity={0.45} />
@@ -614,8 +615,10 @@ const ChartTooltip = ({
 }
 
 type ChartValueBadgeProps = {
-	x: number
+	pointX: SharedValue<number>
 	y: number
+	minX: number
+	maxX: number
 	valueText: SharedValue<string>
 	dateText: SharedValue<string>
 	valueFont: SkFont
@@ -623,8 +626,10 @@ type ChartValueBadgeProps = {
 }
 
 function ChartValueBadge({
-	x,
+	pointX,
 	y,
+	minX,
+	maxX,
 	valueText,
 	dateText,
 	valueFont,
@@ -639,14 +644,20 @@ function ChartValueBadge({
 		return Math.max(valueWidth, dateWidth) + BADGE_PADDING_HORIZONTAL * 2
 	})
 
-	const textX = x + BADGE_PADDING_HORIZONTAL
+	// Center badge on the pressed point and keep it inside chart bounds
+	const badgeX = useDerivedValue(() => {
+		const centeredX = pointX.value - badgeWidth.value / 2
+		return Math.min(Math.max(centeredX, minX), maxX - badgeWidth.value)
+	})
+
+	const textX = useDerivedValue(() => badgeX.value + BADGE_PADDING_HORIZONTAL)
 	const valueBaselineY = y + BADGE_PADDING_VERTICAL + 13
 	const dateBaselineY = y + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
 
 	return (
 		<>
 			<RoundedRect
-				x={x}
+				x={badgeX}
 				y={y}
 				width={badgeWidth}
 				height={BADGE_HEIGHT}
@@ -656,7 +667,7 @@ function ChartValueBadge({
 				<Shadow dx={0} dy={2} blur={6} color='rgba(0, 0, 0, 0.12)' />
 			</RoundedRect>
 			<RoundedRect
-				x={x}
+				x={badgeX}
 				y={y}
 				width={badgeWidth}
 				height={BADGE_HEIGHT}
