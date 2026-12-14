@@ -495,22 +495,6 @@ function ChartCanvas({
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
-					{isActive && (
-						<>
-							<ChartTooltip
-								x={pressState.x.position}
-								y={pressState.y.pointValue.position}
-							/>
-							<ChartValueBadge
-								x={chartBounds.left + BADGE_OFFSET}
-								y={chartBounds.top + BADGE_OFFSET}
-								valueText={valueText}
-								dateText={dateText}
-								valueFont={chartValueFont}
-								dateFont={chartDateFont}
-							/>
-						</>
-					)}
 					{startReference !== undefined && (
 						<SkiaLine
 							p1={vec(
@@ -525,6 +509,7 @@ function ChartCanvas({
 							strokeWidth={1}
 						/>
 					)}
+
 					{goalReference !== undefined && (
 						<SkiaLine
 							p1={vec(
@@ -579,6 +564,23 @@ function ChartCanvas({
 							x={pressState.x.position}
 							y={pressState.y.pointValue.position}
 						/>
+					)}
+
+					{isActive && (
+						<>
+							<ChartTooltip
+								x={pressState.x.position}
+								y={pressState.y.pointValue.position}
+							/>
+							<ChartValueBadge
+								x={chartBounds.left + BADGE_OFFSET}
+								y={chartBounds.top + BADGE_OFFSET}
+								valueText={valueText}
+								dateText={dateText}
+								valueFont={chartValueFont}
+								dateFont={chartDateFont}
+							/>
+						</>
 					)}
 				</>
 			)}
