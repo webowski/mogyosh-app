@@ -45,8 +45,8 @@ export default function SwipeSwitchGridMenu({
 								{iconName ? (
 									<MaterialDesignIcons
 										name={iconName}
-										size={24}
-										color={theme.colors.major}
+										size={22}
+										color={theme.colors.mutedTextStrong}
 									/>
 								) : null}
 								<Text style={styles.GridMenu__label} numberOfLines={1}>
@@ -64,11 +64,11 @@ export default function SwipeSwitchGridMenu({
 const styles = StyleSheet.create((theme) => ({
 	GridMenu: {
 		marginTop: 'auto',
-		gap: 8
+		gap: 12
 	},
 	GridMenu__row: {
 		flexDirection: 'row',
-		gap: 16
+		gap: 12
 	},
 	GridMenu__item: {
 		flex: 1,
@@ -77,15 +77,15 @@ const styles = StyleSheet.create((theme) => ({
 		flexDirection: 'row',
 		// height: 64,
 		alignItems: 'center',
-		justifyContent: 'center',
-		gap: 4,
+		justifyContent: 'flex-start',
+		gap: 8,
 		borderRadius: STYLE_VARS.radius_sm,
 		borderCurve: 'continuous',
 		backgroundColor: theme.colors.surfaceClosest
 	},
 	GridMenu__label: {
 		flexShrink: 1,
-		fontSize: 14,
+		fontSize: 15,
 		fontWeight: '500',
 		color: theme.colors.major
 	}
