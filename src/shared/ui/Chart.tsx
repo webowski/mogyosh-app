@@ -577,22 +577,22 @@ function ChartCanvas({
 						style='stroke'
 					/>
 
-					{isActive && (
-						<ChartTooltip
-							x={pressState.x.position}
-							y={pressState.y.pointValue.position}
-						/>
-					)}
-
 					{isBadgeVisible && (
-						<ChartValueBadge
-							x={chartBounds.left + BADGE_OFFSET}
-							y={chartBounds.top + BADGE_OFFSET}
-							valueText={valueText}
-							dateText={dateText}
-							valueFont={chartValueFont}
-							dateFont={chartDateFont}
-						/>
+						<>
+							<ChartTooltip
+								x={pressState.x.position}
+								y={pressState.y.pointValue.position}
+							/>
+
+							<ChartValueBadge
+								x={chartBounds.left + BADGE_OFFSET}
+								y={chartBounds.top + BADGE_OFFSET}
+								valueText={valueText}
+								dateText={dateText}
+								valueFont={chartValueFont}
+								dateFont={chartDateFont}
+							/>
+						</>
 					)}
 				</>
 			)}
@@ -609,7 +609,7 @@ const ChartTooltip = ({
 }) => {
 	const { theme } = useUnistyles()
 	return (
-		<Circle cx={x} cy={y} r={20} color={theme.colors.primary} opacity={0.45} />
+		<Circle cx={x} cy={y} r={16} color={theme.colors.primary} opacity={0.45} />
 	)
 }
 
