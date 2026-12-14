@@ -76,7 +76,7 @@ const styles = StyleSheet.create((theme) => ({
 	},
 	AccordionItem__title: {
 		flex: 1,
-		fontSize: 22,
+		fontSize: 21,
 		fontWeight: '600',
 		color: theme.colors.major
 	},
