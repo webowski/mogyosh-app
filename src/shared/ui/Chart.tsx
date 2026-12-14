@@ -154,6 +154,19 @@ function getNiceTickValues(
 	)
 }
 
+// Formats milliseconds as HH:MM:SS, runs on UI thread
+function formatDurationValue(milliseconds: number) {
+	'worklet'
+	const totalSeconds = Math.floor(milliseconds / 1000)
+	const hours = Math.floor(totalSeconds / 3600)
+	const minutes = Math.floor((totalSeconds % 3600) / 60)
+	const seconds = totalSeconds % 60
+
+	return [hours, minutes, seconds]
+		.map((part) => String(part).padStart(2, '0'))
+		.join(':')
+}
+
 // Native fonts are resolved synchronously via matchFont, web fonts require useFont
 const nativeFont =
 	Platform.OS !== 'web'
@@ -218,6 +231,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const unit = findUnitById(blockData.settings.units)
 	const unitLabel =
 		activeMode === 'count' ? t('units.reps') : unit ? t(unit.labelKey) : ''
+	const isDuration = blockData.type === 't' || blockData.type === 'sw'
 
 	// All raw points
 	const seriesData: ChartPoint[] = useMemo(() => {
@@ -338,6 +352,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						labelFormat={periodConfig.labelFormat}
 						dateLocale={dateLocale}
 						unitLabel={unitLabel}
+						isDuration={isDuration}
 						xTickValues={xTickValues}
 						startReference={startReference}
 						goalReference={goalReference}
@@ -396,6 +411,7 @@ type ChartCanvasProps = {
 	labelFormat: string
 	dateLocale: Locale
 	unitLabel: string
+	isDuration: boolean
 	xTickValues: number[]
 	startReference?: number
 	goalReference?: number
@@ -410,6 +426,7 @@ function ChartCanvas({
 	labelFormat,
 	dateLocale,
 	unitLabel,
+	isDuration,
 	xTickValues,
 	startReference,
 	goalReference
@@ -479,10 +496,15 @@ function ChartCanvas({
 	}, [seriesData, dateLocale])
 
 	const valueText = useDerivedValue(() => {
-		const roundedValue =
-			Math.round(pressState.y.pointValue.value.value * 100) / 100
+		const pointValue = pressState.y.pointValue.value.value
+
+		if (isDuration) {
+			return formatDurationValue(pointValue)
+		}
+
+		const roundedValue = Math.round(pointValue * 100) / 100
 		return unitLabel ? `${roundedValue} ${unitLabel}` : `${roundedValue}`
-	}, [pressState, unitLabel])
+	}, [pressState, unitLabel, isDuration])
 
 	const dateText = useDerivedValue(() => {
 		return dateLabels[pressState.x.value.value] ?? ''
