@@ -10,7 +10,7 @@ import {
 	subMonths,
 	subYears
 } from 'date-fns'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { SkFont } from 'react-native-skia'
@@ -78,6 +78,7 @@ const BADGE_PADDING_HORIZONTAL = 10
 const BADGE_PADDING_VERTICAL = 8
 const BADGE_VALUE_FONT_SIZE = 17
 const BADGE_DATE_FONT_SIZE = 11
+const BADGE_HIDE_DELAY_MS = 3000
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -342,7 +343,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 					flexDirection: 'row',
 					flexWrap: 'wrap',
 					gap: 8,
-					marginTop: 0
+					marginTop: 12
 				}}
 			>
 				{PERIOD_OPTIONS.map((option) => {
@@ -438,6 +439,22 @@ function ChartCanvas({
 		x: 0,
 		y: { pointValue: 0 }
 	})
+
+	const [isBadgeVisible, setIsBadgeVisible] = useState(false)
+
+	// Badge appears on press and stays visible for a while after release
+	useEffect(() => {
+		if (isActive) {
+			setIsBadgeVisible(true)
+			return
+		}
+
+		const timeoutId = setTimeout(() => {
+			setIsBadgeVisible(false)
+		}, BADGE_HIDE_DELAY_MS)
+
+		return () => clearTimeout(timeoutId)
+	}, [isActive])
 
 	// Date formatting is not a worklet, so labels are precomputed on JS side
 	const dateLabels = useMemo(() => {
@@ -559,6 +576,7 @@ function ChartCanvas({
 						strokeWidth={3}
 						style='stroke'
 					/>
+
 					{isActive && (
 						<ChartTooltip
 							x={pressState.x.position}
@@ -566,21 +584,15 @@ function ChartCanvas({
 						/>
 					)}
 
-					{isActive && (
-						<>
-							<ChartTooltip
-								x={pressState.x.position}
-								y={pressState.y.pointValue.position}
-							/>
-							<ChartValueBadge
-								x={chartBounds.left + BADGE_OFFSET}
-								y={chartBounds.top + BADGE_OFFSET}
-								valueText={valueText}
-								dateText={dateText}
-								valueFont={chartValueFont}
-								dateFont={chartDateFont}
-							/>
-						</>
+					{isBadgeVisible && (
+						<ChartValueBadge
+							x={chartBounds.left + BADGE_OFFSET}
+							y={chartBounds.top + BADGE_OFFSET}
+							valueText={valueText}
+							dateText={dateText}
+							valueFont={chartValueFont}
+							dateFont={chartDateFont}
+						/>
 					)}
 				</>
 			)}
