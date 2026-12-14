@@ -542,12 +542,6 @@ const ChartTooltip = ({
 }) => {
 	const { theme } = useUnistyles()
 	return (
-		<Circle
-			cx={x}
-			cy={y}
-			r={20}
-			color={theme.colors.mutedSubtleFill}
-			opacity={0.8}
-		/>
+		<Circle cx={x} cy={y} r={20} color={theme.colors.primary} opacity={0.45} />
 	)
 }
