@@ -18,6 +18,7 @@ import {
 	Circle,
 	matchFont,
 	Line as SkiaLine,
+	Text as SkiaText,
 	useFont,
 	vec
 } from 'react-native-skia'
@@ -32,7 +33,7 @@ import {
 
 import { BlockEntity } from '@/shared/domain/block'
 import { enUS, ru } from 'date-fns/locale'
-import { SharedValue } from 'react-native-reanimated'
+import { SharedValue, useDerivedValue } from 'react-native-reanimated'
 import { findUnitById } from '../domain/units'
 
 type PointData = {
@@ -391,6 +392,15 @@ function ChartCanvas({
 }: ChartCanvasProps) {
 	const { theme } = useUnistyles()
 
+	const chartValueFont = matchFont({
+		fontFamily: Platform.select({
+			ios: 'Helvetica Neue',
+			android: 'sans-serif'
+		})!,
+		fontSize: 17,
+		fontWeight: '500'
+	})
+
 	// Pan / pinch only on X so vertical ScrollView keeps working
 	const { state: transformState } = useChartTransformState()
 	const yTickValues = getNiceTickValues(
@@ -403,6 +413,10 @@ function ChartCanvas({
 		x: 0,
 		y: { value: 0 }
 	})
+
+	const pickedValue = useDerivedValue(() => {
+		return '$' + pressState.y.value.value.value.toFixed(2)
+	}, [pressState])
 
 	return (
 		<CartesianChart
@@ -436,6 +450,14 @@ function ChartCanvas({
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
+					<SkiaText
+						x={chartBounds.left + 10}
+						y={chartBounds.top + 22}
+						font={chartValueFont}
+						text={pickedValue}
+						color={theme.colors.primary}
+						style={'fill'}
+					/>
 					{startReference !== undefined && (
 						<SkiaLine
 							p1={vec(
