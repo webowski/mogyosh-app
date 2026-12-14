@@ -76,8 +76,8 @@ const BADGE_HEIGHT = 48
 const BADGE_RADIUS = 8
 const BADGE_PADDING_HORIZONTAL = 10
 const BADGE_PADDING_VERTICAL = 8
-const BADGE_VALUE_FONT_SIZE = 17
-const BADGE_DATE_FONT_SIZE = 11
+const BADGE_VALUE_FONT_SIZE = 18
+const BADGE_DATE_FONT_SIZE = 13
 const BADGE_HIDE_DELAY_MS = 3000
 // Tooltip circle radius plus a small gap
 const BADGE_POINT_CLEARANCE = 24
@@ -416,7 +416,7 @@ function ChartCanvas({
 			ios: 'Helvetica Neue',
 			android: 'sans-serif'
 		})!,
-		fontSize: 17,
+		fontSize: BADGE_VALUE_FONT_SIZE,
 		fontWeight: '500'
 	})
 
