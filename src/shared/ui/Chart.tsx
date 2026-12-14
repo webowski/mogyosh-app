@@ -17,6 +17,8 @@ import type { SkFont } from 'react-native-skia'
 import {
 	Circle,
 	matchFont,
+	RoundedRect,
+	Shadow,
 	Line as SkiaLine,
 	Text as SkiaText,
 	useFont,
@@ -69,6 +71,13 @@ const GOAL_LINE_COLOR = '#30A46C'
 // Reference lines are drawn inside the transformed group, so they must extend far beyond the visible area
 const REFERENCE_LINE_EXTENT = 100000
 const Y_AXIS_TICK_COUNT = 5
+const BADGE_OFFSET = 8
+const BADGE_HEIGHT = 48
+const BADGE_RADIUS = 8
+const BADGE_PADDING_HORIZONTAL = 10
+const BADGE_PADDING_VERTICAL = 8
+const BADGE_VALUE_FONT_SIZE = 17
+const BADGE_DATE_FONT_SIZE = 11
 
 const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 	{ period: '7d', labelKey: 'chart.period.7d' },
@@ -198,6 +207,10 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 		{ mode: 'count' as const, label: t('units.reps') }
 	]
 
+	const unit = findUnitById(blockData.settings.units)
+	const unitLabel =
+		activeMode === 'count' ? t('units.reps') : unit ? t(unit.labelKey) : ''
+
 	// All raw points
 	const seriesData: ChartPoint[] = useMemo(() => {
 		return activeData.map((point) => ({
@@ -316,6 +329,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						viewportXDomain={[viewportStartTimestamp, viewportEndTimestamp]}
 						labelFormat={periodConfig.labelFormat}
 						dateLocale={dateLocale}
+						unitLabel={unitLabel}
 						xTickValues={xTickValues}
 						startReference={startReference}
 						goalReference={goalReference}
@@ -373,6 +387,7 @@ type ChartCanvasProps = {
 	viewportXDomain: [number, number]
 	labelFormat: string
 	dateLocale: Locale
+	unitLabel: string
 	xTickValues: number[]
 	startReference?: number
 	goalReference?: number
@@ -386,6 +401,7 @@ function ChartCanvas({
 	viewportXDomain,
 	labelFormat,
 	dateLocale,
+	unitLabel,
 	xTickValues,
 	startReference,
 	goalReference
@@ -401,6 +417,15 @@ function ChartCanvas({
 		fontWeight: '500'
 	})
 
+	const chartDateFont = matchFont({
+		fontFamily: Platform.select({
+			ios: 'Helvetica Neue',
+			android: 'sans-serif'
+		})!,
+		fontSize: BADGE_DATE_FONT_SIZE,
+		fontWeight: 'normal'
+	})
+
 	// Pan / pinch only on X so vertical ScrollView keeps working
 	const { state: transformState } = useChartTransformState()
 	const yTickValues = getNiceTickValues(
@@ -414,9 +439,30 @@ function ChartCanvas({
 		y: { pointValue: 0 }
 	})
 
-	const pickedValue = useDerivedValue(() => {
-		return `${pressState.y.pointValue.value.value}`
-	}, [pressState])
+	// Date formatting is not a worklet, so labels are precomputed on JS side
+	const dateLabels = useMemo(() => {
+		const labels: Record<number, string> = {}
+		for (const point of seriesData) {
+			labels[point.timestamp] = format(
+				new Date(point.timestamp),
+				'd MMM yyyy',
+				{
+					locale: dateLocale
+				}
+			).replace('.', '')
+		}
+		return labels
+	}, [seriesData, dateLocale])
+
+	const valueText = useDerivedValue(() => {
+		const roundedValue =
+			Math.round(pressState.y.pointValue.value.value * 100) / 100
+		return unitLabel ? `${roundedValue} ${unitLabel}` : `${roundedValue}`
+	}, [pressState, unitLabel])
+
+	const dateText = useDerivedValue(() => {
+		return dateLabels[pressState.x.value.value] ?? ''
+	}, [pressState, dateLabels])
 
 	return (
 		<CartesianChart
@@ -449,14 +495,22 @@ function ChartCanvas({
 		>
 			{({ points, yScale, chartBounds }) => (
 				<>
-					<SkiaText
-						x={chartBounds.left + 10}
-						y={chartBounds.top + 22}
-						font={chartValueFont}
-						text={pickedValue}
-						color={theme.colors.primary}
-						style={'fill'}
-					/>
+					{isActive && (
+						<>
+							<ChartTooltip
+								x={pressState.x.position}
+								y={pressState.y.pointValue.position}
+							/>
+							<ChartValueBadge
+								x={chartBounds.left + BADGE_OFFSET}
+								y={chartBounds.top + BADGE_OFFSET}
+								valueText={valueText}
+								dateText={dateText}
+								valueFont={chartValueFont}
+								dateFont={chartDateFont}
+							/>
+						</>
+					)}
 					{startReference !== undefined && (
 						<SkiaLine
 							p1={vec(
@@ -542,5 +596,75 @@ const ChartTooltip = ({
 	const { theme } = useUnistyles()
 	return (
 		<Circle cx={x} cy={y} r={20} color={theme.colors.primary} opacity={0.45} />
+	)
+}
+
+type ChartValueBadgeProps = {
+	x: number
+	y: number
+	valueText: SharedValue<string>
+	dateText: SharedValue<string>
+	valueFont: SkFont
+	dateFont: SkFont
+}
+
+function ChartValueBadge({
+	x,
+	y,
+	valueText,
+	dateText,
+	valueFont,
+	dateFont
+}: ChartValueBadgeProps) {
+	const { theme } = useUnistyles()
+
+	// Badge width follows the widest of the two text lines
+	const badgeWidth = useDerivedValue(() => {
+		const valueWidth = valueFont.measureText(valueText.value).width
+		const dateWidth = dateFont.measureText(dateText.value).width
+		return Math.max(valueWidth, dateWidth) + BADGE_PADDING_HORIZONTAL * 2
+	})
+
+	const textX = x + BADGE_PADDING_HORIZONTAL
+	const valueBaselineY = y + BADGE_PADDING_VERTICAL + 13
+	const dateBaselineY = y + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
+
+	return (
+		<>
+			<RoundedRect
+				x={x}
+				y={y}
+				width={badgeWidth}
+				height={BADGE_HEIGHT}
+				r={BADGE_RADIUS}
+				color={theme.colors.surface}
+			>
+				<Shadow dx={0} dy={2} blur={6} color='rgba(0, 0, 0, 0.12)' />
+			</RoundedRect>
+			<RoundedRect
+				x={x}
+				y={y}
+				width={badgeWidth}
+				height={BADGE_HEIGHT}
+				r={BADGE_RADIUS}
+				color={theme.colors.borderSubtle}
+				style='stroke'
+				strokeWidth={StyleSheet.hairlineWidth}
+			/>
+			<SkiaText
+				x={textX}
+				y={valueBaselineY}
+				font={valueFont}
+				text={valueText}
+				color={theme.colors.primary}
+			/>
+			<SkiaText
+				x={textX}
+				y={dateBaselineY}
+				font={dateFont}
+				text={dateText}
+				color={theme.colors.minor}
+			/>
+		</>
 	)
 }
