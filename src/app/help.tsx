@@ -55,6 +55,14 @@ export default function HelpScreen() {
 					<AccordionItem title={t('help.Block settings title')}>
 						<Paragraph>{t('help.Block settings description')}</Paragraph>
 					</AccordionItem>
+
+					<AccordionItem title={t('help.Statistics title')}>
+						<Paragraph>{t('help.Statistics description')}</Paragraph>
+					</AccordionItem>
+
+					<AccordionItem title={t('help.Image uploading title')}>
+						<Paragraph>{t('help.Image uploading description')}</Paragraph>
+					</AccordionItem>
 				</View>
 			</ScrollBox>
 
