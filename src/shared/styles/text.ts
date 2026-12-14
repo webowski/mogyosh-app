@@ -19,13 +19,13 @@ export const textStyles = StyleSheet.create((theme, rt) => ({
 
 	heading2: {
 		fontSize: rt.fontScale * TEXT_VARS.h2,
-		fontWeight: '600',
+		fontWeight: '700',
 		color: theme.colors.major
 	},
 
 	heading3: {
 		fontSize: rt.fontScale * TEXT_VARS.h3,
-		fontWeight: '600',
+		fontWeight: '700',
 		color: theme.colors.major
 	},
 
@@ -33,7 +33,7 @@ export const textStyles = StyleSheet.create((theme, rt) => ({
 		fontSize: rt.fontScale * TEXT_VARS.h4,
 		lineHeight: TEXT_VARS.h4 * 1.2,
 		letterSpacing: TEXT_VARS.h4 * 0.01,
-		fontWeight: '600',
+		fontWeight: '700',
 		color: theme.colors.major
 	},
 
