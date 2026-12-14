@@ -528,6 +528,10 @@ function ChartCanvas({
 					format(new Date(timestamp), labelFormat, {
 						locale: dateLocale
 					}).replace('.', ''),
+				formatYLabel: (value) =>
+					durationSecondsDivisor !== undefined
+						? formatDurationValue(Number(value) / durationSecondsDivisor)
+						: String(value),
 				axisSide: { x: 'bottom', y: 'left' },
 				labelPosition: { x: 'outset', y: 'outset' },
 				labelColor: theme.colors.minor,
