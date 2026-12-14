@@ -154,10 +154,10 @@ function getNiceTickValues(
 	)
 }
 
-// Formats milliseconds as HH:MM:SS, runs on UI thread
-function formatDurationValue(milliseconds: number) {
+// Formats seconds as HH:MM:SS, runs on UI thread
+function formatDurationValue(totalSecondsValue: number) {
 	'worklet'
-	const totalSeconds = Math.floor(milliseconds / 1000)
+	const totalSeconds = Math.floor(totalSecondsValue)
 	const hours = Math.floor(totalSeconds / 3600)
 	const minutes = Math.floor((totalSeconds % 3600) / 60)
 	const seconds = totalSeconds % 60
@@ -231,7 +231,9 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 	const unit = findUnitById(blockData.settings.units)
 	const unitLabel =
 		activeMode === 'count' ? t('units.reps') : unit ? t(unit.labelKey) : ''
-	const isDuration = blockData.type === 't' || blockData.type === 'sw'
+	// Stopwatch stores milliseconds, timer stores seconds
+	const durationSecondsDivisor =
+		blockData.type === 'sw' ? 1000 : blockData.type === 't' ? 1 : undefined
 
 	// All raw points
 	const seriesData: ChartPoint[] = useMemo(() => {
@@ -352,7 +354,7 @@ export function Chart({ valuesData, countData, blockData }: ChartProps) {
 						labelFormat={periodConfig.labelFormat}
 						dateLocale={dateLocale}
 						unitLabel={unitLabel}
-						isDuration={isDuration}
+						durationSecondsDivisor={durationSecondsDivisor}
 						xTickValues={xTickValues}
 						startReference={startReference}
 						goalReference={goalReference}
@@ -411,7 +413,7 @@ type ChartCanvasProps = {
 	labelFormat: string
 	dateLocale: Locale
 	unitLabel: string
-	isDuration: boolean
+	durationSecondsDivisor?: number
 	xTickValues: number[]
 	startReference?: number
 	goalReference?: number
@@ -426,7 +428,7 @@ function ChartCanvas({
 	labelFormat,
 	dateLocale,
 	unitLabel,
-	isDuration,
+	durationSecondsDivisor,
 	xTickValues,
 	startReference,
 	goalReference
@@ -498,13 +500,13 @@ function ChartCanvas({
 	const valueText = useDerivedValue(() => {
 		const pointValue = pressState.y.pointValue.value.value
 
-		if (isDuration) {
-			return formatDurationValue(pointValue)
+		if (durationSecondsDivisor !== undefined) {
+			return formatDurationValue(pointValue / durationSecondsDivisor)
 		}
 
 		const roundedValue = Math.round(pointValue * 100) / 100
 		return unitLabel ? `${roundedValue} ${unitLabel}` : `${roundedValue}`
-	}, [pressState, unitLabel, isDuration])
+	}, [pressState, unitLabel, durationSecondsDivisor])
 
 	const dateText = useDerivedValue(() => {
 		return dateLabels[pressState.x.value.value] ?? ''
