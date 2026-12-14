@@ -219,7 +219,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 						size={20}
 						color={theme.colors.major}
 					/>
-					<Text style={styles.Form__labelText}>{t('block.Checkbox')}</Text>
+					<Text style={styles.Form__labelText}>{t('block.Completable')}</Text>
 				</View>
 				<Toggle
 					value={settings.checkable ?? false}

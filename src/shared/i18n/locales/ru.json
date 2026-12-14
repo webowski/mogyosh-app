@@ -111,7 +111,8 @@
 	},
 	"block": {
 		"Block settings": "Настройки блока",
-		"Checkbox": "Чекбокс",
+		"Checkbox": "Отметка",
+		"Completable": "Завершаемый",
 		"Journal by day": "Журналировать по дням",
 		"Show in stats": "Показывать в статистике",
 		"Duration (sec)": "Длительность (сек)",

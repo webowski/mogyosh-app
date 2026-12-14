@@ -129,6 +129,7 @@
 	"block": {
 		"Block settings": "Block settings",
 		"Checkbox": "Checkbox",
+		"Completable": "Completable",
 		"Journal by day": "Journal by day",
 		"Show in stats": "Show in stats",
 		"Duration (sec)": "Duration (sec)",
