@@ -23,6 +23,7 @@
 		"Statistics description": "The Progress screen shows statistics for blocks of the selected task that have “Show in stats” enabled.\n\nTo include a block in statistics:\n1. Open the block settings\n2. Turn on “Show in stats”\n\n“Show in stats” is available for these block types:\n• Counter\n• Timer\n• Stopwatch\n• Headings 1–4\n• Expandable headings 1–4\n• Paragraph\n\nFor blocks with “Journal by day”, the state is stored separately for each day — charts show day-by-day dynamics.",
 
 		"Image uploading title": "Image upload limits",
-		"Image uploading description": "You can add a photo from the gallery or take a picture with the camera to an image block. Signing in is required to upload.\n\nLimits:\n• Maximum side length — 1920 px (larger images are resized automatically)\n• Maximum file size — 5 MB (quality is reduced if needed)\n• Images are stored as WebP"
+		"Image uploading description": "You can add a photo from the gallery or take a picture with the camera to an image block. Signing in is required to upload.\n\nLimits:\n• Maximum side length — 1920 px (larger images are resized automatically)\n• Maximum file size — 5 MB (quality is reduced if needed)\n• Images are stored as WebP",
+		"Task examples": "Task examples"
 	}
 }

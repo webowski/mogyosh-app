@@ -1,12 +1,13 @@
 import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons'
 import { router } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { useWindowDimensions, View } from 'react-native'
+import { Text, useWindowDimensions, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 
 import { ActionsPanel } from '@/features/ActionsPanel/ActionsPanel'
 import SVGNavDiagram from '@/shared/images/nav-diagram.svg'
 import { STYLE_VARS } from '@/shared/styles/common'
+import { textStyles } from '@/shared/styles/text'
 import { AccordionItem } from '@/shared/ui/Accordion'
 import { Button } from '@/shared/ui/Button'
 import Paragraph from '@/shared/ui/Paragraph'
@@ -63,6 +64,10 @@ export default function HelpScreen() {
 					<AccordionItem title={t('help.Image uploading title')}>
 						<Paragraph>{t('help.Image uploading description')}</Paragraph>
 					</AccordionItem>
+				</View>
+
+				<View style={{ marginTop: 24 }}>
+					<Text style={textStyles.heading1}>{t('help.Task examples')}</Text>
 				</View>
 			</ScrollBox>
 
