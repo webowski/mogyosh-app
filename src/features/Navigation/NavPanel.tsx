@@ -24,6 +24,7 @@ import { useCalendarStore } from '@/shared/model/calendar.store'
 import { STYLE_VARS } from '@/shared/styles/common'
 import ActionSheet from './ActionSheet'
 import { useNavStore } from './model/navStore'
+import SwipeSwitchGridMenu from './SwipeSwitchGridMenu'
 
 type NavPanelProps = BottomTabBarProps
 
@@ -159,6 +160,16 @@ export default function NavPanel({
 						</Pressable>
 					</View>
 				) : undefined}
+
+				{/* Duplicate of SwipeSwitch screens */}
+				<SwipeSwitchGridMenu
+					onSelect={(routeName) => {
+						setIsActionSheetOpen(false)
+						if (currentRoute !== routeName) {
+							navigation.navigate(routeName)
+						}
+					}}
+				/>
 			</ActionSheet>
 			<View
 				style={[
