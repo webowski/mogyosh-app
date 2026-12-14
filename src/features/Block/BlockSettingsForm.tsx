@@ -227,37 +227,30 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				/>
 			</View>
 
-			<View style={styles.Form__row}>
-				<View style={styles.Form__rowLabel}>
-					<MaterialDesignIcons
-						name='calendar-refresh-outline'
-						size={20}
-						color={theme.colors.major}
+			{['c', 't', 'sw'].includes(block.type) && (
+				<View style={styles.Form__row}>
+					<View style={styles.Form__rowLabel}>
+						<MaterialDesignIcons
+							name='calendar-refresh-outline'
+							size={20}
+							color={theme.colors.major}
+						/>
+						<Text style={styles.Form__labelText}>
+							{t('block.Journal by day')}
+						</Text>
+					</View>
+					<Toggle
+						value={settings.journaled ?? false}
+						onChange={(journaled) => onChange({ journaled })}
 					/>
-					<Text style={styles.Form__labelText}>
-						{t('block.Journal by day')}
-					</Text>
 				</View>
-				<Toggle
-					value={settings.journaled ?? false}
-					onChange={(journaled) => onChange({ journaled })}
-				/>
-			</View>
+			)}
 
-			{[
-				'c',
-				't',
-				'sw',
-				'h1',
-				'h2',
-				'h3',
-				'h4',
-				'h1e',
-				'h2e',
-				'h3e',
-				'h4e',
-				'p'
-			].includes(block.type) && (
+			{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
+				block.type
+			) ||
+				(['c', 't', 'sw'].includes(block.type) &&
+					(settings.journaled ?? false))) && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
 						<MaterialDesignIcons
