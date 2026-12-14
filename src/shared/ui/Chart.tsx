@@ -1,5 +1,6 @@
 import type { Interval, Locale } from 'date-fns'
 import {
+	differenceInCalendarDays,
 	eachDayOfInterval,
 	eachMonthOfInterval,
 	eachWeekOfInterval,
@@ -92,7 +93,11 @@ const PERIOD_OPTIONS: { period: ChartPeriod; labelKey: string }[] = [
 const PERIOD_CONFIGS: Record<ChartPeriod, PeriodConfig> = {
 	'7d': {
 		getStartDate: (endDate) => subDays(endDate, 7),
-		getTickDates: (interval) => eachDayOfInterval(interval),
+		// Every second day counting back from the interval end to avoid label overlap
+		getTickDates: (interval) =>
+			eachDayOfInterval(interval).filter(
+				(date) => differenceInCalendarDays(interval.end, date) % 2 === 0
+			),
 		labelFormat: 'd MMM'
 	},
 	'1mo': {
