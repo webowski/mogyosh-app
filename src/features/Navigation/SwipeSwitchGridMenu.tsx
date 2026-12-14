@@ -68,11 +68,12 @@ const styles = StyleSheet.create((theme) => ({
 	},
 	GridMenu__row: {
 		flexDirection: 'row',
-		gap: 8
+		gap: 16
 	},
 	GridMenu__item: {
 		flex: 1,
-		height: 64,
+		flexDirection: 'row',
+		// height: 64,
 		alignItems: 'center',
 		justifyContent: 'center',
 		gap: 4,
@@ -81,7 +82,7 @@ const styles = StyleSheet.create((theme) => ({
 		backgroundColor: theme.colors.surfaceClosest
 	},
 	GridMenu__label: {
-		fontSize: 13,
+		fontSize: 14,
 		fontWeight: '500',
 		color: theme.colors.major
 	}

@@ -155,6 +155,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 		zIndex: 10,
 		paddingHorizontal: STYLE_VARS.sidePadding,
 		paddingTop: 12,
+		paddingBottom: 36,
 		boxShadow: theme.colors.shadeActionSheet,
 		borderColor: theme.colors.borderSubtlest,
 		borderWidth: 1
