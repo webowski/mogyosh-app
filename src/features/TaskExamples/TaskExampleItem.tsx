@@ -19,7 +19,7 @@ export function TaskExampleItem({
 	isDisabled,
 	onAdd
 }: TaskExampleItemProps) {
-	const { t } = useTranslation('content')
+	const { t } = useTranslation(['examples', 'content'])
 
 	return (
 		<View style={styles.TaskExampleItem}>
@@ -36,7 +36,7 @@ export function TaskExampleItem({
 				disabled={isDisabled}
 				onPress={() => onAdd(example)}
 			>
-				{t('help.Add example task')}
+				{t('content:help.Add example task')}
 			</Button>
 		</View>
 	)
