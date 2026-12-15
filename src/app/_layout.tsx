@@ -119,6 +119,14 @@ export default function RootLayout() {
 						}}
 					/>
 					<Stack.Screen
+						name='examples'
+						options={{
+							title: t('screen.Example tasks'),
+							headerShown: true,
+							header: (props) => <Header {...props} />
+						}}
+					/>
+					<Stack.Screen
 						name='account'
 						options={{
 							title: t('screen.Account'),

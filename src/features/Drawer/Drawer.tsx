@@ -174,6 +174,22 @@ export default function Drawer() {
 							<Pressable
 								style={styles.menuItem}
 								onPress={() => {
+									router.push('/examples')
+									setTimeout(() => setIsDrawerShown(false), 200)
+								}}
+							>
+								<MaterialDesignIcons
+									name='plus-box-multiple-outline'
+									size={26}
+									color={theme.colors.mutedTextStrong}
+								/>
+								<Text style={styles.menuItemText}>
+									{t('screen.Example tasks')}
+								</Text>
+							</Pressable>
+							<Pressable
+								style={styles.menuItem}
+								onPress={() => {
 									router.push('/account')
 									setTimeout(() => setIsDrawerShown(false), 200)
 								}}

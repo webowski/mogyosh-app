@@ -25,7 +25,7 @@
 		"Image uploading title": "Image upload limits",
 		"Image uploading description": "You can add a photo from the gallery or take a picture with the camera to an image block. Signing in is required to upload.\n\nLimits:\n• Maximum side length — 1920 px (larger images are resized automatically)\n• Maximum file size — 5 MB (quality is reduced if needed)\n• Images are stored as WebP",
 
-		"Task examples": "Task examples",
+		"Example tasks": "Example tasks",
 		"Add example task": "Add example task"
 	}
 }

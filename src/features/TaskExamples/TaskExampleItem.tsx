@@ -31,7 +31,6 @@ export function TaskExampleItem({
 			</View>
 			<Button
 				size='sm'
-				variant='secondary'
 				loading={isLoading}
 				disabled={isDisabled}
 				onPress={() => onAdd(example)}
