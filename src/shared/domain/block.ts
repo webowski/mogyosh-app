@@ -39,6 +39,23 @@ export type CommonBlockSettings = {
 }
 
 export type TimerDirection = 'increasing' | 'decreasing'
+export type ValueUnits =
+	| 'reps'
+	| 'kg'
+	| 'g'
+	| 'lb'
+	| 'oz'
+	| 'km'
+	| 'm'
+	| 'mi'
+	| 'ft'
+	| 'l'
+	| 'ml'
+	| 'gal'
+	| 'floz'
+	| 'pcs'
+
+export type CountUnits = 'reps' | 'pcs'
 
 export type TimerBlockSettings = CommonBlockSettings & {
 	duration?: number
@@ -51,11 +68,11 @@ export type StopwatchBlockSettings = CommonBlockSettings & {
 
 export type CounterBlockSettings = CommonBlockSettings & {
 	value?: number
-	units?: string
+	units?: ValueUnits
 	goal?: number
 
 	count?: number
-	countUnits?: string
+	countUnits?: CountUnits
 	countGoal?: number
 }
 
