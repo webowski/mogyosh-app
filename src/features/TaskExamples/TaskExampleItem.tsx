@@ -45,7 +45,7 @@ export function TaskExampleItem({
 const styles = StyleSheet.create((theme) => ({
 	TaskExampleItem: {
 		flexDirection: 'row',
-		alignItems: 'center',
+		alignItems: 'flex-start',
 		justifyContent: 'space-between',
 		gap: 12,
 		paddingVertical: 12

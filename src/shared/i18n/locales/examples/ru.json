@@ -10,7 +10,7 @@
 	},
 	"shopping": {
 		"title": "Купить",
-		"description": "Список задач",
+		"description": "Список покупок",
 		"taskTitle": "Купить",
 		"milk": "Молоко",
 		"bread": "Хлеб",
