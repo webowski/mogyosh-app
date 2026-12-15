@@ -1,26 +1,26 @@
 {
 	"workout": {
-		"title": "Workout",
+		"title": "🏃‍♂️ Workout",
 		"description": "Doing exercises one after another",
-		"taskTitle": "Workout",
+		"taskTitle": "Workout (example task)",
 		"squats": "Squats",
 		"pushUps": "Push-ups",
 		"plank": "Plank",
 		"rest": "Rest"
 	},
 	"shopping": {
-		"title": "Buy",
+		"title": "🛒 Buy",
 		"description": "Shopping list",
-		"taskTitle": "Buy",
+		"taskTitle": "🛒 Buy (example task)",
 		"milk": "Milk",
 		"bread": "Bread",
 		"eggs": "Eggs",
 		"apples": "Apples"
 	},
 	"recipe": {
-		"title": "Recipe",
+		"title": "🍚 Recipe",
 		"description": "Cooking a dish with a timer for each step",
-		"taskTitle": "Pasta with tomato sauce",
+		"taskTitle": "🍜 Pasta with tomato sauce (example task)",
 		"ingredients": "Ingredients",
 		"spaghetti": "Spaghetti — 200 g",
 		"tomatoes": "Canned tomatoes — 400 g",
