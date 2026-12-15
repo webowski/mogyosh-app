@@ -1,6 +1,11 @@
 import { minutesToMilliseconds, secondsToMilliseconds } from 'date-fns'
 
-import type { BlockSettings, BlockType } from '@/shared/domain/block'
+import type {
+	BlockSettings,
+	BlockType,
+	CountUnits,
+	ValueUnits
+} from '@/shared/domain/block'
 
 export type TaskExampleId = 'workout' | 'shopping' | 'recipe'
 
@@ -46,6 +51,34 @@ const createStepTimerBlock = (
 		checkable: true,
 		duration: minutesToMilliseconds(minutes),
 		timerDirection: 'decreasing'
+	}
+})
+
+const createJournaledCounterBlock = (
+	textKey: string,
+
+	counterValue: number,
+	units: ValueUnits,
+	goal: number,
+
+	count: number,
+	countUnits: CountUnits,
+	countGoal: number
+): TaskExampleBlock => ({
+	textKey,
+	type: 'c',
+	settings: {
+		checkable: true,
+		journaled: true,
+		in_stats: true,
+
+		value: counterValue,
+		units: units,
+		goal: goal,
+
+		count: count,
+		countUnits: countUnits,
+		countGoal: countGoal
 	}
 })
 
