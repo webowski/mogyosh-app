@@ -6,7 +6,7 @@ import { useUnistyles } from 'react-native-unistyles'
 
 import { ActionsPanel } from '@/features/ActionsPanel/ActionsPanel'
 import {
-	TASK_EXAMPLES,
+	EXAMPLE_TASKS,
 	TaskExampleItem,
 	useCreateTaskExample
 } from '@/features/TaskExamples'
@@ -29,7 +29,7 @@ export default function ExamplesScreen() {
 				</View>
 
 				<View>
-					{TASK_EXAMPLES.map((example) => (
+					{EXAMPLE_TASKS.map((example) => (
 						<TaskExampleItem
 							key={example.id}
 							example={example}

@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native-unistyles'
 
 import { textStyles } from '@/shared/styles/text'
 import { Button } from '@/shared/ui/Button'
-import type { TaskExample } from './model/taskExamples'
+import type { TaskExample } from './model/EXAMPLE_TASKS'
 
 type TaskExampleItemProps = {
 	example: TaskExample

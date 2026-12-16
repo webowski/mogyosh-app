@@ -82,7 +82,7 @@ const createJournaledCounterBlock = (
 	}
 })
 
-export const TASK_EXAMPLES: TaskExample[] = [
+export const EXAMPLE_TASKS: TaskExample[] = [
 	{
 		id: 'workout',
 		titleKey: 'workout.title',

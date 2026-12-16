@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCreateBlock } from '@/features/Block'
 import { useCreateTask } from '@/features/TaskList'
-import type { TaskExample, TaskExampleId } from './taskExamples'
+import type { TaskExample, TaskExampleId } from './EXAMPLE_TASKS'
 
 export const useCreateTaskExample = () => {
 	const { t } = useTranslation('examples')
