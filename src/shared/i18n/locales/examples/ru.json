@@ -12,10 +12,26 @@
 		"title": "Купить",
 		"description": "Список покупок",
 		"taskTitle": "Купить (пример задачи)",
-		"milk": "Молоко",
-		"bread": "Хлеб",
-		"eggs": "Яйца",
-		"apples": "Яблоки"
+		"Groceries": "Продукты",
+		"Tomatoes": "Помидоры",
+		"Cucumbers": "Огурцы",
+		"Parsley": "Петрушка",
+		"Cabbage": "Капуста",
+		"Oranges": "Апельсины",
+		"Meat": "Мясо",
+		"Bay leaf": "Лавровый лист",
+		"Salt": "Соль",
+		"Tea": "Чай",
+		"Butter": "Сливочное масло",
+		"Sour cream": "Сметана",
+
+		"Household goods": "Товары для дома",
+		"Toothpaste": "Зубная паста",
+		"Washing powder": "Стиральный порошок",
+
+		"Supplements, medications": "Добавки и лекарства",
+		"Vitamin D": "Витамин D",
+		"Chlorhexidine 0.05": "Хлоргексидин 0,05%"
 	},
 	"recipe": {
 		"title": "Рецепт",

@@ -12,10 +12,26 @@
 		"title": "🛒 Buy",
 		"description": "Shopping list",
 		"taskTitle": "🛒 Buy (example task)",
-		"milk": "Milk",
-		"bread": "Bread",
-		"eggs": "Eggs",
-		"apples": "Apples"
+		"Groceries": "Groceries",
+		"Tomatoes": "Tomatoes",
+		"Cucumbers": "Cucumbers",
+		"Parsley": "Parsley",
+		"Cabbage": "Cabbage",
+		"Oranges": "Oranges",
+		"Meat": "Meat",
+		"Bay leaf": "Bay leaf",
+		"Salt": "Salt",
+		"Tea": "Tea",
+		"Butter": "Butter",
+		"Sour cream": "Sour cream",
+
+		"Household goods": "Household goods",
+		"Toothpaste": "Toothpaste",
+		"Washing powder": "Washing powder",
+
+		"Supplements, medications": "Supplements, medications",
+		"Vitamin D": "Vitamin D",
+		"Chlorhexidine 0.05": "Chlorhexidine 0.05%"
 	},
 	"recipe": {
 		"title": "🍚 Recipe",

@@ -110,10 +110,24 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'shopping.description',
 		taskTitleKey: 'shopping.taskTitle',
 		blocks: [
-			createCheckableBlock('shopping.milk'),
-			createCheckableBlock('shopping.bread'),
-			createCheckableBlock('shopping.eggs'),
-			createCheckableBlock('shopping.apples')
+			{ textKey: 'shopping.Groceries', type: 'h3' },
+			createCheckableBlock('shopping.Tomatoes'),
+			createCheckableBlock('shopping.Cucumbers'),
+			createCheckableBlock('shopping.Parsley'),
+			createCheckableBlock('shopping.Cabbage'),
+			createCheckableBlock('shopping.Oranges'),
+			createCheckableBlock('shopping.Meat'),
+			createCheckableBlock('shopping.Bay leaf'),
+			createCheckableBlock('shopping.Salt'),
+			createCheckableBlock('shopping.Tea'),
+			createCheckableBlock('shopping.Butter'),
+			createCheckableBlock('shopping.Sour cream'),
+			{ textKey: 'shopping.Household goods', type: 'h3' },
+			createCheckableBlock('Toothpaste'),
+			createCheckableBlock('Washing powder'),
+			{ textKey: 'shopping.Supplements, medications', type: 'h3' },
+			createCheckableBlock('shopping.Vitamin D'),
+			createCheckableBlock('shopping.Chlorhexidine 0.05')
 		]
 	},
 	{
@@ -128,9 +142,7 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{ textKey: 'recipe.garlic', type: 'ul' },
 			{ textKey: 'recipe.oliveOil', type: 'ul' },
 			{ textKey: 'recipe.cooking', type: 'h3' },
-			createStepTimerBlock('recipe.boilWater', 10),
-			createStepTimerBlock('recipe.boilPasta', 9),
-			createStepTimerBlock('recipe.cookSauce', 7)
+			createStepTimerBlock('recipe.boilPasta', 9)
 		]
 	}
 ]
