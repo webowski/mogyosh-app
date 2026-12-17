@@ -44,9 +44,9 @@ type BlockDataParameters = {
 }[BlockType]
 
 const DEFAULT_BLOCK_SETTINGS = new Map<BlockType, BlockSettings>([
-	['p', { checkable: true }],
-	['t', { checkable: true, timerDirection: 'decreasing' }],
-	['c', { checkable: true, journaled: true, in_stats: true }]
+	['p', { checkable: false }],
+	['t', { checkable: false, timerDirection: 'decreasing' }],
+	['c', { checkable: true, journaled: false, in_stats: false }]
 ])
 
 const createBlockData = ({
@@ -66,12 +66,6 @@ const createBlockData = ({
 	}
 }
 
-const restBlock = createBlockData({
-	textKey: 'workout.rest',
-	type: 't',
-	duration: secondsToMilliseconds(30)
-})
-
 export const EXAMPLE_TASKS: TaskExample[] = [
 	{
 		id: 'workout',
@@ -79,15 +73,23 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'workout.description',
 		taskTitleKey: 'workout.taskTitle',
 		blocks: [
-			createBlockData({ textKey: 'workout.squats', type: 'p' }),
-			restBlock,
-			createBlockData({ textKey: 'workout.pushUps', type: 'p' }),
-			restBlock,
-			createBlockData({
+			{ textKey: 'workout.squats', type: 'p' },
+			{
+				textKey: 'workout.rest',
+				type: 't',
+				settings: { duration: secondsToMilliseconds(30) }
+			},
+			{ textKey: 'workout.pushUps', type: 'p' },
+			{
+				textKey: 'workout.rest',
+				type: 't',
+				settings: { duration: secondsToMilliseconds(30) }
+			},
+			{
 				textKey: 'workout.plank',
 				type: 't',
-				duration: secondsToMilliseconds(60)
-			})
+				settings: { duration: secondsToMilliseconds(60) }
+			}
 		]
 	},
 	{
@@ -96,24 +98,73 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'shopping.description',
 		taskTitleKey: 'shopping.taskTitle',
 		blocks: [
-			{ textKey: 'shopping.Groceries', type: 'h3' },
-			createBlockData({ textKey: 'shopping.Tomatoes', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Cucumbers', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Parsley', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Cabbage', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Oranges', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Meat', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Bay leaf', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Salt', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Tea', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Butter', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Sour cream', type: 'p' }),
+			{
+				textKey: 'shopping.Groceries',
+				type: 'h3',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Tomatoes',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Tomatoes',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Cucumbers',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Parsley',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Cabbage',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Oranges',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Meat',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Bay leaf',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Salt',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{ textKey: 'shopping.Tea', type: 'ul', settings: { checkable: true } },
+			{
+				textKey: 'shopping.Butter',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				textKey: 'shopping.Sour cream',
+				type: 'ul',
+				settings: { checkable: true }
+			},
 			{ textKey: 'shopping.Household goods', type: 'h3' },
-			createBlockData({ textKey: 'shopping.Toothpaste', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Washing powder', type: 'p' }),
+			{ textKey: 'shopping.Toothpaste', type: 'ul' },
+			{ textKey: 'shopping.Washing powder', type: 'ul' },
 			{ textKey: 'shopping.Supplements, medications', type: 'h3' },
-			createBlockData({ textKey: 'shopping.Vitamin D', type: 'p' }),
-			createBlockData({ textKey: 'shopping.Chlorhexidine 0.05', type: 'p' })
+			{ textKey: 'shopping.Vitamin D', type: 'ul' },
+			{ textKey: 'shopping.Chlorhexidine 0.05', type: 'ul' }
 		]
 	},
 	{
@@ -128,11 +179,11 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{ textKey: 'recipe.garlic', type: 'ul' },
 			{ textKey: 'recipe.oliveOil', type: 'ul' },
 			{ textKey: 'recipe.cooking', type: 'h3' },
-			createBlockData({
+			{
 				textKey: 'recipe.boilPasta',
 				type: 't',
-				duration: minutesToMilliseconds(9)
-			})
+				settings: { duration: minutesToMilliseconds(9) }
+			}
 		]
 	}
 ]
