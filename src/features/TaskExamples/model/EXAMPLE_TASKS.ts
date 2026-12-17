@@ -3,8 +3,11 @@ import { minutesToMilliseconds, secondsToMilliseconds } from 'date-fns'
 import type {
 	BlockSettings,
 	BlockType,
-	CountUnits,
-	ValueUnits
+	CommonBlockSettings,
+	CounterBlockSettings,
+	LinkBlockSettings,
+	StopwatchBlockSettings,
+	TimerBlockSettings
 } from '@/shared/domain/block'
 
 export type TaskExampleId = 'workout' | 'shopping' | 'recipe'
@@ -23,63 +26,50 @@ export type TaskExample = {
 	blocks: TaskExampleBlock[]
 }
 
-const REST_DURATION_MS = secondsToMilliseconds(30)
+type BlockSettingsByType = {
+	t: TimerBlockSettings
+	sw: StopwatchBlockSettings
+	c: CounterBlockSettings
+	lnk: LinkBlockSettings
+}
 
-const restBlock: TaskExampleBlock = {
-	textKey: 'workout.rest',
-	type: 't',
-	settings: {
-		checkable: true,
-		duration: REST_DURATION_MS,
-		timerDirection: 'decreasing'
+// Allowed keys depend on the block type
+type BlockDataParameters = {
+	[Type in BlockType]: {
+		textKey: string
+		type: Type
+	} & (Type extends keyof BlockSettingsByType
+		? BlockSettingsByType[Type]
+		: CommonBlockSettings)
+}[BlockType]
+
+const DEFAULT_BLOCK_SETTINGS = new Map<BlockType, BlockSettings>([
+	['p', { checkable: true }],
+	['t', { checkable: true, timerDirection: 'decreasing' }],
+	['c', { checkable: true, journaled: true, in_stats: true }]
+])
+
+const createBlockData = ({
+	textKey,
+	type,
+	...customSettings
+}: BlockDataParameters): TaskExampleBlock => {
+	const settings: BlockSettings = {
+		...DEFAULT_BLOCK_SETTINGS.get(type),
+		...customSettings
+	}
+
+	return {
+		textKey,
+		type,
+		...(Object.keys(settings).length > 0 && { settings })
 	}
 }
 
-const createCheckableBlock = (textKey: string): TaskExampleBlock => ({
-	textKey,
-	type: 'p',
-	settings: { checkable: true }
-})
-
-const createStepTimerBlock = (
-	textKey: string,
-	minutes: number
-): TaskExampleBlock => ({
-	textKey,
+const restBlock = createBlockData({
+	textKey: 'workout.rest',
 	type: 't',
-	settings: {
-		checkable: true,
-		duration: minutesToMilliseconds(minutes),
-		timerDirection: 'decreasing'
-	}
-})
-
-const createJournaledCounterBlock = (
-	textKey: string,
-
-	counterValue: number,
-	units: ValueUnits,
-	goal: number,
-
-	count: number,
-	countUnits: CountUnits,
-	countGoal: number
-): TaskExampleBlock => ({
-	textKey,
-	type: 'c',
-	settings: {
-		checkable: true,
-		journaled: true,
-		in_stats: true,
-
-		value: counterValue,
-		units: units,
-		goal: goal,
-
-		count: count,
-		countUnits: countUnits,
-		countGoal: countGoal
-	}
+	duration: secondsToMilliseconds(30)
 })
 
 export const EXAMPLE_TASKS: TaskExample[] = [
@@ -89,19 +79,15 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'workout.description',
 		taskTitleKey: 'workout.taskTitle',
 		blocks: [
-			createCheckableBlock('workout.squats'),
+			createBlockData({ textKey: 'workout.squats', type: 'p' }),
 			restBlock,
-			createCheckableBlock('workout.pushUps'),
+			createBlockData({ textKey: 'workout.pushUps', type: 'p' }),
 			restBlock,
-			{
+			createBlockData({
 				textKey: 'workout.plank',
 				type: 't',
-				settings: {
-					checkable: true,
-					duration: secondsToMilliseconds(60),
-					timerDirection: 'decreasing'
-				}
-			}
+				duration: secondsToMilliseconds(60)
+			})
 		]
 	},
 	{
@@ -111,23 +97,23 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		taskTitleKey: 'shopping.taskTitle',
 		blocks: [
 			{ textKey: 'shopping.Groceries', type: 'h3' },
-			createCheckableBlock('shopping.Tomatoes'),
-			createCheckableBlock('shopping.Cucumbers'),
-			createCheckableBlock('shopping.Parsley'),
-			createCheckableBlock('shopping.Cabbage'),
-			createCheckableBlock('shopping.Oranges'),
-			createCheckableBlock('shopping.Meat'),
-			createCheckableBlock('shopping.Bay leaf'),
-			createCheckableBlock('shopping.Salt'),
-			createCheckableBlock('shopping.Tea'),
-			createCheckableBlock('shopping.Butter'),
-			createCheckableBlock('shopping.Sour cream'),
+			createBlockData({ textKey: 'shopping.Tomatoes', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Cucumbers', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Parsley', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Cabbage', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Oranges', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Meat', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Bay leaf', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Salt', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Tea', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Butter', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Sour cream', type: 'p' }),
 			{ textKey: 'shopping.Household goods', type: 'h3' },
-			createCheckableBlock('shopping.Toothpaste'),
-			createCheckableBlock('shopping.Washing powder'),
+			createBlockData({ textKey: 'shopping.Toothpaste', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Washing powder', type: 'p' }),
 			{ textKey: 'shopping.Supplements, medications', type: 'h3' },
-			createCheckableBlock('shopping.Vitamin D'),
-			createCheckableBlock('shopping.Chlorhexidine 0.05')
+			createBlockData({ textKey: 'shopping.Vitamin D', type: 'p' }),
+			createBlockData({ textKey: 'shopping.Chlorhexidine 0.05', type: 'p' })
 		]
 	},
 	{
@@ -142,7 +128,11 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{ textKey: 'recipe.garlic', type: 'ul' },
 			{ textKey: 'recipe.oliveOil', type: 'ul' },
 			{ textKey: 'recipe.cooking', type: 'h3' },
-			createStepTimerBlock('recipe.boilPasta', 9)
+			createBlockData({
+				textKey: 'recipe.boilPasta',
+				type: 't',
+				duration: minutesToMilliseconds(9)
+			})
 		]
 	}
 ]
