@@ -123,8 +123,8 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			createCheckableBlock('shopping.Butter'),
 			createCheckableBlock('shopping.Sour cream'),
 			{ textKey: 'shopping.Household goods', type: 'h3' },
-			createCheckableBlock('Toothpaste'),
-			createCheckableBlock('Washing powder'),
+			createCheckableBlock('shopping.Toothpaste'),
+			createCheckableBlock('shopping.Washing powder'),
 			{ textKey: 'shopping.Supplements, medications', type: 'h3' },
 			createCheckableBlock('shopping.Vitamin D'),
 			createCheckableBlock('shopping.Chlorhexidine 0.05')
