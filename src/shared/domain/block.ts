@@ -16,8 +16,6 @@ export type BlockType =
 	| 'h2e'
 	| 'h3e'
 	| 'h4e'
-	| 'tbl' // table
-	| 'pr' // progress
 	| 't' // timer
 	| 'sw' // stopwatch
 	| 'c' // counter

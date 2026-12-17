@@ -19,8 +19,6 @@ const DEFAULT_CODEC_TYPES: BlockType[] = [
 	'h2e',
 	'h3e',
 	'h4e',
-	'tbl',
-	'pr',
 	'img',
 	'lnk'
 ]
