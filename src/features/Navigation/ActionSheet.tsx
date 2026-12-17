@@ -153,7 +153,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 		borderTopRightRadius: STYLE_VARS.radius_xl,
 		borderCurve: 'continuous',
 		zIndex: 10,
-		paddingHorizontal: STYLE_VARS.sidePadding + 6,
+		paddingHorizontal: STYLE_VARS.sidePadding,
 		paddingTop: 12,
 		paddingBottom: 36,
 		boxShadow: theme.colors.shadeActionSheet,
