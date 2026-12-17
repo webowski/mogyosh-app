@@ -24,7 +24,7 @@ export const useCreateTaskExample = () => {
 			// Blocks without afterId are appended to the end, so the order is preserved
 			for (const block of example.blocks) {
 				createBlock.mutate({
-					text_content: t(block.textKey),
+					text_content: t(block.text_content),
 					task_id: task.id,
 					type: block.type,
 					settings: block.settings

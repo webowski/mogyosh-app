@@ -1,19 +1,11 @@
 import { minutesToMilliseconds, secondsToMilliseconds } from 'date-fns'
 
-import type {
-	BlockSettings,
-	BlockType,
-	CommonBlockSettings,
-	CounterBlockSettings,
-	LinkBlockSettings,
-	StopwatchBlockSettings,
-	TimerBlockSettings
-} from '@/shared/domain/block'
+import type { BlockSettings, BlockType } from '@/shared/domain/block'
 
 export type TaskExampleId = 'workout' | 'shopping' | 'recipe'
 
 type TaskExampleBlock = {
-	textKey: string
+	text_content: string
 	type: BlockType
 	settings?: BlockSettings
 }
@@ -26,46 +18,6 @@ export type TaskExample = {
 	blocks: TaskExampleBlock[]
 }
 
-type BlockSettingsByType = {
-	t: TimerBlockSettings
-	sw: StopwatchBlockSettings
-	c: CounterBlockSettings
-	lnk: LinkBlockSettings
-}
-
-// Allowed keys depend on the block type
-type BlockDataParameters = {
-	[Type in BlockType]: {
-		textKey: string
-		type: Type
-	} & (Type extends keyof BlockSettingsByType
-		? BlockSettingsByType[Type]
-		: CommonBlockSettings)
-}[BlockType]
-
-const DEFAULT_BLOCK_SETTINGS = new Map<BlockType, BlockSettings>([
-	['p', { checkable: false }],
-	['t', { checkable: false, timerDirection: 'decreasing' }],
-	['c', { checkable: true, journaled: false, in_stats: false }]
-])
-
-const createBlockData = ({
-	textKey,
-	type,
-	...customSettings
-}: BlockDataParameters): TaskExampleBlock => {
-	const settings: BlockSettings = {
-		...DEFAULT_BLOCK_SETTINGS.get(type),
-		...customSettings
-	}
-
-	return {
-		textKey,
-		type,
-		...(Object.keys(settings).length > 0 && { settings })
-	}
-}
-
 export const EXAMPLE_TASKS: TaskExample[] = [
 	{
 		id: 'workout',
@@ -73,20 +25,20 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'workout.description',
 		taskTitleKey: 'workout.taskTitle',
 		blocks: [
-			{ textKey: 'workout.squats', type: 'p' },
+			{ text_content: 'workout.squats', type: 'p' },
 			{
-				textKey: 'workout.rest',
+				text_content: 'workout.rest',
 				type: 't',
 				settings: { duration: secondsToMilliseconds(30) }
 			},
-			{ textKey: 'workout.pushUps', type: 'p' },
+			{ text_content: 'workout.pushUps', type: 'p' },
 			{
-				textKey: 'workout.rest',
+				text_content: 'workout.rest',
 				type: 't',
 				settings: { duration: secondsToMilliseconds(30) }
 			},
 			{
-				textKey: 'workout.plank',
+				text_content: 'workout.plank',
 				type: 't',
 				settings: { duration: secondsToMilliseconds(60) }
 			}
@@ -99,72 +51,92 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		taskTitleKey: 'shopping.taskTitle',
 		blocks: [
 			{
-				textKey: 'shopping.Groceries',
+				text_content: 'shopping.Groceries',
 				type: 'h3',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Tomatoes',
+				text_content: 'shopping.Tomatoes',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Tomatoes',
+				text_content: 'shopping.Tomatoes',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Cucumbers',
+				text_content: 'shopping.Cucumbers',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Parsley',
+				text_content: 'shopping.Parsley',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Cabbage',
+				text_content: 'shopping.Cabbage',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Oranges',
+				text_content: 'shopping.Oranges',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Meat',
+				text_content: 'shopping.Meat',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Bay leaf',
+				text_content: 'shopping.Bay leaf',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Salt',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{ textKey: 'shopping.Tea', type: 'ul', settings: { checkable: true } },
-			{
-				textKey: 'shopping.Butter',
+				text_content: 'shopping.Salt',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
-				textKey: 'shopping.Sour cream',
+				text_content: 'shopping.Tea',
 				type: 'ul',
 				settings: { checkable: true }
 			},
-			{ textKey: 'shopping.Household goods', type: 'h3' },
-			{ textKey: 'shopping.Toothpaste', type: 'ul' },
-			{ textKey: 'shopping.Washing powder', type: 'ul' },
-			{ textKey: 'shopping.Supplements, medications', type: 'h3' },
-			{ textKey: 'shopping.Vitamin D', type: 'ul' },
-			{ textKey: 'shopping.Chlorhexidine 0.05', type: 'ul' }
+			{
+				text_content: 'shopping.Butter',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'shopping.Sour cream',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{ text_content: 'shopping.Household goods', type: 'h3' },
+			{
+				text_content: 'shopping.Toothpaste',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'shopping.Washing powder',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{ text_content: 'shopping.Supplements, medications', type: 'h3' },
+			{
+				text_content: 'shopping.Vitamin D',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'shopping.Chlorhexidine 0.05',
+				type: 'ul',
+				settings: { checkable: true }
+			}
 		]
 	},
 	{
@@ -173,14 +145,14 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'recipe.description',
 		taskTitleKey: 'recipe.taskTitle',
 		blocks: [
-			{ textKey: 'recipe.ingredients', type: 'h3' },
-			{ textKey: 'recipe.spaghetti', type: 'ul' },
-			{ textKey: 'recipe.tomatoes', type: 'ul' },
-			{ textKey: 'recipe.garlic', type: 'ul' },
-			{ textKey: 'recipe.oliveOil', type: 'ul' },
-			{ textKey: 'recipe.cooking', type: 'h3' },
+			{ text_content: 'recipe.ingredients', type: 'h3' },
+			{ text_content: 'recipe.spaghetti', type: 'ul' },
+			{ text_content: 'recipe.tomatoes', type: 'ul' },
+			{ text_content: 'recipe.garlic', type: 'ul' },
+			{ text_content: 'recipe.oliveOil', type: 'ul' },
+			{ text_content: 'recipe.cooking', type: 'h3' },
 			{
-				textKey: 'recipe.boilPasta',
+				text_content: 'recipe.boilPasta',
 				type: 't',
 				settings: { duration: minutesToMilliseconds(9) }
 			}
