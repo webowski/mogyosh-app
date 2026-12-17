@@ -52,13 +52,7 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		blocks: [
 			{
 				text_content: 'shopping.Groceries',
-				type: 'h3',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Tomatoes',
-				type: 'ul',
-				settings: { checkable: true }
+				type: 'h3'
 			},
 			{
 				text_content: 'shopping.Tomatoes',
@@ -86,27 +80,12 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 				settings: { checkable: true }
 			},
 			{
-				text_content: 'shopping.Meat',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Bay leaf',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Salt',
+				text_content: 'shopping.Chicken',
 				type: 'ul',
 				settings: { checkable: true }
 			},
 			{
 				text_content: 'shopping.Tea',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Butter',
 				type: 'ul',
 				settings: { checkable: true }
 			},
@@ -129,11 +108,6 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{ text_content: 'shopping.Supplements, medications', type: 'h3' },
 			{
 				text_content: 'shopping.Vitamin D',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Chlorhexidine 0.05',
 				type: 'ul',
 				settings: { checkable: true }
 			}
