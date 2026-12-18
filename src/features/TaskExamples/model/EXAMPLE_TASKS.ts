@@ -19,7 +19,7 @@ export type TaskExample = {
 const WORKOUT_REST_BLOCK: TaskExampleBlock = {
 	text_content: 'workout.rest',
 	type: 't',
-	settings: { duration: minutesToMilliseconds(2) }
+	settings: { duration: minutesToMilliseconds(2), timerDirection: 'decreasing' }
 }
 
 export const EXAMPLE_TASKS: TaskExample[] = [

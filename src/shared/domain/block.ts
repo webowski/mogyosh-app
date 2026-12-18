@@ -37,6 +37,7 @@ export type CommonBlockSettings = {
 }
 
 export type TimerDirection = 'increasing' | 'decreasing'
+
 export type ValueUnits =
 	| 'reps'
 	| 'kg'
