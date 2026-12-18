@@ -180,5 +180,12 @@ export type StatsChartItem = {
 	countSeries?: { date: Date; value: number }[]
 }
 
+export type StatsCalendarItem = {
+	kind: 'calendar'
+	block: BlockEntity
+	/** Days with known completed state (true = filled, false = empty) */
+	completedDays: { date: Date; completed: boolean }[]
+}
+
 /** Flat Progress row in document order */
-export type StatsItem = StatsTextItem | StatsChartItem
+export type StatsItem = StatsTextItem | StatsChartItem | StatsCalendarItem

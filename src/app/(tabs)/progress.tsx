@@ -6,6 +6,7 @@ import { useTaskStore } from '@/shared/model/task.store'
 import { staticStyles } from '@/shared/styles/common'
 import { textStyles } from '@/shared/styles/text'
 import { Chart } from '@/shared/ui/Chart'
+import { StatsCalendar } from '@/shared/ui/StatsCalendar'
 
 const getSectionTextStyle = (blockType: BlockType) => {
 	switch (blockType) {
@@ -53,6 +54,17 @@ export default function ProgressScreen() {
 						>
 							{item.block.text_content}
 						</Text>
+					)
+				}
+
+				if (item.kind === 'calendar') {
+					return (
+						<View key={item.block.id} style={{ marginBottom: 16 }}>
+							<StatsCalendar
+								blockData={item.block}
+								completedDays={item.completedDays}
+							/>
+						</View>
 					)
 				}
 
