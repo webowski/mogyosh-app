@@ -3,10 +3,16 @@
 		"title": "🏃‍♂️ Workout",
 		"description": "Doing exercises one after another",
 		"taskTitle": "🏃‍♂️ Workout (example task)",
-		"squats": "Squats",
-		"pushUps": "Push-ups",
-		"plank": "Plank",
-		"rest": "Rest"
+		"warmUp": "Warm-up",
+		"run": "Run",
+		"stretching": "Stretching",
+		"pullUps": "Pull-ups",
+		"frontPulldown": "Front pulldown",
+		"latPulldown": "Lat pulldown",
+		"rest": "Rest",
+		"set1": "Set 1",
+		"set2": "Set 2",
+		"set3": "Set 3"
 	},
 	"shopping": {
 		"title": "🛒 Buy",

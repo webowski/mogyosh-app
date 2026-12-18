@@ -1,4 +1,4 @@
-import { minutesToMilliseconds, secondsToMilliseconds } from 'date-fns'
+import { minutesToMilliseconds } from 'date-fns'
 
 import type { BlockSettings, BlockType } from '@/shared/domain/block'
 
@@ -16,6 +16,12 @@ export type TaskExample = {
 	blocks: TaskExampleBlock[]
 }
 
+const WORKOUT_REST_BLOCK: TaskExampleBlock = {
+	text_content: 'workout.rest',
+	type: 't',
+	settings: { duration: minutesToMilliseconds(2) }
+}
+
 export const EXAMPLE_TASKS: TaskExample[] = [
 	{
 		id: 'workout',
@@ -24,22 +30,75 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 
 		taskTitleKey: 'workout.taskTitle',
 		blocks: [
-			{ text_content: 'workout.squats', type: 'p' },
+			{ text_content: 'workout.warmUp', type: 'h2' },
 			{
-				text_content: 'workout.rest',
+				text_content: 'workout.run',
 				type: 't',
-				settings: { duration: secondsToMilliseconds(30) }
+				settings: { duration: minutesToMilliseconds(5) }
 			},
-			{ text_content: 'workout.pushUps', type: 'p' },
+			{ text_content: 'workout.stretching', type: 'p' },
+
+			{ text_content: 'workout.pullUps', type: 'h2' },
 			{
-				text_content: 'workout.rest',
-				type: 't',
-				settings: { duration: secondsToMilliseconds(30) }
+				text_content: 'workout.set1',
+				type: 'c',
+				settings: { count: 10, journaled: true, in_stats: true }
 			},
+			WORKOUT_REST_BLOCK,
+			{ text_content: 'workout.set2', type: 'c', settings: { count: 8 } },
+			WORKOUT_REST_BLOCK,
+			{ text_content: 'workout.set3', type: 'c', settings: { count: 6 } },
+			WORKOUT_REST_BLOCK,
+
+			{ text_content: 'workout.frontPulldown', type: 'h2' },
 			{
-				text_content: 'workout.plank',
-				type: 't',
-				settings: { duration: secondsToMilliseconds(60) }
+				text_content: 'workout.set1',
+				type: 'c',
+				settings: {
+					value: 50,
+					units: 'kg',
+					count: 10,
+					journaled: true,
+					in_stats: true
+				}
+			},
+			WORKOUT_REST_BLOCK,
+			{
+				text_content: 'workout.set2',
+				type: 'c',
+				settings: { value: 50, units: 'kg', count: 8 }
+			},
+			WORKOUT_REST_BLOCK,
+			{
+				text_content: 'workout.set3',
+				type: 'c',
+				settings: { value: 50, units: 'kg', count: 6 }
+			},
+			WORKOUT_REST_BLOCK,
+
+			{ text_content: 'workout.latPulldown', type: 'h2' },
+			{
+				text_content: 'workout.set1',
+				type: 'c',
+				settings: {
+					value: 50,
+					units: 'kg',
+					count: 10,
+					journaled: true,
+					in_stats: true
+				}
+			},
+			WORKOUT_REST_BLOCK,
+			{
+				text_content: 'workout.set2',
+				type: 'c',
+				settings: { value: 50, units: 'kg', count: 8 }
+			},
+			WORKOUT_REST_BLOCK,
+			{
+				text_content: 'workout.set3',
+				type: 'c',
+				settings: { value: 50, units: 'kg', count: 6 }
 			}
 		]
 	},
