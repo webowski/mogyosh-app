@@ -67,6 +67,8 @@ export const lightTheme = {
 		buttonText: 'hsl(0, 0%, 100%)',
 
 		success: 'hsl(160, 70%, 50%)',
+		successSubtle: 'hsl(160, 70%, 70%)',
+		successSubtler: 'hsl(160, 70%, 82.5%)',
 		successSubtlest: 'hsl(160, 70%, 98.5%)',
 
 		successSurface: 'hsl(160, 70%, 98.5%)',

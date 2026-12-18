@@ -235,7 +235,7 @@ const styles = StyleSheet.create((theme) => ({
 	},
 	StatsCalendar__day: {
 		width: `${100 / DAYS_PER_WEEK}%`,
-		aspectRatio: 1,
+		aspectRatio: 1.5,
 		padding: 2
 	},
 	StatsCalendar__dayInner: {
@@ -246,7 +246,7 @@ const styles = StyleSheet.create((theme) => ({
 		backgroundColor: theme.colors.surface
 	},
 	StatsCalendar__dayInner_filled: {
-		backgroundColor: theme.colors.primary
+		backgroundColor: theme.colors.successSubtler
 	},
 	StatsCalendar__dayInner_today: {
 		borderWidth: StyleSheet.hairlineWidth,
@@ -262,6 +262,7 @@ const styles = StyleSheet.create((theme) => ({
 		opacity: 0.45
 	},
 	StatsCalendar__dayText_filled: {
-		color: theme.colors.selectedText ?? theme.colors.surfaceDeep
+		// color: theme.colors.selectedText ?? theme.colors.surfaceDeep
+		color: theme.colors.major
 	}
 }))
