@@ -36,18 +36,35 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 				type: 't',
 				settings: { duration: minutesToMilliseconds(5) }
 			},
-			{ text_content: 'workout.stretching', type: 'p' },
+			{
+				text_content: 'workout.stretching',
+				type: 'ul',
+				settings: { checkable: true }
+			},
 
 			{ text_content: 'workout.pullUps', type: 'h2' },
 			{
 				text_content: 'workout.set1',
 				type: 'c',
-				settings: { count: 10, journaled: true, in_stats: true }
+				settings: {
+					count: 10,
+					checkable: true,
+					journaled: true,
+					in_stats: true
+				}
 			},
 			WORKOUT_REST_BLOCK,
-			{ text_content: 'workout.set2', type: 'c', settings: { count: 8 } },
+			{
+				text_content: 'workout.set2',
+				type: 'c',
+				settings: { count: 8, checkable: true }
+			},
 			WORKOUT_REST_BLOCK,
-			{ text_content: 'workout.set3', type: 'c', settings: { count: 6 } },
+			{
+				text_content: 'workout.set3',
+				type: 'c',
+				settings: { count: 6, checkable: true }
+			},
 			WORKOUT_REST_BLOCK,
 
 			{ text_content: 'workout.frontPulldown', type: 'h2' },
@@ -58,6 +75,7 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 					value: 50,
 					units: 'kg',
 					count: 10,
+					checkable: true,
 					journaled: true,
 					in_stats: true
 				}
@@ -66,13 +84,13 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'workout.set2',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 8 }
+				settings: { value: 50, units: 'kg', count: 8, checkable: true }
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set3',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 6 }
+				settings: { value: 50, units: 'kg', count: 6, checkable: true }
 			},
 			WORKOUT_REST_BLOCK,
 
@@ -84,6 +102,7 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 					value: 50,
 					units: 'kg',
 					count: 10,
+					checkable: true,
 					journaled: true,
 					in_stats: true
 				}
@@ -92,13 +111,13 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'workout.set2',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 8 }
+				settings: { value: 50, units: 'kg', count: 8, checkable: true }
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set3',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 6 }
+				settings: { value: 50, units: 'kg', count: 6, checkable: true }
 			}
 		]
 	},
