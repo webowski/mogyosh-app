@@ -13,7 +13,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { useSettingsStore } from '@/services/settings/model/settingsStore'
 import type { BlockEntity } from '@/shared/domain/block'
 import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
-import { useLangStore } from '@/shared/model/lang.store'
+import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { STYLE_VARS } from '@/shared/styles/common'
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 
@@ -47,12 +47,16 @@ export function StatsCalendar({
 	completedDays
 }: StatsCalendarProps) {
 	const { theme } = useUnistyles()
-	const language = useLangStore((state) => state.language)
 	const weekStartDayIndex = useSettingsStore((state) => state.weekStartDayIndex)
 
 	const [visibleMonth, setVisibleMonth] = useState(() =>
 		startOfMonth(new Date())
 	)
+	const [localeTick, setLocaleTick] = useState(0)
+
+	useLanguageChange(() => {
+		setLocaleTick((tick) => tick + 1)
+	})
 
 	const completedByDayKey = useMemo(() => {
 		const map = new Map<string, boolean>()
@@ -71,7 +75,8 @@ export function StatsCalendar({
 			date.setDate(gridStart.getDate() + index)
 			return format(date, 'EEEEE', { locale })
 		})
-	}, [visibleMonth, weekStartDayIndex, language])
+		// localeTick forces recompute when app language changes
+	}, [visibleMonth, weekStartDayIndex, localeTick])
 
 	const dayCells = useMemo(() => {
 		const gridStart = getMonthGridStart(visibleMonth, weekStartDayIndex)
@@ -98,7 +103,7 @@ export function StatsCalendar({
 	const monthLabel = useMemo(() => {
 		const locale = getDateFnsLocale()
 		return format(visibleMonth, 'LLLL yyyy', { locale })
-	}, [visibleMonth, language])
+	}, [visibleMonth, localeTick])
 
 	const goToPreviousMonth = () => {
 		setVisibleMonth((current) => startOfMonth(subMonths(current, 1)))
