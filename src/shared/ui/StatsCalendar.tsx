@@ -167,26 +167,28 @@ export function StatsCalendar({
 							key={cell.date.toISOString()}
 							style={styles.StatsCalendar__day}
 						>
-							<View
-								style={[
-									styles.StatsCalendar__dayInner,
-									isFilled && styles.StatsCalendar__dayInner_filled,
-									cell.isToday &&
-										cell.isCurrentMonth &&
-										!isFilled &&
-										styles.StatsCalendar__dayInner_today
-								]}
-							>
-								<Text
+							{cell.isCurrentMonth ? (
+								<View
 									style={[
-										styles.StatsCalendar__dayText,
-										!cell.isCurrentMonth && styles.StatsCalendar__dayText_muted,
-										isFilled && styles.StatsCalendar__dayText_filled
+										styles.StatsCalendar__dayInner,
+										isFilled && styles.StatsCalendar__dayInner_filled,
+										cell.isToday &&
+											!isFilled &&
+											styles.StatsCalendar__dayInner_today
 									]}
 								>
-									{cell.dayNumber}
-								</Text>
-							</View>
+									<Text
+										style={[
+											styles.StatsCalendar__dayText,
+											isFilled && styles.StatsCalendar__dayText_filled
+										]}
+									>
+										{cell.dayNumber}
+									</Text>
+								</View>
+							) : (
+								<View style={styles.StatsCalendar__dayInner_empty} />
+							)}
 						</View>
 					)
 				})}
@@ -264,5 +266,8 @@ const styles = StyleSheet.create((theme) => ({
 	StatsCalendar__dayText_filled: {
 		// color: theme.colors.selectedText ?? theme.colors.surfaceDeep
 		color: theme.colors.major
+	},
+	StatsCalendar__dayInner_empty: {
+		flex: 1
 	}
 }))
