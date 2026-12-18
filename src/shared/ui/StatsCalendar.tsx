@@ -1,8 +1,8 @@
 import {
 	addMonths,
+	endOfMonth,
 	format,
 	isSameDay,
-	isSameMonth,
 	startOfMonth,
 	subMonths
 } from 'date-fns'
@@ -78,25 +78,50 @@ export function StatsCalendar({
 	)
 
 	const dayCells = useMemo(() => {
-		const gridStart = getMonthGridStart(visibleMonth, weekStartDayIndex)
-		const totalDays = WEEKS_PER_MONTH * DAYS_PER_WEEK
+		const monthStart = startOfMonth(visibleMonth)
+		const monthEnd = endOfMonth(visibleMonth)
+		const monthStartWeekday = monthStart.getDay()
+		const leadingEmptyCount = (monthStartWeekday - weekStartDayIndex + 7) % 7
+		const daysInMonth = monthEnd.getDate()
 		const today = new Date()
 
-		return Array.from({ length: totalDays }, (_, index) => {
-			const date = new Date(gridStart)
-			date.setDate(gridStart.getDate() + index)
+		const cells: {
+			key: string
+			dayNumber: number | null
+			date: Date | null
+			isToday: boolean
+			completed: boolean
+		}[] = []
+
+		for (let index = 0; index < leadingEmptyCount; index++) {
+			cells.push({
+				key: `empty-start-${index}`,
+				dayNumber: null,
+				date: null,
+				isToday: false,
+				completed: false
+			})
+		}
+
+		for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+			const date = new Date(
+				visibleMonth.getFullYear(),
+				visibleMonth.getMonth(),
+				dayNumber
+			)
 			const dayKey = format(date, 'yyyy-MM-dd')
 			const completed = completedByDayKey.get(dayKey)
 
-			return {
+			cells.push({
+				key: dayKey,
+				dayNumber,
 				date,
-				dayNumber: date.getDate(),
-				isCurrentMonth: isSameMonth(date, visibleMonth),
 				isToday: isSameDay(date, today),
-				completed: completed === true,
-				hasState: completed !== undefined
-			}
-		})
+				completed: completed === true
+			})
+		}
+
+		return cells
 	}, [visibleMonth, weekStartDayIndex, completedByDayKey])
 
 	const monthLabel = useMemo(
@@ -160,35 +185,36 @@ export function StatsCalendar({
 
 			<View style={styles.StatsCalendar__grid}>
 				{dayCells.map((cell) => {
-					const isFilled = cell.isCurrentMonth && cell.completed
+					if (cell.dayNumber === null) {
+						return (
+							<View key={cell.key} style={styles.StatsCalendar__day}>
+								<View style={styles.StatsCalendar__dayInner_empty} />
+							</View>
+						)
+					}
+
+					const isFilled = cell.completed
 
 					return (
-						<View
-							key={cell.date.toISOString()}
-							style={styles.StatsCalendar__day}
-						>
-							{cell.isCurrentMonth ? (
-								<View
+						<View key={cell.key} style={styles.StatsCalendar__day}>
+							<View
+								style={[
+									styles.StatsCalendar__dayInner,
+									isFilled && styles.StatsCalendar__dayInner_filled,
+									cell.isToday &&
+										!isFilled &&
+										styles.StatsCalendar__dayInner_today
+								]}
+							>
+								<Text
 									style={[
-										styles.StatsCalendar__dayInner,
-										isFilled && styles.StatsCalendar__dayInner_filled,
-										cell.isToday &&
-											!isFilled &&
-											styles.StatsCalendar__dayInner_today
+										styles.StatsCalendar__dayText,
+										isFilled && styles.StatsCalendar__dayText_filled
 									]}
 								>
-									<Text
-										style={[
-											styles.StatsCalendar__dayText,
-											isFilled && styles.StatsCalendar__dayText_filled
-										]}
-									>
-										{cell.dayNumber}
-									</Text>
-								</View>
-							) : (
-								<View style={styles.StatsCalendar__dayInner_empty} />
-							)}
+									{cell.dayNumber}
+								</Text>
+							</View>
 						</View>
 					)
 				})}
