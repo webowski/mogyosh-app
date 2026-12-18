@@ -245,7 +245,10 @@ const styles = StyleSheet.create((theme) => ({
 		justifyContent: 'space-between'
 	},
 	StatsCalendar__navButton: {
-		padding: 4
+		paddingHorizontal: 10,
+		paddingVertical: 4,
+		borderRadius: 6,
+		backgroundColor: theme.colors.borderSubtle
 	},
 	StatsCalendar__monthLabel: {
 		fontSize: 15,
