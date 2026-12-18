@@ -29,16 +29,26 @@
 	},
 	"recipe": {
 		"title": "🍚 Recipe",
-		"description": "Cooking a dish with a timer for each step",
-		"taskTitle": "🍚 Pasta with tomato sauce (example task)",
-		"ingredients": "Ingredients",
-		"spaghetti": "Spaghetti — 200 g",
-		"tomatoes": "Canned tomatoes — 400 g",
-		"garlic": "Garlic — 2 cloves",
-		"oliveOil": "Olive oil",
-		"cooking": "Cooking",
-		"boilWater": "Boil water",
-		"boilPasta": "Cook the spaghetti",
-		"cookSauce": "Make the sauce"
+		"description": "Medium-well steak recipe",
+		"taskTitle": "Medium-well steak (example task)",
+
+		"Ingredients": "Ingredients",
+		"Steak": "Steaks — 2 pieces, 3 cm thick",
+		"Butter": "Butter — 40 g",
+		"Garlic": "Garlic — 3 cloves",
+		"Rosemary": "Rosemary — 2 sprigs",
+		"VegetableOil": "Vegetable oil — 1 tbsp",
+		"SaltPepper": "Salt and pepper",
+
+		"Cooking": "Instructions",
+		"DrySeason": "Pat the steaks dry, then season with salt and pepper",
+		"HeatPan": "Preheat the pan and add vegetable oil",
+		"Roast1": "Sear the first side",
+		"Roast2": "Sear the second side",
+		"ReduceHeat": "Remove the pan from the heat, then reduce the heat to low",
+		"AddButterGarlicRosemary": "Add butter, garlic and rosemary",
+		"Baste": "Baste the steaks with melted butter",
+		"FinishCooking": "Continue cooking over low heat",
+		"Rest": "Let the steaks rest"
 	}
 }

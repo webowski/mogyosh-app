@@ -2,8 +2,6 @@ import { minutesToMilliseconds, secondsToMilliseconds } from 'date-fns'
 
 import type { BlockSettings, BlockType } from '@/shared/domain/block'
 
-export type TaskExampleId = 'workout' | 'shopping' | 'recipe'
-
 type TaskExampleBlock = {
 	text_content: string
 	type: BlockType
@@ -11,7 +9,7 @@ type TaskExampleBlock = {
 }
 
 export type TaskExample = {
-	id: TaskExampleId
+	id: string
 	titleKey: string
 	descriptionKey: string
 	taskTitleKey: string
@@ -23,6 +21,7 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		id: 'workout',
 		titleKey: 'workout.title',
 		descriptionKey: 'workout.description',
+
 		taskTitleKey: 'workout.taskTitle',
 		blocks: [
 			{ text_content: 'workout.squats', type: 'p' },
@@ -119,17 +118,72 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 		descriptionKey: 'recipe.description',
 		taskTitleKey: 'recipe.taskTitle',
 		blocks: [
-			{ text_content: 'recipe.ingredients', type: 'h3' },
-			{ text_content: 'recipe.spaghetti', type: 'ul' },
-			{ text_content: 'recipe.tomatoes', type: 'ul' },
-			{ text_content: 'recipe.garlic', type: 'ul' },
-			{ text_content: 'recipe.oliveOil', type: 'ul' },
-			{ text_content: 'recipe.cooking', type: 'h3' },
 			{
-				text_content: 'recipe.boilPasta',
+				text_content: 'recipe.Ingredients',
+				type: 'h2'
+			},
+			{
+				text_content: 'recipe.Steak',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'recipe.Butter',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'recipe.Garlic',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'recipe.Rosemary',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'recipe.VegetableOil',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
+				text_content: 'recipe.SaltPepper',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+
+			{ text_content: 'recipe.Cooking', type: 'h2' },
+			{ text_content: 'recipe.DrySeason', type: 'ul' },
+			{ text_content: 'recipe.HeatPan', type: 'ul' },
+			{
+				text_content: 'recipe.Roast1',
 				type: 't',
-				settings: { duration: minutesToMilliseconds(9) }
-			}
+				settings: {
+					duration: minutesToMilliseconds(3),
+					timerDirection: 'decreasing'
+				}
+			},
+			{
+				text_content: 'recipe.Roast2',
+				type: 't',
+				settings: {
+					duration: minutesToMilliseconds(3),
+					timerDirection: 'decreasing'
+				}
+			},
+			{ text_content: 'recipe.ReduceHeat', type: 'ul' },
+			{ text_content: 'recipe.AddButterGarlicRosemary', type: 'ul' },
+			{ text_content: 'recipe.Baste', type: 'ul' },
+			{
+				text_content: 'recipe.FinishCooking',
+				type: 't',
+				settings: {
+					duration: minutesToMilliseconds(5),
+					timerDirection: 'decreasing'
+				}
+			},
+			{ text_content: 'recipe.Rest', type: 'ul' }
 		]
 	}
 ]
