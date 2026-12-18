@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 
+import {
+	cancelTimerNotification,
+	scheduleTimerNotification
+} from '@/services/Notifications'
 import type { BlockInputRefsMap, BlockProps } from '@/shared/domain/block'
 import { formatTimerTime } from '@/shared/lib/time'
 import { useTimerStore } from '@/shared/model/timer.store'
@@ -87,9 +91,19 @@ export default function TimerBlock({
 		[isRunning]
 	)
 
+	const startTimerNotification = () => {
+		void scheduleTimerNotification({
+			blockId: data.id,
+			taskId: data.task_id,
+			text: data.text_content ?? '',
+			remainingMs: getRemaining(data.id, durationMs)
+		})
+	}
+
 	const handleReset = () => {
 		circleRef.current?.snapTo(0)
 		reset(data.id, durationMs)
+		void cancelTimerNotification(data.id)
 		handleTimerReset()
 	}
 
@@ -100,13 +114,16 @@ export default function TimerBlock({
 			circleRef.current?.snapTo(0)
 			reset(data.id, durationMs)
 			start(data.id, durationMs)
+			startTimerNotification()
 			return
 		}
 
 		if (isRunning) {
 			pause(data.id)
+			void cancelTimerNotification(data.id)
 		} else {
 			start(data.id, durationMs)
+			startTimerNotification()
 		}
 	}
 
