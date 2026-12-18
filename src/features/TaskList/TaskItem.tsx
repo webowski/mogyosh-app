@@ -220,15 +220,6 @@ export default function TaskItem({
 		opacity: completeOpacity.value
 	}))
 
-	// const cardBackgroundColorStyle = useAnimatedStyle(() => {
-	// 	const bgColor = isCompleted
-	// 		? theme.colors.surfaceSubtle
-	// 		: theme.colors.surface
-	// 	return {
-	// 		backgroundColor: bgColor
-	// 	}
-	// })
-
 	const progress = progressData?.progress ?? 0
 	const totalProgressCount = progressData?.totalCount ?? 0
 	const completedProgressCount = progressData?.completedCount ?? 0

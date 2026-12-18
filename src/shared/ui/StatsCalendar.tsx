@@ -225,6 +225,11 @@ export function StatsCalendar({
 
 const styles = StyleSheet.create((theme) => ({
 	StatsCalendar: {
+		backgroundColor: theme.colors.surface,
+		borderRadius: 8,
+		paddingTop: 12,
+		paddingHorizontal: 12,
+		paddingBottom: 12,
 		gap: 10
 	},
 	StatsCalendar__title: {
@@ -271,7 +276,7 @@ const styles = StyleSheet.create((theme) => ({
 		borderRadius: STYLE_VARS.radius_md,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: theme.colors.surface
+		backgroundColor: theme.colors.surfaceSubtle
 	},
 	StatsCalendar__dayInner_filled: {
 		backgroundColor: theme.colors.successSubtler
