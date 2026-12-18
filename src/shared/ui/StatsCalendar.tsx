@@ -63,15 +63,19 @@ export function StatsCalendar({
 		return map
 	}, [completedDays])
 
-	const weekdayLabels = useMemo(() => {
-		const locale = getDateFnsLocale()
-		const gridStart = getMonthGridStart(visibleMonth, weekStartDayIndex)
-		return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
-			const date = new Date(gridStart)
-			date.setDate(gridStart.getDate() + index)
-			return format(date, 'EEEEE', { locale })
-		})
-	}, [visibleMonth, weekStartDayIndex, language])
+	const weekdayLabels = useMemo(
+		() => {
+			const locale = getDateFnsLocale()
+			const gridStart = getMonthGridStart(visibleMonth, weekStartDayIndex)
+			return Array.from({ length: DAYS_PER_WEEK }, (_, index) => {
+				const date = new Date(gridStart)
+				date.setDate(gridStart.getDate() + index)
+				return format(date, 'EEEEE', { locale })
+			})
+		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[visibleMonth, weekStartDayIndex, language]
+	)
 
 	const dayCells = useMemo(() => {
 		const gridStart = getMonthGridStart(visibleMonth, weekStartDayIndex)
@@ -95,10 +99,14 @@ export function StatsCalendar({
 		})
 	}, [visibleMonth, weekStartDayIndex, completedByDayKey])
 
-	const monthLabel = useMemo(() => {
-		const locale = getDateFnsLocale()
-		return format(visibleMonth, 'LLLL yyyy', { locale })
-	}, [visibleMonth, language])
+	const monthLabel = useMemo(
+		() => {
+			const locale = getDateFnsLocale()
+			return format(visibleMonth, 'LLLL yyyy', { locale })
+		},
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[visibleMonth, language]
+	)
 
 	const goToPreviousMonth = () => {
 		setVisibleMonth((current) => startOfMonth(subMonths(current, 1)))
