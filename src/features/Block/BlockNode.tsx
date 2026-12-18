@@ -21,7 +21,7 @@ import {
 	SWIPE_REVEAL_WIDTH,
 	useBlockSwipeReveal
 } from './model/useBlockSwipeReveal'
-import { blockStyles } from './style'
+import { blockStyles, HEADING_TOP_SPACING } from './style'
 import BulletedBlock from './variants/BulletedBlock'
 import CounterBlock from './variants/CounterBlock'
 import ExpandableBlock from './variants/ExpandableBlock'
@@ -256,13 +256,25 @@ export default function BlockNode({
 			)
 	}
 
+	// First sibling gets no extra top space: it directly follows its parent (or the list start)
+	const isFirstSibling = !siblings || siblings[0]?.id === data.id
+	const headingTopSpacing = isFirstSibling
+		? 0
+		: (HEADING_TOP_SPACING.get(variant) ?? 0)
+
 	return (
 		<View style={styles.indent(depth)}>
 			<GestureDetector gesture={rowGesture}>
 				<Animated.View style={dragRowStyle}>
 					<View style={styles.SwipeReveal}>
 						<Animated.View style={contentStyle}>
-							<View onLayout={onLayout} style={blockStyles.Block}>
+							<View
+								onLayout={onLayout}
+								style={[
+									blockStyles.Block,
+									blockStyles.Block_spacedTop(headingTopSpacing)
+								]}
+							>
 								{content}
 							</View>
 						</Animated.View>

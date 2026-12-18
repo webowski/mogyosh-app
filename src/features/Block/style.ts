@@ -1,5 +1,19 @@
-import { STYLE_VARS } from '@/shared/styles/common'
 import { StyleSheet } from 'react-native-unistyles'
+
+import { BlockType } from '@/shared/domain/block'
+import { STYLE_VARS } from '@/shared/styles/common'
+
+// Extra space above a heading: more space above than below (proximity)
+export const HEADING_TOP_SPACING = new Map<BlockType, number>([
+	['h1', 20],
+	['h1e', 20],
+	['h2', 16],
+	['h2e', 16],
+	['h3', 12],
+	['h3e', 12],
+	['h4', 8],
+	['h4e', 8]
+])
 
 export const SUBITEM_VARS = {
 	actionWidth: 58
@@ -7,9 +21,10 @@ export const SUBITEM_VARS = {
 
 export const blockStyles = StyleSheet.create((theme, rt) => ({
 	Block: {
-		paddingBottom: 2,
 		position: 'relative'
 	},
+
+	Block_spacedTop: (paddingTop: number) => ({ paddingTop }),
 
 	Block__journaled: {
 		position: 'absolute',
@@ -36,14 +51,14 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 4
+		paddingVertical: 1
 	},
 
 	Bulleted: {
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 4
+		paddingVertical: 0
 	},
 	Bulleted__marker: {
 		width: 16,
@@ -59,7 +74,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 4
+		paddingVertical: 0
 	},
 	Ordered__marker: {
 		width: 16,
@@ -75,12 +90,21 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 6
+		marginTop: 20,
+		paddingVertical: 1
 	},
 
 	Expandible__button: { marginTop: 5 },
 
+	Heading: {
+		flexDirection: 'row',
+		alignItems: 'flex-start',
+		gap: 8,
+		paddingVertical: 0
+	},
+
 	Penoblok: {
+		marginVertical: 3,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 10,
@@ -157,42 +181,6 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		alignSelf: 'stretch'
 	},
 
-	// Timer: {
-	// 	flexDirection: 'row',
-	// 	alignItems: 'center',
-	// 	gap: 10,
-	// 	backgroundColor: theme.colors.surface,
-	// 	borderRadius: 6,
-	// 	borderWidth: 1,
-	// 	borderColor: theme.colors.borderSubtlest
-	// },
-
-	// Timer__body: {
-	// 	flex: 1,
-	// 	gap: 0,
-	// 	flexDirection: 'row',
-	// 	justifyContent: 'space-between',
-	// 	paddingHorizontal: 12,
-	// 	paddingVertical: 8
-	// },
-
-	// Timer__label: {
-	// 	fontSize: 16,
-	// 	fontWeight: '500',
-	// 	color: theme.colors.major
-	// },
-
-	// Timer__actions: {
-	// 	minHeight: 52,
-	// 	width: SUBITEM_VARS.actionWidth,
-	// 	padding: 8,
-	// 	borderLeftWidth: 1,
-	// 	borderColor: theme.colors.borderSubtlest,
-	// 	justifyContent: 'center',
-	// 	alignItems: 'center',
-	// 	alignSelf: 'stretch'
-	// },
-
 	CounterSet: {
 		flexDirection: 'row',
 		gap: 14
@@ -242,7 +230,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 4
+		paddingVertical: 3
 	},
 	Image__editor: {
 		flex: 1,
@@ -331,7 +319,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 4
+		paddingVertical: 3
 	},
 	Link__editor: {
 		flex: 1,
