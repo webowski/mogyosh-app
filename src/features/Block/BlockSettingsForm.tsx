@@ -249,8 +249,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 			{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
 				block.type
 			) ||
-				(['c', 't', 'sw'].includes(block.type) &&
-					(settings.journaled ?? false))) && (
+				(settings.journaled ?? false)) && (
 				<View style={styles.Form__row}>
 					<View style={styles.Form__rowLabel}>
 						<MaterialDesignIcons
