@@ -209,63 +209,68 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 					</View>
 				</View>
 			)}
+			{block.type !== 'img' && (
+				<>
+					<View style={styles.Form__divider} />
 
-			<View style={styles.Form__divider} />
-
-			<View style={styles.Form__row}>
-				<View style={styles.Form__rowLabel}>
-					<MaterialDesignIcons
-						name='checkbox-marked-outline'
-						size={20}
-						color={theme.colors.major}
-					/>
-					<Text style={styles.Form__labelText}>{t('block.Completable')}</Text>
-				</View>
-				<Toggle
-					value={settings.checkable ?? false}
-					onChange={(checkable) => onChange({ checkable })}
-				/>
-			</View>
-
-			{(settings.checkable ?? false) && (
-				<View style={styles.Form__row}>
-					<View style={styles.Form__rowLabel}>
-						<MaterialDesignIcons
-							name='calendar-refresh-outline'
-							size={20}
-							color={theme.colors.major}
+					<View style={styles.Form__row}>
+						<View style={styles.Form__rowLabel}>
+							<MaterialDesignIcons
+								name='checkbox-marked-outline'
+								size={20}
+								color={theme.colors.major}
+							/>
+							<Text style={styles.Form__labelText}>
+								{t('block.Completable')}
+							</Text>
+						</View>
+						<Toggle
+							value={settings.checkable ?? false}
+							onChange={(checkable) => onChange({ checkable })}
 						/>
-						<Text style={styles.Form__labelText}>
-							{t('block.Journal by day')}
-						</Text>
 					</View>
-					<Toggle
-						value={settings.journaled ?? false}
-						onChange={(journaled) => onChange({ journaled })}
-					/>
-				</View>
-			)}
 
-			{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
-				block.type
-			) ||
-				(settings.journaled ?? false)) && (
-				<View style={styles.Form__row}>
-					<View style={styles.Form__rowLabel}>
-						<MaterialDesignIcons
-							name='chart-line'
-							size={20}
-							color={theme.colors.major}
-						/>
-						<Text style={styles.Form__labelText}>
-							{t('block.Show in stats')}
-						</Text>
-					</View>
-					<Toggle
-						value={settings.in_stats ?? false}
-						onChange={(in_stats) => onChange({ in_stats })}
-					/>
-				</View>
+					{(settings.checkable ?? false) && (
+						<View style={styles.Form__row}>
+							<View style={styles.Form__rowLabel}>
+								<MaterialDesignIcons
+									name='calendar-refresh-outline'
+									size={20}
+									color={theme.colors.major}
+								/>
+								<Text style={styles.Form__labelText}>
+									{t('block.Journal by day')}
+								</Text>
+							</View>
+							<Toggle
+								value={settings.journaled ?? false}
+								onChange={(journaled) => onChange({ journaled })}
+							/>
+						</View>
+					)}
+
+					{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
+						block.type
+					) ||
+						(settings.journaled ?? false)) && (
+						<View style={styles.Form__row}>
+							<View style={styles.Form__rowLabel}>
+								<MaterialDesignIcons
+									name='chart-line'
+									size={20}
+									color={theme.colors.major}
+								/>
+								<Text style={styles.Form__labelText}>
+									{t('block.Show in stats')}
+								</Text>
+							</View>
+							<Toggle
+								value={settings.in_stats ?? false}
+								onChange={(in_stats) => onChange({ in_stats })}
+							/>
+						</View>
+					)}
+				</>
 			)}
 		</View>
 	)
