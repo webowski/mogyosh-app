@@ -227,25 +227,24 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 				/>
 			</View>
 
-			{['c', 't', 'sw'].includes(block.type) &&
-				(settings.checkable ?? false) && (
-					<View style={styles.Form__row}>
-						<View style={styles.Form__rowLabel}>
-							<MaterialDesignIcons
-								name='calendar-refresh-outline'
-								size={20}
-								color={theme.colors.major}
-							/>
-							<Text style={styles.Form__labelText}>
-								{t('block.Journal by day')}
-							</Text>
-						</View>
-						<Toggle
-							value={settings.journaled ?? false}
-							onChange={(journaled) => onChange({ journaled })}
+			{(settings.checkable ?? false) && (
+				<View style={styles.Form__row}>
+					<View style={styles.Form__rowLabel}>
+						<MaterialDesignIcons
+							name='calendar-refresh-outline'
+							size={20}
+							color={theme.colors.major}
 						/>
+						<Text style={styles.Form__labelText}>
+							{t('block.Journal by day')}
+						</Text>
 					</View>
-				)}
+					<Toggle
+						value={settings.journaled ?? false}
+						onChange={(journaled) => onChange({ journaled })}
+					/>
+				</View>
+			)}
 
 			{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
 				block.type
