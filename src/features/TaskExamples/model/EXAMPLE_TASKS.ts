@@ -55,6 +55,11 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 				type: 'h3'
 			},
 			{
+				text_content: 'shopping.Oranges',
+				type: 'ul',
+				settings: { checkable: true }
+			},
+			{
 				text_content: 'shopping.Tomatoes',
 				type: 'ul',
 				settings: { checkable: true }
@@ -71,11 +76,6 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			},
 			{
 				text_content: 'shopping.Cabbage',
-				type: 'ul',
-				settings: { checkable: true }
-			},
-			{
-				text_content: 'shopping.Oranges',
 				type: 'ul',
 				settings: { checkable: true }
 			},
