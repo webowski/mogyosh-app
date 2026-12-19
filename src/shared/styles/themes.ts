@@ -84,7 +84,7 @@ export const lightTheme = {
 		selectedText: 'hsl(0, 0%, 100%)',
 
 		surface: 'hsl(0, 0%, 100%)',
-		surfaceSubtle: 'hsl(225, 36%, 98%)',
+		surfaceSubtle: 'hsl(225, 36%, 98.5%)',
 		// surfaceSubtler: 'hsl(225, 36%, 97%)',
 
 		// surfaceDeep: 'hsl(220, 23%, 98%)',
