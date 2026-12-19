@@ -64,24 +64,26 @@ export default function SwipeSwitchGridMenu({
 const styles = StyleSheet.create((theme) => ({
 	GridMenu: {
 		marginTop: 'auto',
-		gap: 14
+		gap: 4
 	},
 	GridMenu__row: {
 		flexDirection: 'row',
-		gap: 8
+		gap: 4
 	},
 	GridMenu__item: {
+		paddingVertical: 5,
+		paddingStart: 6,
+		paddingEnd: 4,
 		flex: 1,
 		flexBasis: 0,
 		minWidth: 0,
 		flexDirection: 'row',
-		// height: 64,
 		alignItems: 'center',
 		justifyContent: 'flex-start',
-		gap: 6,
+		gap: 7,
 		borderRadius: STYLE_VARS.radius_sm,
 		borderCurve: 'continuous',
-		backgroundColor: theme.colors.surfaceClosest
+		backgroundColor: theme.colors.surfaceSubtler
 	},
 	GridMenu__label: {
 		flexShrink: 1,
