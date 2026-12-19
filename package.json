@@ -83,9 +83,9 @@
     "typescript": "~6.0.3"
   },
   "allowScripts": {
-    "msgpackr-extract@3.0.4": true,
     "unrs-resolver@1.12.2": true,
-    "react-native-enriched-markdown@1.2.0": true
+    "react-native-enriched-markdown@1.2.0": true,
+    "msgpackr-extract@3.0.7": true
   },
   "jest": {
     "preset": "jest-expo",
