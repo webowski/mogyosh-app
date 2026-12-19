@@ -51,7 +51,7 @@ export const lightTheme = {
 		primarySubtler: 'hsl(225, 100%, 92%)',
 		primarySubtlest: 'hsl(225, 100%, 92%)',
 
-		major: 'hsl(224, 20%, 28%)',
+		major: 'hsl(224, 20%, 29%)',
 		minor: 'hsl(225, 22%, 55%)', // Secondary text (subtitles, placeholders, icons)
 
 		mutedTextStrong: 'hsl(225, 28%, 68%)',

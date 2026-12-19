@@ -96,7 +96,10 @@ export function BlockDragSortContent({
 			}
 			onScroll={scrollHandler}
 			scrollEventThrottle={16}
-			style={staticStyles.ScrollBox}
+			style={[
+				staticStyles.ScrollBox,
+				{ backgroundColor: theme.colors.surface }
+			]}
 			contentContainerStyle={{ flexGrow: 1 }}
 			overScrollMode='never'
 			bottomOffset={STYLE_VARS.editorToolbarHeight * 1.25}
