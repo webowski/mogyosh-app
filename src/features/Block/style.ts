@@ -3,24 +3,41 @@ import { StyleSheet } from 'react-native-unistyles'
 import { BlockType } from '@/shared/domain/block'
 import { STYLE_VARS } from '@/shared/styles/common'
 
-// Extra space above a heading: more space above than below (proximity)
-export const HEADING_TOP_SPACING = new Map<BlockType, number>([
-	['h1', 20],
-	['h1e', 20],
-	['h2', 16],
-	['h2e', 16],
-	['h3', 12],
-	['h3e', 12],
-	['h4', 8],
-	['h4e', 8]
-])
+// Single source of truth for all vertical spacing values of blocks
+export const VERTICAL_SPACING = {
+	blockBottom: 2,
+	paragraph: 4,
+	expandable: 4,
+	// Bullet marker line is taller than text, so the bulleted row is taller than the ordered one
+	bulleted: 0,
+	ordered: 0.5,
+	// Restores regular spacing at the list start (list items are compact inside a list)
+	listStart: 4,
+	headingBottom: 4,
+	// Extra space above a heading (more above than below)
+	headingTop: new Map<BlockType, number>([
+		['h1', 20],
+		['h1e', 20],
+		['h2', 18],
+		['h2e', 18],
+		['h3', 18],
+		['h3e', 18],
+		['h4', 16],
+		['h4e', 16]
+	]),
+	blockBoxMargin: 3, // Penoblok
+	mediaPadding: 3 // Image and Link
+}
 
 export const SUBITEM_VARS = {
 	actionWidth: 58
 } as const
 
+export const LIST_VARIANTS = new Set<BlockType>(['ul', 'ol'])
+
 export const blockStyles = StyleSheet.create((theme, rt) => ({
 	Block: {
+		paddingBottom: VERTICAL_SPACING.blockBottom,
 		position: 'relative'
 	},
 
@@ -51,14 +68,14 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 1
+		paddingVertical: VERTICAL_SPACING.paragraph
 	},
 
 	Bulleted: {
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 0
+		paddingVertical: VERTICAL_SPACING.bulleted
 	},
 	Bulleted__marker: {
 		width: 16,
@@ -74,7 +91,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 0
+		paddingVertical: VERTICAL_SPACING.ordered
 	},
 	Ordered__marker: {
 		width: 16,
@@ -90,8 +107,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		marginTop: 20,
-		paddingVertical: 1
+		paddingVertical: VERTICAL_SPACING.expandable
 	},
 
 	Expandible__button: { marginTop: 5 },
@@ -100,11 +116,11 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 0
+		paddingBottom: VERTICAL_SPACING.headingBottom
 	},
 
 	Penoblok: {
-		marginVertical: 3,
+		marginVertical: VERTICAL_SPACING.blockBoxMargin,
 		flexDirection: 'row',
 		alignItems: 'center',
 		gap: 10,
@@ -219,7 +235,8 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flex: 1,
 		fontSize: headingFontSize,
 		fontWeight: '700' as const,
-		color: theme.colors.major
+		color: theme.colors.major,
+		paddingVertical: 2
 	}),
 
 	Block__checkbox: {
@@ -230,7 +247,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 3
+		paddingVertical: VERTICAL_SPACING.mediaPadding
 	},
 	Image__editor: {
 		flex: 1,
@@ -319,7 +336,7 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		flexDirection: 'row',
 		alignItems: 'flex-start',
 		gap: 8,
-		paddingVertical: 3
+		paddingVertical: VERTICAL_SPACING.mediaPadding
 	},
 	Link__editor: {
 		flex: 1,

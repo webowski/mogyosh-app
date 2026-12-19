@@ -21,7 +21,7 @@ import {
 	SWIPE_REVEAL_WIDTH,
 	useBlockSwipeReveal
 } from './model/useBlockSwipeReveal'
-import { blockStyles, HEADING_TOP_SPACING } from './style'
+import { blockStyles, LIST_VARIANTS, VERTICAL_SPACING } from './style'
 import BulletedBlock from './variants/BulletedBlock'
 import CounterBlock from './variants/CounterBlock'
 import ExpandableBlock from './variants/ExpandableBlock'
@@ -34,6 +34,23 @@ import ParagraphBlock from './variants/ParagraphBlock'
 import StopwatchBlock from './variants/StopwatchBlock'
 import TimerBlock from './variants/TimerBlock'
 
+const getBlockTopSpacing = (
+	variant: BlockType,
+	previousVariant: BlockType | undefined,
+	hasPreviousSibling: boolean
+) => {
+	if (LIST_VARIANTS.has(variant)) {
+		const isAfterListItem =
+			previousVariant !== undefined && LIST_VARIANTS.has(previousVariant)
+		return isAfterListItem ? 0 : VERTICAL_SPACING.listStart
+	}
+
+	// No extra space for the first block on its level
+	return hasPreviousSibling
+		? (VERTICAL_SPACING.headingTop.get(variant) ?? 0)
+		: 0
+}
+
 interface BlockNodeProps {
 	data: BlockData
 	depth: number
@@ -43,6 +60,7 @@ interface BlockNodeProps {
 	onAddAfter?: (afterId: BlockId, textAfterCursor?: string) => void
 	onRemove?: (id: BlockId) => void
 	pendingFocusId?: React.RefObject<BlockId | null>
+	parentVariant?: BlockType
 }
 
 export default function BlockNode({
@@ -53,7 +71,8 @@ export default function BlockNode({
 	inputRefs,
 	onAddAfter,
 	onRemove,
-	pendingFocusId
+	pendingFocusId,
+	parentVariant
 }: BlockNodeProps) {
 	const [isChildShown, setIsChildShown] = useState(true)
 
@@ -257,10 +276,18 @@ export default function BlockNode({
 	}
 
 	// First sibling gets no extra top space: it directly follows its parent (or the list start)
-	const isFirstSibling = !siblings || siblings[0]?.id === data.id
-	const headingTopSpacing = isFirstSibling
-		? 0
-		: (HEADING_TOP_SPACING.get(variant) ?? 0)
+	const siblingIndex = siblings
+		? siblings.findIndex((item) => item.id === data.id)
+		: 0
+	const previousSibling =
+		siblingIndex > 0 ? siblings?.[siblingIndex - 1] : undefined
+	const previousVariant = previousSibling?.type ?? parentVariant
+
+	const topSpacing = getBlockTopSpacing(
+		variant,
+		previousVariant,
+		previousSibling !== undefined
+	)
 
 	return (
 		<View style={styles.indent(depth)}>
@@ -272,7 +299,7 @@ export default function BlockNode({
 								onLayout={onLayout}
 								style={[
 									blockStyles.Block,
-									blockStyles.Block_spacedTop(headingTopSpacing)
+									blockStyles.Block_spacedTop(topSpacing)
 								]}
 							>
 								{content}
@@ -301,6 +328,7 @@ export default function BlockNode({
 								onAddAfter={onAddAfter}
 								onRemove={onRemove}
 								pendingFocusId={pendingFocusId}
+								parentVariant={variant}
 							/>
 						))}
 				</Animated.View>
