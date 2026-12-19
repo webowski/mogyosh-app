@@ -20,7 +20,7 @@ export const STYLE_VARS = {
 	// всё что относится к открытию клавиатуры телефона
 	editorToolbarHeight: 48,
 
-	checkedOpacity: 0.34,
+	checkedOpacity: 0.42,
 
 	duration: {
 		md: 120
