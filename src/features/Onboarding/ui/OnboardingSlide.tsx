@@ -14,11 +14,6 @@ export function OnboardingSlide({ slide }: OnboardingSlideProps) {
 
 	return (
 		<View style={[styles.OnboardingSlide, { width }]}>
-			{/* <Image
-				source={slide.imageSource}
-				style={styles.OnboardingSlide__image}
-				resizeMode='contain'
-			/> */}
 			<Text style={styles.OnboardingSlide__title}>
 				{t(`screen.${slide.titleKey}`)}
 			</Text>
