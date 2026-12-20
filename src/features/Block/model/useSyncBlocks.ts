@@ -136,6 +136,16 @@ const syncDelete = async (id: BlockId) => {
 	if (error) throw error
 }
 
+// Postgres error class 22 = data exception (e.g. invalid uuid): retrying can never help
+const PERMANENT_ERROR_CODE_PREFIX = '22'
+
+const isPermanentError = (error: unknown) => {
+	const code = (error as { code?: string } | null)?.code
+	return (
+		typeof code === 'string' && code.startsWith(PERMANENT_ERROR_CODE_PREFIX)
+	)
+}
+
 // ---------------------------------------------------------------------------
 // Flush queue
 // ---------------------------------------------------------------------------
@@ -183,7 +193,12 @@ const flushQueue = async () => {
 					operation.type,
 					error
 				)
-				// Leave failed operations in queue to retry
+
+				// A permanent error never succeeds on retry, so drop the operation from the queue
+				if (isPermanentError(error)) {
+					successfulOperations.push(operation)
+				}
+				// Leave transient failed operations in queue to retry
 			}
 		}
 

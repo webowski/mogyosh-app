@@ -1,21 +1,15 @@
 import { BlockEntity } from '@/shared/domain/block'
 import { BlockId, TaskId } from '@/shared/domain/ids'
 import { useQueryClient } from '@tanstack/react-query'
+import { randomUUID } from 'expo-crypto'
+
 import {
 	generateBlockSortOrder,
 	selectBlocks,
 	useBlockStore
 } from './block.store'
 
-const createBlockId = (): BlockId => {
-	if (
-		typeof crypto !== 'undefined' &&
-		typeof crypto.randomUUID === 'function'
-	) {
-		return crypto.randomUUID() as BlockId
-	}
-	return `block-${Date.now()}-${Math.random().toString(36).slice(2, 11)}` as BlockId
-}
+const createBlockId = (): BlockId => randomUUID() as BlockId
 
 export const useCreateBlock = () => {
 	const queryClient = useQueryClient()
