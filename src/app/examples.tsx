@@ -45,7 +45,7 @@ export default function ExamplesScreen() {
 				</View>
 
 				<View style={{ marginTop: 18, marginBottom: 8 }}>
-					<Text style={textStyles.heading1}>
+					<Text style={textStyles.heading3}>
 						{t('help.Example motivation')}
 					</Text>
 				</View>
