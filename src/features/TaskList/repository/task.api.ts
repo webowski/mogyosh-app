@@ -99,7 +99,7 @@ const getTasks = async (filters?: TaskFilters) => {
 	const { data, error } = await query
 
 	if (error) {
-		console.error('getTasks error:', error)
+		console.error('getTasks error:', error.message, error.code, error.details)
 		throw error
 	}
 
