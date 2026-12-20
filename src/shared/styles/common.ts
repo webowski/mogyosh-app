@@ -1,5 +1,4 @@
 import { StyleSheet } from 'react-native-unistyles'
-import { STATIC_COLORS } from './themes'
 
 export const STYLE_VARS = {
 	sidePadding_2xs: 8,
@@ -99,7 +98,7 @@ export const commonStyles = StyleSheet.create((theme, rt) => ({
 		justifyContent: 'center',
 		alignItems: 'center',
 		padding: STYLE_VARS.sidePadding,
-		backgroundColor: theme.colors.primary
+		backgroundColor: theme.colors.surface
 	},
 	SystemContentMessage__heading: {
 		marginBottom: 2,
@@ -107,14 +106,14 @@ export const commonStyles = StyleSheet.create((theme, rt) => ({
 		lineHeight: 24 * rt.fontScale * 1.45,
 		fontWeight: '600',
 		// color: theme.colors.mutedTextStrong,
-		color: STATIC_COLORS.white,
+		color: theme.colors.major,
 		textAlign: 'center'
 	},
 	SystemContentMessage__text: {
 		fontSize: 18 * rt.fontScale,
 		lineHeight: 18 * rt.fontScale * 1.3,
 		// color: theme.colors.mutedTextStrong,
-		color: STATIC_COLORS.white,
+		color: theme.colors.major,
 		textAlign: 'center'
 	}
 }))
