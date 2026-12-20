@@ -19,11 +19,6 @@ export const EXAMPLE_MOTIVATION: MotivationExample = {
 	titleKey: 'motivation.title',
 	descriptionKey: 'motivation.description',
 	blocks: [
-		{
-			text_content: 'motivation.aboutTitle',
-			type: 'e',
-			children: [{ text_content: 'motivation.aboutText', type: 'p' }]
-		},
 		{ text_content: 'motivation.goalsTitle', type: 'h2' },
 		{ text_content: 'motivation.goal1', type: 'ul' },
 		{ text_content: 'motivation.goal2', type: 'ul' },

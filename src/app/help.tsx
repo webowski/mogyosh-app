@@ -63,6 +63,10 @@ export default function HelpScreen() {
 					<AccordionItem title={t('help.Image uploading title')}>
 						<Paragraph>{t('help.Image uploading description')}</Paragraph>
 					</AccordionItem>
+
+					<AccordionItem title={t('help.Motivation title')}>
+						<Paragraph>{t('help.Motivation description')}</Paragraph>
+					</AccordionItem>
 				</View>
 			</ScrollBox>
 

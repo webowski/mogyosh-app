@@ -25,6 +25,9 @@
 		"Image uploading title": "Image upload limits",
 		"Image uploading description": "You can add a photo from the gallery or take a picture with the camera to an image block. Signing in is required to upload.\n\nLimits:\n• Maximum side length — 1920 px (larger images are resized automatically)\n• Maximum file size — 5 MB (quality is reduced if needed)\n• Images are stored as WebP",
 
+		"Motivation title": "Motivation section",
+		"Motivation description": "Keep here everything that helps you not to give up: your main goals, the reasons you started, and reminders of where you are heading. Come back to this page when you lack strength or desire to continue.",
+
 		"Example tasks": "Example tasks",
 		"Add example task": "Add example task",
 		"Example motivation": "Motivation section example",
