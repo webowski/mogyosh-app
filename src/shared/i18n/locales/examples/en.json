@@ -48,22 +48,22 @@
 		"taskTitle": "Medium-well steak (example task)",
 
 		"Ingredients": "Ingredients",
-		"Steak": "Steaks — 2 pieces, 3 cm thick",
-		"Butter": "Butter — 40 g",
-		"Garlic": "Garlic — 3 cloves",
-		"Rosemary": "Rosemary — 2 sprigs",
-		"VegetableOil": "Vegetable oil — 1 tbsp",
+		"Steak": "Steak, 3 cm thick",
+		"Butter": "Butter — 30–40 g",
+		"Garlic": "Garlic — 2–3 cloves",
+		"Rosemary": "Rosemary",
+		"VegetableOil": "Vegetable oil",
 		"SaltPepper": "Salt and pepper",
 
 		"Cooking": "Instructions",
-		"DrySeason": "Pat the steaks dry, then season with salt and pepper",
-		"HeatPan": "Preheat the pan and add vegetable oil",
+		"DrySeason": "Bring the steak to room temperature. Pat it dry, season with salt and pepper, then coat it with vegetable oil.",
+		"HeatPan": "Preheat the pan.",
 		"Roast1": "Sear the first side",
 		"Roast2": "Sear the second side",
-		"ReduceHeat": "Remove the pan from the heat, then reduce the heat to low",
-		"AddButterGarlicRosemary": "Add butter, garlic and rosemary",
-		"Baste": "Baste the steaks with melted butter",
-		"FinishCooking": "Continue cooking over low heat",
-		"Rest": "Let the steaks rest"
+		"ReduceHeat": "Remove the pan from the heat and reduce the heat to low.",
+		"AddButterGarlicRosemary": "Add butter, garlic and rosemary.",
+		"Baste": "While finishing the steak, spoon the melted butter over the meat.",
+		"FinishCooking": "Continue cooking over low heat.",
+		"Rest": "Place the steak on a plate and let it rest."
 	}
 }
