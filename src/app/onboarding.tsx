@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets'
 
 import { useOnboardingStore } from '@/features/Onboarding/model/onboarding.store'
 import { ONBOARDING_SLIDES } from '@/features/Onboarding/onboarding.constants'
+import { OnboardingIllustration } from '@/features/Onboarding/ui/OnboardingIllustration'
 import { OnboardingPagination } from '@/features/Onboarding/ui/OnboardingPagination'
 import {
 	OnboardingSwiper,
@@ -61,6 +62,7 @@ export default function OnboardingScreen() {
 			<View style={styles.OnboardingScreen__topSection}>
 				<Button variant='bare'>{t('screen.onboarding.Skip')}</Button>
 			</View>
+			<OnboardingIllustration scrollOffset={scrollOffset} />
 			<OnboardingSwiper ref={swiperRef} scrollOffset={scrollOffset} />
 			<OnboardingPagination scrollOffset={scrollOffset} />
 			<View style={styles.OnboardingScreen__bottomSection}>
