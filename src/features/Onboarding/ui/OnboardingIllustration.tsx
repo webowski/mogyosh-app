@@ -40,6 +40,7 @@ function MorphShape({
 	const heightValues = shapeStates.map((state) => state.height)
 	const radiusValues = shapeStates.map((state) => state.radius)
 	const colorValues = shapeStates.map((state) => colors[state.color])
+	const opacityValues = shapeStates.map((state) => state.opacity)
 
 	const x = useDerivedValue(() =>
 		interpolate(progress.value, inputRange, xValues, 'clamp')
@@ -59,6 +60,9 @@ function MorphShape({
 	const color = useDerivedValue(() =>
 		interpolateColor(progress.value, inputRange, colorValues)
 	)
+	const opacity = useDerivedValue(() =>
+		interpolate(progress.value, inputRange, opacityValues, 'clamp')
+	)
 
 	return (
 		<RoundedRect
@@ -68,6 +72,7 @@ function MorphShape({
 			height={height}
 			r={radius}
 			color={color}
+			opacity={opacity}
 		/>
 	)
 }
@@ -90,7 +95,8 @@ export function OnboardingIllustration({
 		primary: theme.colors.primary,
 		primarySubtle: theme.colors.primarySubtler,
 		success: theme.colors.success,
-		muted: theme.colors.mutedSubtlerFill
+		muted: theme.colors.mutedSubtlerFill,
+		surface: theme.colors.surface
 	}
 
 	// Center of canvas
