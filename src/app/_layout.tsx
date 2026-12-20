@@ -114,13 +114,14 @@ export default function RootLayout() {
 				}}
 			>
 				{/* Onboarding: shown once, before everything else */}
-				<Stack.Protected guard={!isLoading && !hasSeenOnboarding}>
+				{/* <Stack.Protected guard={!isLoading && !hasSeenOnboarding}> */}
+				<Stack.Protected guard={true}>
 					<Stack.Screen name='onboarding' options={{ headerShown: false }} />
 				</Stack.Protected>
 
 				{/* Only for logged-in users */}
 				<Stack.Protected
-					guard={!isLoading && hasSeenOnboarding && isAuthenticated}
+					guard={false && !isLoading && hasSeenOnboarding && isAuthenticated}
 				>
 					<Stack.Screen name='(tabs)' options={{ headerShown: false }} />
 					<Stack.Screen
@@ -160,7 +161,7 @@ export default function RootLayout() {
 
 				{/* Only for guests */}
 				<Stack.Protected
-					guard={!isLoading && hasSeenOnboarding && !isAuthenticated}
+					guard={false && !isLoading && hasSeenOnboarding && !isAuthenticated}
 				>
 					<Stack.Screen name='(auth)/login' options={{ headerShown: false }} />
 				</Stack.Protected>
