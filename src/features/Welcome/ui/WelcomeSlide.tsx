@@ -2,20 +2,20 @@ import { useTranslation } from 'react-i18next'
 import { Text, View, useWindowDimensions } from 'react-native'
 import { StyleSheet } from 'react-native-unistyles'
 
-import type { OnboardingSlideData } from '../onboarding.constants'
+import type { WelcomeSlideData } from '../welcome.constants'
 
-interface OnboardingSlideProps {
-	slide: OnboardingSlideData
+interface WelcomeSlideProps {
+	slide: WelcomeSlideData
 }
 
-export function OnboardingSlide({ slide }: OnboardingSlideProps) {
+export function WelcomeSlide({ slide }: WelcomeSlideProps) {
 	const { width } = useWindowDimensions()
 	const { t } = useTranslation('content')
 
 	return (
-		<View style={[styles.OnboardingSlide, { width }]}>
-			<Text style={styles.OnboardingSlide__title}>{t(slide.titleKey)}</Text>
-			<Text style={styles.OnboardingSlide__description}>
+		<View style={[styles.WelcomeSlide, { width }]}>
+			<Text style={styles.WelcomeSlide__title}>{t(slide.titleKey)}</Text>
+			<Text style={styles.WelcomeSlide__description}>
 				{t(slide.descriptionKey)}
 			</Text>
 		</View>
@@ -23,23 +23,23 @@ export function OnboardingSlide({ slide }: OnboardingSlideProps) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-	OnboardingSlide: {
+	WelcomeSlide: {
 		alignItems: 'center',
 		justifyContent: 'center',
 		paddingHorizontal: theme.spacing.lg
 	},
-	OnboardingSlide__image: {
+	WelcomeSlide__image: {
 		width: '100%',
 		height: 280,
 		marginBottom: theme.spacing.xl
 	},
-	OnboardingSlide__title: {
+	WelcomeSlide__title: {
 		fontSize: 24,
 		fontWeight: '700' as const,
 		textAlign: 'center',
 		marginBottom: theme.spacing.sm
 	},
-	OnboardingSlide__description: {
+	WelcomeSlide__description: {
 		fontSize: 18,
 		textAlign: 'center',
 		color: theme.colors.mutedText

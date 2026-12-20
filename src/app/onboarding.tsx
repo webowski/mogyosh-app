@@ -6,23 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StyleSheet } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
-import { useOnboardingStore } from '@/features/Onboarding/model/onboarding.store'
-import { ONBOARDING_SLIDES } from '@/features/Onboarding/onboarding.constants'
-import { OnboardingIllustration } from '@/features/Onboarding/ui/OnboardingIllustration'
-import { OnboardingPagination } from '@/features/Onboarding/ui/OnboardingPagination'
+import { useWelcomeStore } from '@/features/Welcome/model/welcome.store'
+import { WelcomeIllustration } from '@/features/Welcome/ui/WelcomeIllustration'
+import { WelcomePagination } from '@/features/Welcome/ui/WelcomePagination'
 import {
-	OnboardingSwiper,
-	type OnboardingSwiperRef
-} from '@/features/Onboarding/ui/OnboardingSwiper'
+	WelcomeSwiper,
+	type WelcomeSwiperRef
+} from '@/features/Welcome/ui/WelcomeSwiper'
+import { ONBOARDING_SLIDES } from '@/features/Welcome/welcome.constants'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
 
-export default function OnboardingScreen() {
+export default function WelcomeScreen() {
 	const insets = useSafeAreaInsets()
 	const { t } = useTranslation()
 	const scrollOffset = useSharedValue(0)
-	const setOnboardingCompleted = useOnboardingStore(
-		(state) => state.setOnboardingCompleted
+	const setWelcomeCompleted = useWelcomeStore(
+		(state) => state.setWelcomeCompleted
 	)
 
 	const { width } = useWindowDimensions()
@@ -38,7 +38,7 @@ export default function OnboardingScreen() {
 		}
 	)
 
-	const swiperRef = useRef<OnboardingSwiperRef>(null)
+	const swiperRef = useRef<WelcomeSwiperRef>(null)
 
 	const handleNext = () => {
 		const nextIndex = Math.round(scrollOffset.value / width) + 1
@@ -46,33 +46,33 @@ export default function OnboardingScreen() {
 	}
 
 	const handleFinish = () => {
-		setOnboardingCompleted()
+		setWelcomeCompleted()
 	}
 
 	return (
 		<View
 			style={[
-				styles.OnboardingScreen,
+				styles.WelcomeScreen,
 				{
 					paddingTop: insets.top + STYLE_VARS.sidePadding_sm,
 					paddingBottom: insets.bottom
 				}
 			]}
 		>
-			<View style={styles.OnboardingScreen__topSection}>
-				<Button variant='bare'>{t('screen.onboarding.Skip')}</Button>
+			<View style={styles.WelcomeScreen__topSection}>
+				<Button variant='bare'>{t('screen.welcome.Skip')}</Button>
 			</View>
-			<OnboardingIllustration scrollOffset={scrollOffset} />
-			<OnboardingSwiper ref={swiperRef} scrollOffset={scrollOffset} />
-			<OnboardingPagination scrollOffset={scrollOffset} />
-			<View style={styles.OnboardingScreen__bottomSection}>
+			<WelcomeIllustration scrollOffset={scrollOffset} />
+			<WelcomeSwiper ref={swiperRef} scrollOffset={scrollOffset} />
+			<WelcomePagination scrollOffset={scrollOffset} />
+			<View style={styles.WelcomeScreen__bottomSection}>
 				{isLastSlide ? (
 					<Button variant='default' size='lg' onPress={handleFinish}>
-						{t('screen.onboarding.Start')}
+						{t('screen.welcome.Start')}
 					</Button>
 				) : (
 					<Button variant='default' size='lg' onPress={handleNext}>
-						{t('screen.onboarding.Next')}
+						{t('screen.welcome.Next')}
 					</Button>
 				)}
 			</View>
@@ -81,15 +81,15 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create((theme) => ({
-	OnboardingScreen: {
+	WelcomeScreen: {
 		flex: 1,
 		backgroundColor: theme.colors.surface
 	},
-	OnboardingScreen__topSection: {
+	WelcomeScreen__topSection: {
 		alignItems: 'flex-end',
 		marginHorizontal: theme.spacing.lg
 	},
-	OnboardingScreen__bottomSection: {
+	WelcomeScreen__bottomSection: {
 		marginHorizontal: theme.spacing.lg,
 		marginBottom: theme.spacing.lg
 	}

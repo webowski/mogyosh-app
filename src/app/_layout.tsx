@@ -10,8 +10,8 @@ import { useUnistyles } from 'react-native-unistyles'
 import { useAuth, useAuthBootstrap } from '@/features/Auth/model/useAuth'
 import Header from '@/features/Header/Header'
 import { useNavStore } from '@/features/Navigation/model/navStore'
-import { useOnboardingStore } from '@/features/Onboarding/model/onboarding.store'
 import { Providers } from '@/features/Providers'
+import { useWelcomeStore } from '@/features/Welcome/model/welcome.store'
 import { commonStyles } from '@/shared/styles/common'
 import { STATIC_COLORS } from '@/shared/styles/themes'
 import { Button } from '@/shared/ui/Button'
@@ -32,9 +32,7 @@ export default function RootLayout() {
 	const { theme, rt } = useUnistyles()
 	const { t } = useTranslation()
 	const { isAuthenticated, isLoading, errorKind, refreshSession } = useAuth()
-	const hasSeenOnboarding = useOnboardingStore(
-		(state) => state.hasSeenOnboarding
-	)
+	const hasSeenWelcome = useWelcomeStore((state) => state.hasSeenWelcome)
 
 	const pathname = usePathname()
 	const updateRoutes = useNavStore((state) => state.updateRoutes)
@@ -113,15 +111,15 @@ export default function RootLayout() {
 					}
 				}}
 			>
-				{/* Onboarding: shown once, before everything else */}
-				{/* <Stack.Protected guard={!isLoading && !hasSeenOnboarding}> */}
+				{/* Welcome: shown once, before everything else */}
+				{/* <Stack.Protected guard={!isLoading && !hasSeenWelcome}> */}
 				<Stack.Protected guard={true}>
-					<Stack.Screen name='onboarding' options={{ headerShown: false }} />
+					<Stack.Screen name='welcome' options={{ headerShown: false }} />
 				</Stack.Protected>
 
 				{/* Only for logged-in users */}
 				<Stack.Protected
-					guard={false && !isLoading && hasSeenOnboarding && isAuthenticated}
+					guard={false && !isLoading && hasSeenWelcome && isAuthenticated}
 				>
 					<Stack.Screen name='(tabs)' options={{ headerShown: false }} />
 					<Stack.Screen
@@ -161,7 +159,7 @@ export default function RootLayout() {
 
 				{/* Only for guests */}
 				<Stack.Protected
-					guard={false && !isLoading && hasSeenOnboarding && !isAuthenticated}
+					guard={false && !isLoading && hasSeenWelcome && !isAuthenticated}
 				>
 					<Stack.Screen name='(auth)/login' options={{ headerShown: false }} />
 				</Stack.Protected>

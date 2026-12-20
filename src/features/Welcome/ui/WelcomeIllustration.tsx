@@ -8,12 +8,9 @@ import {
 import { Canvas, RoundedRect } from 'react-native-skia'
 import { useUnistyles } from 'react-native-unistyles'
 
-import {
-	SLIDE_SHAPES,
-	type ShapeColorKey
-} from './onboardingIllustrationShapes'
+import { SLIDE_SHAPES, type ShapeColorKey } from './welcomeIllustrationShapes'
 
-interface OnboardingIllustrationProps {
+interface WelcomeIllustrationProps {
 	scrollOffset: SharedValue<number>
 }
 
@@ -77,9 +74,9 @@ function MorphShape({
 	)
 }
 
-export function OnboardingIllustration({
+export function WelcomeIllustration({
 	scrollOffset
-}: OnboardingIllustrationProps) {
+}: WelcomeIllustrationProps) {
 	const { width, height } = useWindowDimensions()
 	const { theme } = useUnistyles()
 
