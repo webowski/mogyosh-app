@@ -4,21 +4,28 @@ import { StyleSheet } from 'react-native-unistyles'
 
 import { textStyles } from '@/shared/styles/text'
 import { Button } from '@/shared/ui/Button'
-import type { TaskExample } from './model/EXAMPLE_TASKS'
 
-type TaskExampleItemProps = {
-	example: TaskExample
-	isLoading: boolean
-	isDisabled: boolean
-	onAdd: (example: TaskExample) => void
+type ExampleItemData = {
+	id: string
+	titleKey: string
+	descriptionKey: string
 }
 
-export function TaskExampleItem({
+type TaskExampleItemProps<TExample extends ExampleItemData> = {
+	example: TExample
+	isLoading: boolean
+	isDisabled: boolean
+	buttonLabelKey?: string
+	onAdd: (example: TExample) => void
+}
+
+export function TaskExampleItem<TExample extends ExampleItemData>({
 	example,
 	isLoading,
 	isDisabled,
+	buttonLabelKey = 'content:help.Add example task',
 	onAdd
-}: TaskExampleItemProps) {
+}: TaskExampleItemProps<TExample>) {
 	const { t } = useTranslation(['examples', 'content'])
 
 	return (
@@ -35,7 +42,7 @@ export function TaskExampleItem({
 				disabled={isDisabled}
 				onPress={() => onAdd(example)}
 			>
-				{t('content:help.Add example task')}
+				{t(buttonLabelKey)}
 			</Button>
 		</View>
 	)

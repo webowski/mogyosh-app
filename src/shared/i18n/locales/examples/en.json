@@ -1,4 +1,15 @@
 {
+	"motivation": {
+		"title": "🔥 Motivation",
+		"description": "Section description and example goals",
+		"aboutTitle": "What the Motivation section is for",
+		"aboutText": "Keep here everything that helps you not to give up: your main goals, the reasons you started, and reminders of where you are heading. Come back to this page when you lack strength or desire to continue.",
+		"goalsTitle": "My goals",
+		"goal1": "Be fit and full of energy",
+		"goal2": "Learn English to fluent conversation",
+		"goal3": "Build a 6-month financial cushion",
+		"goal4": "Launch my own project"
+	},
 	"workout": {
 		"title": "🏃‍♂️ Workout",
 		"description": "Doing exercises one after another",

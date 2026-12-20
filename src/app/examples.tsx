@@ -6,8 +6,10 @@ import { useUnistyles } from 'react-native-unistyles'
 
 import { ActionsPanel } from '@/features/ActionsPanel/ActionsPanel'
 import {
+	EXAMPLE_MOTIVATION,
 	EXAMPLE_TASKS,
 	TaskExampleItem,
+	useCreateMotivationExample,
 	useCreateTaskExample
 } from '@/features/TaskExamples'
 import { STYLE_VARS } from '@/shared/styles/common'
@@ -20,6 +22,8 @@ export default function ExamplesScreen() {
 	const { t } = useTranslation('content')
 
 	const { createTaskExample, pendingExampleId } = useCreateTaskExample()
+	const { createMotivationExample, isReady: isMotivationReady } =
+		useCreateMotivationExample()
 
 	return (
 		<>
@@ -39,6 +43,20 @@ export default function ExamplesScreen() {
 						/>
 					))}
 				</View>
+
+				<View style={{ marginTop: 18, marginBottom: 8 }}>
+					<Text style={textStyles.heading1}>
+						{t('help.Example motivation')}
+					</Text>
+				</View>
+
+				<TaskExampleItem
+					example={EXAMPLE_MOTIVATION}
+					isLoading={false}
+					isDisabled={!isMotivationReady}
+					buttonLabelKey='content:help.Add example'
+					onAdd={createMotivationExample}
+				/>
 			</ScrollBox>
 
 			<ActionsPanel>
