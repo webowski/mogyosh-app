@@ -2,7 +2,7 @@ import { NavigationBar } from 'expo-navigation-bar'
 import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Platform, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
@@ -39,6 +39,22 @@ export default function RootLayout() {
 	const pathname = usePathname()
 	const updateRoutes = useNavStore((state) => state.updateRoutes)
 
+	const [isRetrying, setIsRetrying] = useState(false)
+
+	const handleRetry = async () => {
+		if (isRetrying) return
+		setIsRetrying(true)
+		try {
+			// Minimum delay so the spinner is always visible, even on instant failure
+			await Promise.all([
+				refreshSession(),
+				new Promise((resolve) => setTimeout(resolve, 600))
+			])
+		} finally {
+			setIsRetrying(false)
+		}
+	}
+
 	useEffect(() => {
 		updateRoutes(pathname)
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -66,8 +82,13 @@ export default function RootLayout() {
 				>
 					{t(`error.${errorKind}.description`)}
 				</Text>
-				<Button onPress={refreshSession} variant='default' size='lg'>
-					{t('error.Retry')}
+				<Button
+					onPress={handleRetry}
+					loading={isRetrying}
+					variant='default'
+					size='lg'
+				>
+					{t('error.Try again')}
 				</Button>
 			</View>
 		)

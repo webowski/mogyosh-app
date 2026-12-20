@@ -15,7 +15,7 @@ import {
 import { Alert } from 'react-native'
 import { useAuthStore } from './auth.store'
 
-async function refreshAuthSession() {
+async function performAuthSessionRefresh() {
 	try {
 		// 1. Читаем сессию из storage (не бросает AuthSessionMissingError)
 		const currentSession = await getSession()
@@ -46,6 +46,17 @@ async function refreshAuthSession() {
 	} finally {
 		useAuthStore.setState({ isLoading: false })
 	}
+}
+
+let authSessionRefreshPromise: Promise<void> | null = null
+
+function refreshAuthSession() {
+	if (!authSessionRefreshPromise) {
+		authSessionRefreshPromise = performAuthSessionRefresh().finally(() => {
+			authSessionRefreshPromise = null
+		})
+	}
+	return authSessionRefreshPromise
 }
 
 // Must be called exactly once, in the root layout

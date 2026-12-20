@@ -230,7 +230,7 @@
 			"title": "Something went wrong",
 			"description": "Try restarting the app."
 		},
-		"Retry": "Retry",
+		"Try again": "Try again",
 		"tasks_loading_error": "Loading error.",
 		"no_filtered_tasks": "There are no tasks matching the selected parameters."
 	},
