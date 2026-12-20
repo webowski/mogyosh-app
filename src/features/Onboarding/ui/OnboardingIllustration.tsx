@@ -20,6 +20,21 @@ interface OnboardingIllustrationProps {
 
 const SLIDE_COUNT = 5
 
+function useSlideAnimation(progress: SharedValue<number>, index: number) {
+	// Opacity of a slide (peaks at its index)
+	const opacity = useDerivedValue(() => {
+		const distance = Math.abs(progress.value - index)
+		return interpolate(distance, [0, 0.7, 1.2], [1, 0.35, 0], 'clamp')
+	})
+
+	const transform = useDerivedValue(() => {
+		const distance = Math.abs(progress.value - index)
+		return [{ scale: interpolate(distance, [0, 1], [1, 0.88], 'clamp') }]
+	})
+
+	return { opacity, transform }
+}
+
 export function OnboardingIllustration({
 	scrollOffset
 }: OnboardingIllustrationProps) {
@@ -40,17 +55,11 @@ export function OnboardingIllustration({
 	const muted = theme.colors.mutedSubtlerFill
 
 	// Helper: opacity of a slide (peaks at its index)
-	const slideOpacity = (index: number) =>
-		useDerivedValue(() => {
-			const distance = Math.abs(progress.value - index)
-			return interpolate(distance, [0, 0.7, 1.2], [1, 0.35, 0], 'clamp')
-		})
-
-	const slideScale = (index: number) =>
-		useDerivedValue(() => {
-			const distance = Math.abs(progress.value - index)
-			return interpolate(distance, [0, 1], [1, 0.88], 'clamp')
-		})
+	const firstSlideAnimation = useSlideAnimation(progress, 0)
+	const secondSlideAnimation = useSlideAnimation(progress, 1)
+	const thirdSlideAnimation = useSlideAnimation(progress, 2)
+	const fourthSlideAnimation = useSlideAnimation(progress, 3)
+	const fifthSlideAnimation = useSlideAnimation(progress, 4)
 
 	// Center of canvas
 	const cx = illustrationWidth / 2
@@ -60,9 +69,9 @@ export function OnboardingIllustration({
 		<Canvas style={{ width: illustrationWidth, height: illustrationHeight }}>
 			{/* ========== SLIDE 0: Calendar + tasks ========== */}
 			<Group
-				opacity={slideOpacity(0)}
 				origin={vec(cx, cy)}
-				transform={[{ scale: slideScale(0) }]}
+				opacity={firstSlideAnimation.opacity}
+				transform={firstSlideAnimation.transform}
 			>
 				{/* Calendar grid background */}
 				<RoundedRect
@@ -110,9 +119,9 @@ export function OnboardingIllustration({
 
 			{/* ========== SLIDE 1: Editor blocks ========== */}
 			<Group
-				opacity={slideOpacity(1)}
 				origin={vec(cx, cy)}
-				transform={[{ scale: slideScale(1) }]}
+				opacity={secondSlideAnimation.opacity}
+				transform={secondSlideAnimation.transform}
 			>
 				{/* Content blocks */}
 				<RoundedRect
@@ -144,9 +153,9 @@ export function OnboardingIllustration({
 
 			{/* ========== SLIDE 2: Statistics ========== */}
 			<Group
-				opacity={slideOpacity(2)}
 				origin={vec(cx, cy)}
-				transform={[{ scale: slideScale(2) }]}
+				opacity={thirdSlideAnimation.opacity}
+				transform={thirdSlideAnimation.transform}
 			>
 				{/* Progress rings */}
 				<Circle cx={cx - 55} cy={cy - 25} r={32} color={primarySubtle} />
@@ -172,9 +181,9 @@ export function OnboardingIllustration({
 
 			{/* ========== SLIDE 3: Schema / Mind-map ========== */}
 			<Group
-				opacity={slideOpacity(3)}
 				origin={vec(cx, cy)}
-				transform={[{ scale: slideScale(3) }]}
+				opacity={fourthSlideAnimation.opacity}
+				transform={fourthSlideAnimation.transform}
 			>
 				{/* Central node */}
 				<Circle cx={cx} cy={cy} r={28} color={primary} />
@@ -206,9 +215,9 @@ export function OnboardingIllustration({
 
 			{/* ========== SLIDE 4: Motivation path ========== */}
 			<Group
-				opacity={slideOpacity(4)}
 				origin={vec(cx, cy)}
-				transform={[{ scale: slideScale(4) }]}
+				opacity={fifthSlideAnimation.opacity}
+				transform={fifthSlideAnimation.transform}
 			>
 				{/* Path */}
 				<Path
