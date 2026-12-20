@@ -84,7 +84,7 @@ export const lightTheme = {
 		selectedText: 'hsl(0, 0%, 100%)',
 
 		surface: 'hsl(0, 0%, 100%)',
-		surfaceSubtle: 'hsl(225, 36%, 98.5%)',
+		surfaceSubtle: 'hsl(225, 36%, 98.75%)',
 		surfaceSubtler: 'hsl(225, 36%, 97%)',
 
 		// surfaceDeep: 'hsl(220, 23%, 98%)',
@@ -104,13 +104,18 @@ export const lightTheme = {
 		ripple: 'rgba(99,125,255,0.15)',
 		rippleSubtle: 'rgba(255,255,255,0.35)',
 
-		shadeHeader: '0 0px 6px hsla(225, 74%, 40%, .09)',
+		// shadeHeader: '0 0px 6px hsla(225, 74%, 40%, .14)',
+		shadeHeader: '0 0px 6px hsla(225, 74%, 40%, .22)',
 		shadeDrawer: '0 0px 40px hsla(225, 74%, 40%, .55)',
-		shadeNavPanelWrap: '0 -1px 32px hsla(225, 74%, 40%, .085)',
-		shadeNavPanel: '0 0px 4px hsla(225, 74%, 40%, .10)',
-		shadeActionSheet: '0 0px 20px hsla(225, 74%, 40%, .12)',
+		// shadeNavPanelWrap: '0 -1px 32px hsla(225, 74%, 40%, .085)',
+		shadeNavPanelWrap: '0 -1px 32px hsla(225, 74%, 40%, .09)',
+		// shadeNavPanel: '0 0px 4px hsla(225, 74%, 40%, .10)',
+		shadeNavPanel: '0 0px 4px hsla(225, 74%, 40%, .12)',
+		// shadeActionSheet: '0 0px 20px hsla(225, 74%, 40%, .12)',
+		shadeActionSheet: '0 0px 20px hsla(225, 74%, 40%, .18)',
 
 		shadeCard: '0px 2px 4px hsla(225, 74%, 40%, .09)',
+		shadeBlockBox: '0px 1px 3px hsla(225, 74%, 40%, .18)',
 
 		shadeToggleThumb: '0px 2px 4px rgba(0, 0, 0, 0.18)',
 

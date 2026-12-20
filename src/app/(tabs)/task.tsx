@@ -105,7 +105,7 @@ export default function TaskScreen() {
 	// Show loading state when waiting for task data
 	if (isLoading || isLoadingBlocks)
 		return (
-			<View style={commonStyles.mainArea}>
+			<View style={[commonStyles.mainArea, commonStyles.mainArea_task]}>
 				<ActivityIndicator />
 			</View>
 		)
@@ -113,7 +113,7 @@ export default function TaskScreen() {
 	// Show error state
 	if (error)
 		return (
-			<View style={commonStyles.mainArea}>
+			<View style={[commonStyles.mainArea, commonStyles.mainArea_task]}>
 				<Text>
 					Ошибка загрузки задачи:{' '}
 					{error instanceof Error ? error.message : 'Неизвестная ошибка'}
@@ -124,7 +124,7 @@ export default function TaskScreen() {
 	// Show not found state when no task data and not loading
 	if (!data)
 		return (
-			<View style={commonStyles.mainArea}>
+			<View style={[commonStyles.mainArea, commonStyles.mainArea_task]}>
 				<Text>Задача не найдена или не выбрана</Text>
 			</View>
 		)

@@ -125,9 +125,10 @@ export const blockStyles = StyleSheet.create((theme, rt) => ({
 		alignItems: 'center',
 		gap: 10,
 		backgroundColor: theme.colors.surface,
-		borderWidth: 1,
-		borderColor:
-			rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
+		// borderWidth: 1,
+		// borderColor: rt.themeName === 'light' ? theme.colors.borderSubtlest : 'transparent',
+		// boxShadow: '0 2px 4px ' + theme.colors.shadeBlockBox,
+		boxShadow: theme.colors.shadeBlockBox,
 		borderRadius: 6
 	},
 

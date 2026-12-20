@@ -98,7 +98,7 @@ export function BlockDragSortContent({
 			scrollEventThrottle={16}
 			style={[
 				staticStyles.ScrollBox,
-				{ backgroundColor: theme.colors.surface }
+				{ backgroundColor: theme.colors.surfaceSubtle }
 			]}
 			contentContainerStyle={{ flexGrow: 1 }}
 			overScrollMode='never'

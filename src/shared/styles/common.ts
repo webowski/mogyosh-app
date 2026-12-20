@@ -40,6 +40,8 @@ export const commonStyles = StyleSheet.create((theme, rt) => ({
 		gap: 6
 	},
 
+	mainArea_task: { backgroundColor: theme.colors.surfaceSubtle },
+
 	box: {
 		paddingHorizontal: STYLE_VARS.sidePadding,
 		paddingTop: STYLE_VARS.sidePadding,
