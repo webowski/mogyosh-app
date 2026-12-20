@@ -57,19 +57,7 @@
 		"onboarding": {
 			"Skip": "Skip",
 			"Start": "Start",
-			"Next": "Next",
-			"slide1": {
-				"title": "Slide 1",
-				"description": "description 1"
-			},
-			"slide2": {
-				"title": "Slide 2",
-				"description": "description 2"
-			},
-			"slide3": {
-				"title": "Slide 3",
-				"description": "description 3"
-			}
+			"Next": "Next"
 		}
 	},
 	"buttons": {

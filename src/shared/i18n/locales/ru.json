@@ -53,6 +53,11 @@
 			"Developer": "Разработчик",
 			"Developer name": "okwebowski",
 			"Copyright": "© 2026 Могёшь"
+		},
+		"onboarding": {
+			"Skip": "Пропустить",
+			"Start": "Начать",
+			"Next": "Далее"
 		}
 	},
 	"buttons": {

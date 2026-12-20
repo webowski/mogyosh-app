@@ -1,4 +1,26 @@
 {
+	"onboarding": {
+		"slide1": {
+			"title": "Tasklist & Calendar",
+			"description": "Add tasks to your schedule"
+		},
+		"slide2": {
+			"title": "Task Editor",
+			"description": "Add text, lists, counters, timers, and images"
+		},
+		"slide3": {
+			"title": "Statistics",
+			"description": "Track your progress"
+		},
+		"slide4": {
+			"title": "Mind Map",
+			"description": "Get a clear overview of all your tasks and decide what to prioritize and what can wait"
+		},
+		"slide5": {
+			"title": "Motivation",
+			"description": "Reconnect with your goals and stay on track"
+		}
+	},
 	"help": {
 		"Navigation title": "Navigation",
 		"Navigation description": "1–6. Swipe switcher for the main app screens.\nIt contains a 2×3 grid of dots that shows the current position. The active dot matches the selected screen.",
