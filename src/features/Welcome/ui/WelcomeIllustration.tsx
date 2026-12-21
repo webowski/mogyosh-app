@@ -80,7 +80,8 @@ export function WelcomeIllustration({
 	const { width, height } = useWindowDimensions()
 	const { theme } = useUnistyles()
 
-	const illustrationHeight = Math.min(height * 0.42, 320)
+	// const illustrationHeight = Math.min(height * 0.42, 320)
+	const illustrationHeight = Math.min(height * 0.36, 280)
 	const illustrationWidth = width
 
 	const progress = useDerivedValue(() => {

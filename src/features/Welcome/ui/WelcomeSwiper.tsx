@@ -36,6 +36,7 @@ export const WelcomeSwiper = forwardRef<WelcomeSwiperRef, WelcomeSwiperProps>(
 		return (
 			<Animated.ScrollView
 				ref={scrollViewRef}
+				style={{ flexGrow: 0 }}
 				horizontal
 				pagingEnabled
 				showsHorizontalScrollIndicator={false}
