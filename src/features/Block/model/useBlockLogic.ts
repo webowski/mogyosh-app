@@ -294,7 +294,8 @@ export function useBlockLogic({
 		let isCancelled = false
 		let attemptIndex = 0
 		const maxAttempts = 8
-		const retryDelaysMs = [0, 16, 32, 50, 80, 120, 200, 320]
+		// The first attempt is delayed: focusing an input before its layout is ready makes the list jump to the top
+		const retryDelaysMs = [50, 16, 32, 50, 80, 120, 200, 320]
 
 		const tryFocus = () => {
 			if (isCancelled) return
