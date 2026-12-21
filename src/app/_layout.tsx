@@ -112,14 +112,13 @@ export default function RootLayout() {
 				}}
 			>
 				{/* Welcome: shown once, before everything else */}
-				{/* <Stack.Protected guard={!isLoading && !hasSeenWelcome}> */}
-				<Stack.Protected guard={true}>
+				<Stack.Protected guard={!isLoading && !hasSeenWelcome}>
 					<Stack.Screen name='welcome' options={{ headerShown: false }} />
 				</Stack.Protected>
 
 				{/* Only for logged-in users */}
 				<Stack.Protected
-					guard={false && !isLoading && hasSeenWelcome && isAuthenticated}
+					guard={!isLoading && hasSeenWelcome && isAuthenticated}
 				>
 					<Stack.Screen name='(tabs)' options={{ headerShown: false }} />
 					<Stack.Screen
