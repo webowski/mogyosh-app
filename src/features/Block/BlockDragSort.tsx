@@ -1,6 +1,6 @@
 import type { Ref, RefObject } from 'react'
-import { useCallback, useRef } from 'react'
-import { Pressable } from 'react-native'
+import { useCallback, useEffect, useRef } from 'react'
+import { Platform, Pressable } from 'react-native'
 import { Pressable as GesturePressable } from 'react-native-gesture-handler'
 import {
 	KeyboardAwareScrollView,
@@ -16,6 +16,7 @@ import { flattenBlockTree } from './model/block.utils'
 import { reorderBlock } from './model/useReorderBlock'
 
 import type { BlockId, TaskId } from '@/shared/domain/ids'
+import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import {
 	DragSortIndicator,
 	DragSortProvider,
@@ -27,6 +28,9 @@ import {
 } from '@/shared/modules/DragSort'
 import { staticStyles, STYLE_VARS } from '@/shared/styles/common'
 import BlockDraftAdd, { type BlockDraftAddHandle } from './BlockDraftAdd'
+
+// Gives the newly focused input time to get its final layout
+const SCROLL_TO_FOCUSED_BLOCK_DELAY_MS = 100
 
 type BlockDragSortLayerProps = {
 	blockTree: BlockData[]
@@ -87,6 +91,20 @@ export function BlockDragSortContent({
 	useSyncDragSortFlatOrder(flattenBlockTree(blockTree))
 	const containerRef = useDragSortContainerRef()
 	const draftAddRef = useRef<BlockDraftAddHandle>(null)
+	const focusedBlockId = useEditorToolbarStore((state) => state.focusedBlockId)
+
+	useEffect(() => {
+		if (!focusedBlockId || Platform.OS === 'web') return
+
+		const timeoutId = setTimeout(() => {
+			const scrollView =
+				scrollAnimatedRef.current as unknown as KeyboardAwareScrollViewRef | null
+
+			scrollView?.assureFocusedInputVisible()
+		}, SCROLL_TO_FOCUSED_BLOCK_DELAY_MS)
+
+		return () => clearTimeout(timeoutId)
+	}, [focusedBlockId, scrollAnimatedRef])
 
 	return (
 		<KeyboardAwareScrollView
