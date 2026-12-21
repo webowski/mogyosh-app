@@ -14,15 +14,21 @@ import { useUpdateBlock } from './useUpdateBlock'
 
 type UseBlockActionsOptions = {
 	shouldRestoreFocus?: boolean
+	// Keeps the keyboard open while the block input is being remounted
+	holdFocus?: () => void
 }
 
 export function useBlockActions({
-	shouldRestoreFocus = true
+	shouldRestoreFocus = true,
+	holdFocus
 }: UseBlockActionsOptions = {}) {
 	const activeItemId = useEditorToolbarStore((state) => state.activeItemId)
 	const focusedBlockId = useEditorToolbarStore((state) => state.focusedBlockId)
 	const inputRefs = useEditorToolbarStore((state) => state.inputRefs)
 	const pendingFocusId = useEditorToolbarStore((state) => state.pendingFocusId)
+	const pendingCaretToEnd = useEditorToolbarStore(
+		(state) => state.pendingCaretToEnd
+	)
 	const undoStack = useEditorToolbarStore((state) => state.undoStack)
 	const pushUndoAction = useEditorToolbarStore((state) => state.pushUndoAction)
 	const popUndoAction = useEditorToolbarStore((state) => state.popUndoAction)
@@ -124,6 +130,9 @@ export function useBlockActions({
 		if (focusedBlock.type === type) return
 
 		const applyTypeChange = () => {
+			// Must run before the store update unmounts the current input
+			holdFocus?.()
+
 			pushUndoAction({
 				type: 'update',
 				id: focusedBlock.id,
@@ -149,6 +158,11 @@ export function useBlockActions({
 			void deleteAllBlockStates({ blockId: focusedBlock.id }).catch((error) => {
 				console.error('Failed to delete block states:', error)
 			})
+
+			// Native focus puts the caret at the start of the remounted input
+			if (shouldRestoreFocus && Platform.OS !== 'web') {
+				pendingCaretToEnd.current = true
+			}
 
 			restoreFocus(focusedBlock.id)
 		}

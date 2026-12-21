@@ -1,5 +1,5 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
 	Keyboard,
@@ -7,6 +7,7 @@ import {
 	Platform,
 	Pressable,
 	Text,
+	TextInput,
 	useWindowDimensions,
 	View
 } from 'react-native'
@@ -42,6 +43,8 @@ export default function EditorToolbar() {
 		(state) => state.isCustomInputFocused
 	)
 
+	const focusKeeperRef = useRef<TextInput>(null)
+
 	const {
 		focusedBlock,
 		canMoveUp,
@@ -53,7 +56,9 @@ export default function EditorToolbar() {
 		handleChangeBlockType,
 		handleAddBlockWithType,
 		handleUndo
-	} = useBlockActions()
+	} = useBlockActions({
+		holdFocus: () => focusKeeperRef.current?.focus()
+	})
 
 	const inputRefs = useEditorToolbarStore((state) => state.inputRefs)
 
@@ -137,6 +142,13 @@ export default function EditorToolbar() {
 
 	return (
 		<>
+			<TextInput
+				ref={focusKeeperRef}
+				style={styles.FocusKeeper}
+				multiline
+				caretHidden
+				accessible={false}
+			/>
 			<KeyboardToolbar enabled={!isCustomInputFocused}>
 				<KeyboardToolbar.Background>
 					<View
@@ -395,5 +407,12 @@ const styles = StyleSheet.create((theme, rt) => ({
 		lineHeight: 14 * 1.4,
 		fontWeight: '500',
 		color: theme.colors.major
+	},
+
+	FocusKeeper: {
+		position: 'absolute',
+		width: 1,
+		height: 1,
+		opacity: 0
 	}
 }))
