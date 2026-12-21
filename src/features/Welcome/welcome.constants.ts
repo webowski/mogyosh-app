@@ -4,7 +4,7 @@ export interface WelcomeSlideData {
 	descriptionKey: string
 }
 
-export const ONBOARDING_SLIDES: WelcomeSlideData[] = [
+export const WELCOME_SLIDES: WelcomeSlideData[] = [
 	{
 		id: 'slide-1',
 		titleKey: 'welcome.slide1.title',

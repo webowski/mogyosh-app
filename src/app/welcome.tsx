@@ -13,7 +13,7 @@ import {
 	WelcomeSwiper,
 	type WelcomeSwiperRef
 } from '@/features/Welcome/ui/WelcomeSwiper'
-import { ONBOARDING_SLIDES } from '@/features/Welcome/welcome.constants'
+import { WELCOME_SLIDES } from '@/features/Welcome/welcome.constants'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
 
@@ -26,7 +26,7 @@ export default function WelcomeScreen() {
 	)
 
 	const { width } = useWindowDimensions()
-	const lastSlideIndex = ONBOARDING_SLIDES.length - 1
+	const lastSlideIndex = WELCOME_SLIDES.length - 1
 	const [isLastSlide, setIsLastSlide] = useState(false)
 
 	useAnimatedReaction(

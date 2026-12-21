@@ -5,7 +5,7 @@ import Animated, {
 	type SharedValue
 } from 'react-native-reanimated'
 
-import { ONBOARDING_SLIDES } from '../welcome.constants'
+import { WELCOME_SLIDES } from '../welcome.constants'
 import { WelcomeSlide } from './WelcomeSlide'
 
 export interface WelcomeSwiperRef {
@@ -46,7 +46,7 @@ export const WelcomeSwiper = forwardRef<WelcomeSwiperRef, WelcomeSwiperProps>(
 				decelerationRate='fast'
 				overScrollMode='never'
 			>
-				{ONBOARDING_SLIDES.map((slide) => (
+				{WELCOME_SLIDES.map((slide) => (
 					<WelcomeSlide key={slide.id} slide={slide} />
 				))}
 			</Animated.ScrollView>

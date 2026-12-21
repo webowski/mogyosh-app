@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { StyleSheet } from 'react-native-unistyles'
 
-import { ONBOARDING_SLIDES } from '../welcome.constants'
+import { WELCOME_SLIDES } from '../welcome.constants'
 
 interface WelcomePaginationProps {
 	scrollOffset: SharedValue<number>
@@ -17,7 +17,7 @@ export function WelcomePagination({ scrollOffset }: WelcomePaginationProps) {
 
 	return (
 		<View style={styles.WelcomePagination}>
-			{ONBOARDING_SLIDES.map((slide, index) => (
+			{WELCOME_SLIDES.map((slide, index) => (
 				<WelcomePaginationDot
 					key={slide.id}
 					index={index}
