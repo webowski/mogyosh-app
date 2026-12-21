@@ -62,8 +62,10 @@ export default function WelcomeScreen() {
 			<View style={styles.WelcomeScreen__topSection}>
 				<Button variant='bare'>{t('screen.welcome.Skip')}</Button>
 			</View>
-			<WelcomeIllustration scrollOffset={scrollOffset} />
-			<WelcomeSwiper ref={swiperRef} scrollOffset={scrollOffset} />
+			<View style={styles.WelcomeScreen__content}>
+				<WelcomeIllustration scrollOffset={scrollOffset} />
+				<WelcomeSwiper ref={swiperRef} scrollOffset={scrollOffset} />
+			</View>
 			<WelcomePagination scrollOffset={scrollOffset} />
 			<View style={styles.WelcomeScreen__bottomSection}>
 				{isLastSlide ? (
@@ -88,6 +90,10 @@ const styles = StyleSheet.create((theme) => ({
 	WelcomeScreen__topSection: {
 		alignItems: 'flex-end',
 		marginHorizontal: theme.spacing.lg
+	},
+	WelcomeScreen__content: {
+		flex: 1,
+		justifyContent: 'center'
 	},
 	WelcomeScreen__bottomSection: {
 		marginHorizontal: theme.spacing.lg,
