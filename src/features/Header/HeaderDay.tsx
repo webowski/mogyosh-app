@@ -42,12 +42,13 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 				}
 			]}
 		>
-			<Text style={[commonStyles.headerTitle, { textAlign: 'center' }]}>
-				{titleDate}
-			</Text>
-
-			<WeekCalendar />
 			<Banner />
+			<View style={{ marginTop: 14 }}>
+				<Text style={[commonStyles.headerTitle, { textAlign: 'center' }]}>
+					{titleDate}
+				</Text>
+			</View>
+			<WeekCalendar />
 		</View>
 	)
 }
