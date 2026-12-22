@@ -9,6 +9,7 @@ import { useCalendarStore } from '@/shared/model/calendar.store'
 import WeekCalendar from '@/features/Calendar/WeekCalendar'
 import { formatTitleDate } from '@/shared/lib/time'
 
+import { Banner } from '@/features/Ads/Banner'
 import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { commonStyles, STYLE_VARS } from '@/shared/styles/common'
 
@@ -46,6 +47,7 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 			</Text>
 
 			<WeekCalendar />
+			<Banner />
 		</View>
 	)
 }

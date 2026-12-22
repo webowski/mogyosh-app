@@ -1,3 +1,4 @@
+import { STYLE_VARS } from '@/shared/styles/common'
 import { useEffect, useState } from 'react'
 import { useWindowDimensions } from 'react-native'
 import { BannerAdSize, BannerView } from 'yandex-mobile-ads'
@@ -13,9 +14,14 @@ export function Banner() {
 	useEffect(() => {
 		let isActive = true
 
-		BannerAdSize.stickySize(Math.floor(width)).then((bannerSize) => {
+		const bannerWidth = Math.floor(width - STYLE_VARS.sidePadding * 2)
+
+		BannerAdSize.stickySize(bannerWidth).then((bannerSize) => {
 			if (isActive) setSize(bannerSize)
 		})
+		// BannerAdSize.stickySize(Math.floor(width)).then((bannerSize) => {
+		// 	if (isActive) setSize(bannerSize)
+		// })
 
 		return () => {
 			isActive = false
