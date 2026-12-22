@@ -1,7 +1,7 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 import { useNetworkState } from 'expo-network'
-import { BottomTabBarProps } from 'expo-router/js-tabs'
-import { ParamListBase, TabNavigationState } from 'expo-router/react-navigation'
+import { router, type Href } from 'expo-router'
+import type { BottomTabBarProps } from 'expo-router/js-tabs'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -36,11 +36,13 @@ function formatDate(date: Date): string {
 	return `${day}.${month}.${year}`
 }
 
-export default function NavPanel({
-	state,
-	descriptors,
-	navigation
-}: NavPanelProps) {
+// Navigate via the global router: tab bar props have no navigation object
+function navigateToRoute(routeName: string) {
+	const path = routeName === 'index' ? '/' : `/${routeName}`
+	router.navigate(path as Href)
+}
+
+export default function NavPanel({ state, descriptors }: NavPanelProps) {
 	// const { buildHref } = useLinkBuilder()
 	const insets = useSafeAreaInsets()
 	const { theme } = useUnistyles()
@@ -109,7 +111,7 @@ export default function NavPanel({
 		if (routeItem) {
 			const routeName = Object.keys(routeItem)[0]
 			if (currentRoute !== routeName) {
-				navigation.navigate(routeName)
+				navigateToRoute(routeName)
 			}
 		}
 	}
@@ -120,7 +122,7 @@ export default function NavPanel({
 		if (routeItem) {
 			const routeName = Object.keys(routeItem)[0]
 			if (currentRoute !== routeName) {
-				navigation.navigate(routeName)
+				navigateToRoute(routeName)
 			}
 		}
 	}
@@ -134,7 +136,7 @@ export default function NavPanel({
 						onSelect={() => {
 							setIsActionSheetOpen(false)
 							if (currentRoute !== 'allTasks') {
-								navigation.navigate('allTasks')
+								navigateToRoute('allTasks')
 							}
 						}}
 					/>
@@ -168,7 +170,7 @@ export default function NavPanel({
 						setIsActionSheetOpen(false)
 						setSwipeRoute(routeName)
 						if (currentRoute !== routeName) {
-							navigation.navigate(routeName)
+							navigateToRoute(routeName)
 						}
 					}}
 				/>
@@ -191,7 +193,7 @@ export default function NavPanel({
 
 				<NavButton
 					isFocused={isCurrentRoute('motivation', state)}
-					onPress={() => navigation.navigate('motivation')}
+					onPress={() => navigateToRoute('motivation')}
 					icon={<SVGIconTarget width={36} height={36} />}
 				/>
 
@@ -224,7 +226,7 @@ export default function NavPanel({
 				{/* <NavButton
 					isFocused={isCurrentRoute('createTask', state)}
 					onPress={() => {
-						navigation.navigate('createTask')
+						navigateToRoute('createTask')
 						// setSwipeRoute('task')
 					}}
 					icon={<SVGIconPlus width={32} height={32} />}
@@ -294,10 +296,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 	}
 }))
 
-function isCurrentRoute(
-	routeName: string,
-	state: TabNavigationState<ParamListBase>
-) {
+function isCurrentRoute(routeName: string, state: BottomTabBarProps['state']) {
 	const currentRouteName = state.routes[state.index]?.name
 	return currentRouteName === routeName
 }
