@@ -22,13 +22,13 @@ Sentry.init({
 
 	// Adds more context data to events (IP address, cookies, user, etc.)
 	// For more information, visit: https://docs.sentry.io/platforms/react-native/data-management/data-collected/
-	sendDefaultPii: true,
+	sendDefaultPii: false,
 
 	// Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-	tracesSampleRate: 1.0,
+	tracesSampleRate: 0.1,
 
 	// Profiles a share of sampled traces. Adjust this value in production.
-	profilesSampleRate: 1.0,
+	profilesSampleRate: 0.1,
 
 	// Enable Logs
 	enableLogs: true,
@@ -36,7 +36,7 @@ Sentry.init({
 	// Define how likely Replay events are sampled.
 	// This sets the sample rate to be 10%. You may want this to be 100% while
 	// in development and sample at a lower rate in production
-	replaysSessionSampleRate: 0.1,
+	replaysSessionSampleRate: 0.05,
 
 	// Define how likely Replay events are sampled when an error occurs.
 	replaysOnErrorSampleRate: 1,
