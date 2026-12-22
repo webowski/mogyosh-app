@@ -52,3 +52,5 @@ example
 
 # Editor
 /.gigacode_vsc
+
+.env.local
