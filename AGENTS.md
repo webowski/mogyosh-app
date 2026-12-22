@@ -35,7 +35,7 @@ This is a React Native mobile application built with Expo
 
 ## Technology Stack
 
-- Framework: Expo SDK 57 (Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/)
+- Framework: Expo SDK 58 (Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/)
 - Language: TypeScript
 - Routing: Expo Router
 - State Management: Zustand
@@ -51,7 +51,7 @@ This is a React Native mobile application built with Expo
 
 ### BottomSheet
 
-@lodev09/react-native-true-sheet [Migrating to v3](https://sheet.lodev09.com/migration)
+@lodev09/react-native-true-sheet [Migration](https://sheet.lodev09.com/migration)
 
 ## React Native Expo разработка
 
