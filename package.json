@@ -71,6 +71,7 @@
     "react-native-worklets": "0.13.3",
     "react-textarea-autosize": "^8.5.9",
     "victory-native": "^45.0.0",
+    "yandex-mobile-ads": "^8.8.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
