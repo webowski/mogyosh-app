@@ -157,8 +157,10 @@ export default function RootLayout() {
 				</Stack.Protected>
 
 				{/* Only for guests */}
+				{/* Also the fallback route while auth is loading (hidden by the overlay) */}
+				{/* <Stack.Protected guard={isLoading || (hasSeenWelcome && !isAuthenticated)}> */}
 				<Stack.Protected
-					guard={false && !isLoading && hasSeenWelcome && !isAuthenticated}
+					guard={!isLoading && hasSeenWelcome && !isAuthenticated}
 				>
 					<Stack.Screen name='(auth)/login' options={{ headerShown: false }} />
 				</Stack.Protected>
