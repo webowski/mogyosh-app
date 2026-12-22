@@ -87,7 +87,9 @@
     "unrs-resolver@1.12.2": true,
     "react-native-enriched-markdown@1.2.0": true,
     "msgpackr-extract@3.0.7": true,
-    "@parcel/watcher@2.6.0": true
+    "@parcel/watcher@2.6.0": true,
+    "@sentry/cli@2.58.6": true,
+    "@sentry/cli@3.8.2": true
   },
   "jest": {
     "preset": "jest-expo",
