@@ -110,7 +110,14 @@
           "organization": "webowski"
         }
       ],
-      "expo-build-properties"
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraMavenRepos": ["https://ads.maven.yandex.net/"]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
