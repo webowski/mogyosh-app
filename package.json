@@ -20,6 +20,7 @@
     "@lodev09/react-native-true-sheet": "^4.2.3",
     "@quidone/react-native-wheel-picker": "^1.7.5",
     "@react-native-vector-icons/material-design-icons": "^14.0.2",
+    "@sentry/react-native": "^8.40.2",
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.108.9",
     "date-fns": "^4.4.0",
