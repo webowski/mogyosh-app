@@ -12,6 +12,7 @@ import Header from '@/features/Header/Header'
 import { useNavStore } from '@/features/Navigation/model/navStore'
 import { Providers } from '@/features/Providers'
 import { useWelcomeStore } from '@/features/Welcome/model/welcome.store'
+import { initializeAds } from '@/services/Ads/initialize-ads'
 import { commonStyles } from '@/shared/styles/common'
 import { STATIC_COLORS } from '@/shared/styles/themes'
 import { Button } from '@/shared/ui/Button'
@@ -94,6 +95,11 @@ export default Sentry.wrap(function RootLayout() {
 			SplashScreen.hideAsync()
 		}
 	}, [isLoading])
+
+	// Ads
+	useEffect(() => {
+		initializeAds()
+	}, [])
 
 	// Network / unknown error while checking session (before we know auth state)
 	if (errorKind && !isAuthenticated && !isLoading) {
