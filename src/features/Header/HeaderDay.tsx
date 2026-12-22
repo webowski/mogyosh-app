@@ -38,17 +38,20 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 				commonStyles.Header,
 				{
 					paddingTop: insets.top + STYLE_VARS.insetPlus - 6,
-					paddingBottom: 6
+					paddingBottom: 6,
+					paddingHorizontal: 0
 				}
 			]}
 		>
 			<Banner />
-			<View style={{ marginTop: 14 }}>
+			<View
+				style={{ paddingHorizontal: STYLE_VARS.sidePadding, marginTop: 14 }}
+			>
 				<Text style={[commonStyles.headerTitle, { textAlign: 'center' }]}>
 					{titleDate}
 				</Text>
+				<WeekCalendar />
 			</View>
-			<WeekCalendar />
 		</View>
 	)
 }
