@@ -127,7 +127,15 @@ export default function ActionSheet({ children }: PropsWithChildren) {
 					]}
 				>
 					<View style={styles.grabber} />
-					<View style={styles.content}>{children}</View>
+					<View style={styles.content}>
+						{/* <Button
+							title='Try!'
+							onPress={() => {
+								Sentry.captureException(new Error('First error'))
+							}}
+						/> */}
+						{children}
+					</View>
 				</Animated.View>
 			</GestureDetector>
 		</>
