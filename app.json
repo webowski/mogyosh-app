@@ -109,7 +109,8 @@
           "project": "mogyosh",
           "organization": "webowski"
         }
-      ]
+      ],
+      "expo-build-properties"
     ],
     "experiments": {
       "typedRoutes": true,
