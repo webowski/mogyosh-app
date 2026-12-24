@@ -10,6 +10,7 @@ import WeekCalendar from '@/features/Calendar/WeekCalendar'
 import { formatTitleDate } from '@/shared/lib/time'
 
 import { Banner } from '@/features/Ads/Banner'
+import { useSubscription } from '@/features/Premium/model/useSubscription'
 import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { commonStyles, STYLE_VARS } from '@/shared/styles/common'
 
@@ -20,6 +21,7 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 	const selectedDate = useCalendarStore((state) => state.selectedDate)
 
 	const [titleDate, setTitleDate] = useState(formatTitleDate(selectedDate))
+	const { isPremium } = useSubscription()
 
 	useLanguageChange(() => {
 		setTitleDate(formatTitleDate(selectedDate))
@@ -43,7 +45,7 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 				}
 			]}
 		>
-			<Banner />
+			{!isPremium && <Banner />}
 			<View
 				style={{ paddingHorizontal: STYLE_VARS.sidePadding, marginTop: 14 }}
 			>
