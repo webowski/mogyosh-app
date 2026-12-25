@@ -4,7 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActivityIndicator, Platform, Text, View } from 'react-native'
+import { Platform, Text, View } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 
 import { useAuth, useAuthBootstrap } from '@/features/Auth/model/useAuth'
@@ -14,7 +14,6 @@ import { Providers } from '@/features/Providers'
 import { useWelcomeStore } from '@/features/Welcome/model/welcome.store'
 import { initializeAds } from '@/services/Ads/initialize-ads'
 import { commonStyles } from '@/shared/styles/common'
-import { STATIC_COLORS } from '@/shared/styles/themes'
 import { Button } from '@/shared/ui/Button'
 import * as Sentry from '@sentry/react-native'
 
@@ -139,6 +138,11 @@ export default Sentry.wrap(function RootLayout() {
 				/>
 			)}
 
+			{/* Shown while auth is loading */}
+			<Stack.Protected guard={isLoading}>
+				<Stack.Screen name='loading' options={{ headerShown: false }} />
+			</Stack.Protected>
+
 			{/* Always render Stack — required by Expo Router on first render */}
 			<Stack
 				screenOptions={{
@@ -201,25 +205,6 @@ export default Sentry.wrap(function RootLayout() {
 					<Stack.Screen name='(auth)/login' options={{ headerShown: false }} />
 				</Stack.Protected>
 			</Stack>
-
-			{/* Optional overlay while auth is loading (splash already covers this) */}
-			{isLoading && (
-				<View
-					pointerEvents='none'
-					style={{
-						position: 'absolute',
-						top: 0,
-						left: 0,
-						right: 0,
-						bottom: 0,
-						justifyContent: 'center',
-						alignItems: 'center',
-						backgroundColor: theme.colors.primary
-					}}
-				>
-					<ActivityIndicator color={STATIC_COLORS.white} size={32} />
-				</View>
-			)}
 		</Providers>
 	)
 })
