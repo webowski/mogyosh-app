@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useUnistyles } from 'react-native-unistyles'
 
+import { useInterstitialAd } from '@/features/Ads'
 import {
 	BlockActionPanel,
 	BlockSettingsSheet,
@@ -23,6 +24,8 @@ import { TaskCreateSheet } from '@/features/TaskCreate/TaskCreateSheet'
 export default function NavPanelLayout() {
 	const { theme } = useUnistyles()
 	const { t } = useTranslation()
+
+	useInterstitialAd()
 
 	return (
 		<>
