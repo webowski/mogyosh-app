@@ -5,12 +5,12 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 
 import { createZustandStorage } from '@/shared/lib/mmkv'
 
-// const EXITS_BETWEEN_ADS = 5
-const EXITS_BETWEEN_ADS = 1
-// const MINIMUM_INTERVAL_MS = 10 * 60 * 1000
-const MINIMUM_INTERVAL_MS = 0
-// const DAILY_LIMIT = 3
-const DAILY_LIMIT = 100
+const EXITS_BETWEEN_ADS = 5
+// const EXITS_BETWEEN_ADS = 1
+const MINIMUM_INTERVAL_MS = 10 * 60 * 1000
+// const MINIMUM_INTERVAL_MS = 0
+const DAILY_LIMIT = 3
+// const DAILY_LIMIT = 100
 
 interface InterstitialState {
 	exitCount: number
