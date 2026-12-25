@@ -138,11 +138,6 @@ export default Sentry.wrap(function RootLayout() {
 				/>
 			)}
 
-			{/* Shown while auth is loading */}
-			<Stack.Protected guard={isLoading}>
-				<Stack.Screen name='loading' options={{ headerShown: false }} />
-			</Stack.Protected>
-
 			{/* Always render Stack — required by Expo Router on first render */}
 			<Stack
 				screenOptions={{
@@ -151,6 +146,11 @@ export default Sentry.wrap(function RootLayout() {
 					}
 				}}
 			>
+				{/* Shown while auth is loading */}
+				<Stack.Protected guard={isLoading}>
+					<Stack.Screen name='loading' options={{ headerShown: false }} />
+				</Stack.Protected>
+
 				{/* Welcome: shown once, before everything else */}
 				<Stack.Protected guard={!isLoading && !hasSeenWelcome}>
 					<Stack.Screen name='welcome' options={{ headerShown: false }} />
