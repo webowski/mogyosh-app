@@ -1,5 +1,5 @@
-import { NativeStackHeaderProps } from 'expo-router/build/react-navigation/native-stack'
-import { BottomTabHeaderProps } from 'expo-router/js-tabs'
+import type { NativeStackHeaderProps } from 'expo-router'
+import type { BottomTabHeaderProps } from 'expo-router/js-tabs'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
