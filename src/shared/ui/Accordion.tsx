@@ -1,21 +1,7 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 import { useState, type PropsWithChildren } from 'react'
-import {
-	LayoutAnimation,
-	Platform,
-	Pressable,
-	Text,
-	UIManager,
-	View
-} from 'react-native'
+import { LayoutAnimation, Pressable, Text, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
-
-if (
-	Platform.OS === 'android' &&
-	UIManager.setLayoutAnimationEnabledExperimental
-) {
-	UIManager.setLayoutAnimationEnabledExperimental(true)
-}
 
 type AccordionItemProps = PropsWithChildren & {
 	title: string
