@@ -1,6 +1,7 @@
 import type { Provider } from '@supabase/supabase-js'
 import { makeRedirectUri } from 'expo-auth-session'
-import * as QueryParams from 'expo-auth-session/build/QueryParams'
+// remove: import * as QueryParams from 'expo-auth-session/build/QueryParams'
+import { getQueryParams } from '@/shared/lib/getQueryParams'
 import * as WebBrowser from 'expo-web-browser'
 
 import { Alert } from 'react-native'
@@ -31,7 +32,7 @@ export async function createSessionFromUrl(url: string) {
 		return null
 	}
 
-	const { params, errorCode } = QueryParams.getQueryParams(url)
+	const { params, errorCode } = getQueryParams(url)
 
 	if (errorCode) {
 		console.log('AUTH errorCode:', errorCode)
