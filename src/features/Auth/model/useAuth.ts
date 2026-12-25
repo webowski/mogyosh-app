@@ -1,6 +1,9 @@
+import * as Linking from 'expo-linking'
 import { useEffect } from 'react'
+import { Alert } from 'react-native'
 
 import {
+	createSessionFromUrl,
 	getSession,
 	signInWithEmail,
 	signInWithGoogle,
@@ -12,7 +15,6 @@ import {
 	type AuthErrorKind,
 	getAuthErrorKind
 } from '@/shared/lib/getAuthErrorKind'
-import { Alert } from 'react-native'
 import { useAuthStore } from './auth.store'
 
 async function performAuthSessionRefresh() {
@@ -75,10 +77,43 @@ export function useAuthBootstrap() {
 	}, [])
 
 	// Deep link (magic link / OAuth callback)
-	// PASTE the existing deep link useEffect here unchanged, except:
-	// setErrorKind(getAuthErrorKind(error))
-	// becomes
-	// useAuthStore.setState({ errorKind: getAuthErrorKind(error) })
+	useEffect(() => {
+		const isAuthCallbackUrl = (url: string) => {
+			// Ignore expo-development-client and similar launch URLs
+			if (url.includes('expo-development-client')) {
+				return false
+			}
+			// Only process URLs that look like OAuth / magic-link callbacks
+			return (
+				url.includes('access_token=') ||
+				url.includes('refresh_token=') ||
+				url.includes('code=') ||
+				url.includes('error=')
+			)
+		}
+
+		const handleUrl = async (url: string | null) => {
+			if (!url || !isAuthCallbackUrl(url)) return
+
+			try {
+				await createSessionFromUrl(url)
+			} catch (error) {
+				Alert.alert(
+					'Deep link auth error',
+					String(error instanceof Error ? error.message : error)
+				)
+				useAuthStore.setState({ errorKind: getAuthErrorKind(error) })
+			}
+		}
+
+		Linking.getInitialURL().then(handleUrl)
+
+		const subscription = Linking.addEventListener('url', (event) => {
+			handleUrl(event.url)
+		})
+
+		return () => subscription.remove()
+	}, [])
 }
 
 export function useAuth() {
