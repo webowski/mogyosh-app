@@ -9,7 +9,6 @@ import { useCalendarStore } from '@/shared/model/calendar.store'
 import WeekCalendar from '@/features/Calendar/WeekCalendar'
 import { formatTitleDate } from '@/shared/lib/time'
 
-import { Banner } from '@/features/Ads/Banner'
 import { useSubscription } from '@/features/Premium/model/useSubscription'
 import { useLanguageChange } from '@/shared/i18n/useLanguageChange'
 import { commonStyles, STYLE_VARS } from '@/shared/styles/common'
@@ -45,9 +44,13 @@ export default function HeaderDay({ options, navigation, route }: HeaderProps) {
 				}
 			]}
 		>
-			{!isPremium && <Banner />}
+			{/* {!isPremium && <Banner />} */}
 			<View
-				style={{ paddingHorizontal: STYLE_VARS.sidePadding, marginTop: 14 }}
+				style={{
+					paddingHorizontal: STYLE_VARS.sidePadding,
+					// marginTop: isPremium ? 0 : 14
+					marginTop: 0
+				}}
 			>
 				<Text style={[commonStyles.headerTitle, { textAlign: 'center' }]}>
 					{titleDate}
