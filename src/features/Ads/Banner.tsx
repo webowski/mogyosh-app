@@ -1,6 +1,5 @@
-import { STYLE_VARS } from '@/shared/styles/common'
 import { useEffect, useState } from 'react'
-import { useWindowDimensions } from 'react-native'
+import { View, useWindowDimensions } from 'react-native'
 import { BannerAdSize, BannerView } from 'yandex-mobile-ads'
 
 const AD_UNIT_ID = __DEV__
@@ -13,15 +12,13 @@ export function Banner() {
 
 	useEffect(() => {
 		let isActive = true
+		const adWidth = Math.floor(width)
 
-		const bannerWidth = Math.floor(width - STYLE_VARS.sidePadding * 2)
-
-		BannerAdSize.stickySize(bannerWidth).then((bannerSize) => {
+		// Используйте stickySize для закрепленного баннера внизу/верху экрана
+		// или inlineSize(adWidth, 250) для баннера внутри ScrollView / FlatList
+		BannerAdSize.stickySize(adWidth).then((bannerSize) => {
 			if (isActive) setSize(bannerSize)
 		})
-		// BannerAdSize.stickySize(Math.floor(width)).then((bannerSize) => {
-		// 	if (isActive) setSize(bannerSize)
-		// })
 
 		return () => {
 			isActive = false
@@ -30,5 +27,20 @@ export function Banner() {
 
 	if (!size || !AD_UNIT_ID) return null
 
-	return <BannerView size={size} adRequest={{ adUnitId: AD_UNIT_ID }} />
+	return (
+		<View
+			style={{ width: size.width, height: size.height, alignSelf: 'center' }}
+		>
+			<BannerView
+				size={size}
+				adRequest={{ adUnitId: AD_UNIT_ID }}
+				onAdImpression={() => {
+					// Сработает, когда баннер пробыл на экране > 2 сек и показ оплачен
+				}}
+				onAdFailedToLoad={(event) => {
+					if (__DEV__) console.warn('Yandex Banner error:', event.nativeEvent)
+				}}
+			/>
+		</View>
+	)
 }
