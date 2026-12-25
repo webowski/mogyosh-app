@@ -19,7 +19,6 @@ async function performAuthSessionRefresh() {
 	try {
 		// 1. Читаем сессию из storage (не бросает AuthSessionMissingError)
 		const currentSession = await getSession()
-		console.log('SESSION', currentSession?.user?.email)
 
 		if (!currentSession) {
 			// Нет сессии — нормальное состояние для незалогиненного пользователя
