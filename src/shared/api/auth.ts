@@ -4,7 +4,6 @@ import { makeRedirectUri } from 'expo-auth-session'
 import { getQueryParams } from '@/shared/lib/getQueryParams'
 import * as WebBrowser from 'expo-web-browser'
 
-import { Alert } from 'react-native'
 import { supabaseClient } from './supabaseClient'
 
 // const testUserEmail = process.env.EXPO_PUBLIC_TEST_USER_EMAIL!
@@ -25,7 +24,7 @@ WebBrowser.maybeCompleteAuthSession()
 const redirectTo = makeRedirectUri()
 
 export async function createSessionFromUrl(url: string) {
-	console.log('AUTH CALLBACK URL:', url)
+	// console.log('AUTH CALLBACK URL:', url)
 
 	// Ignore non-auth launch URLs (e.g. expo-development-client)
 	if (url.includes('expo-development-client')) {
@@ -95,11 +94,11 @@ async function signInWithOAuthProvider(provider: Provider) {
 
 	const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
 
-	Alert.alert('Yandex result.type', result.type) // temp debug
+	// Alert.alert('Yandex result.type', result.type) // temp debug
 
-	console.log('AUTH WebBrowser result type:', result.type)
+	// console.log('AUTH WebBrowser result type:', result.type)
 	if (result.type === 'success') {
-		console.log('AUTH success url:', result.url)
+		// console.log('AUTH success url:', result.url)
 		return createSessionFromUrl(result.url)
 	}
 
