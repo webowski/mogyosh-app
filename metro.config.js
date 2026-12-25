@@ -1,6 +1,5 @@
-const {
-    getSentryExpoConfig
-} = require("@sentry/react-native/metro");
+const { getSentryExpoConfig } = require('@sentry/react-native/metro')
+const { withUnistylesConfig } = require('react-native-unistyles/metro')
 
 module.exports = (() => {
 	const config = getSentryExpoConfig(__dirname)
@@ -32,5 +31,5 @@ module.exports = (() => {
 		return context.resolveRequest(context, moduleName, platform)
 	}
 
-	return config
+	return withUnistylesConfig(config)
 })()
