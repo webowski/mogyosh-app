@@ -7,6 +7,16 @@ import { useSubscription } from '@/features/Premium/model/useSubscription'
 import type { InterstitialAdService } from '@/shared/domain/ads'
 import { canShowInterstitial, useInterstitialStore } from './interstitial.store'
 
+const COUNTED_PATHNAMES = new Set([
+	'/',
+	'/allTasks',
+	'/task',
+	'/scheme',
+	'/calendar',
+	'/progress',
+	'/motivation'
+])
+
 export function useInterstitialAd(
 	adService: InterstitialAdService = interstitialAdService
 ) {
@@ -20,11 +30,12 @@ export function useInterstitialAd(
 	}, [isEnabled, adService])
 
 	useEffect(() => {
-		const isTaskExit =
-			previousPathname.current === '/task' && pathname !== '/task'
+		const isSpecificScreenExit =
+			previousPathname.current !== pathname &&
+			COUNTED_PATHNAMES.has(previousPathname.current)
 		previousPathname.current = pathname
 
-		if (!isTaskExit || !isEnabled) return
+		if (!isSpecificScreenExit || !isEnabled) return
 
 		const { registerExit, markShown } = useInterstitialStore.getState()
 		registerExit()
