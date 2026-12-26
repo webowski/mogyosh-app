@@ -1,17 +1,10 @@
-import type { BlockSettings, BlockType } from '@/shared/domain/block'
-
-export type MotivationExampleBlock = {
-	text_content: string
-	type: BlockType
-	settings?: BlockSettings
-	children?: MotivationExampleBlock[]
-}
+import { ExampleBlock } from '@/shared/domain/block'
 
 export type MotivationExample = {
 	id: string
 	titleKey: string
 	descriptionKey: string
-	blocks: MotivationExampleBlock[]
+	blocks: ExampleBlock[]
 }
 
 export const EXAMPLE_MOTIVATION: MotivationExample = {

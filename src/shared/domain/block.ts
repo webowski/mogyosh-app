@@ -138,6 +138,14 @@ export type BlockCreatePayload = {
 	parent_id?: string | null
 	optimisticId?: string
 	sort_order?: string | null
+	checkable?: boolean
+	journaled?: boolean
+	in_stats?: boolean
+	settings?: BlockSettings
+}
+
+export type ExampleBlock = BlockCreatePayload & {
+	children?: ExampleBlock[]
 }
 
 export type BlockInsert = {

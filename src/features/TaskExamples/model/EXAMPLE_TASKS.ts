@@ -1,24 +1,18 @@
+import { ExampleBlock } from '@/shared/domain/block'
 import { minutesToMilliseconds } from 'date-fns'
-
-import type { BlockSettings, BlockType } from '@/shared/domain/block'
-
-type TaskExampleBlock = {
-	text_content: string
-	type: BlockType
-	settings?: BlockSettings
-}
 
 export type TaskExample = {
 	id: string
 	titleKey: string
 	descriptionKey: string
 	taskTitleKey: string
-	blocks: TaskExampleBlock[]
+	blocks: ExampleBlock[]
 }
 
-const WORKOUT_REST_BLOCK: TaskExampleBlock = {
+const WORKOUT_REST_BLOCK: ExampleBlock = {
 	text_content: 'workout.rest',
 	type: 't',
+	checkable: true,
 	settings: { duration: minutesToMilliseconds(2), timerDirection: 'decreasing' }
 }
 
@@ -39,31 +33,33 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'workout.stretching',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 
 			{ text_content: 'workout.pullUps', type: 'h2' },
 			{
 				text_content: 'workout.set1',
 				type: 'c',
+				checkable: true,
+				journaled: true,
+				in_stats: true,
 				settings: {
-					count: 10,
-					checkable: true,
-					journaled: true,
-					in_stats: true
+					count: 10
 				}
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set2',
 				type: 'c',
-				settings: { count: 8, checkable: true }
+				checkable: true,
+				settings: { count: 8 }
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set3',
 				type: 'c',
-				settings: { count: 6, checkable: true }
+				checkable: true,
+				settings: { count: 6 }
 			},
 			WORKOUT_REST_BLOCK,
 
@@ -71,26 +67,28 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'workout.set1',
 				type: 'c',
+				checkable: true,
+				journaled: true,
+				in_stats: true,
 				settings: {
 					value: 50,
 					units: 'kg',
-					count: 10,
-					checkable: true,
-					journaled: true,
-					in_stats: true
+					count: 10
 				}
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set2',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 8, checkable: true }
+				checkable: true,
+				settings: { value: 50, units: 'kg', count: 8 }
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set3',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 6, checkable: true }
+				checkable: true,
+				settings: { value: 50, units: 'kg', count: 6 }
 			},
 			WORKOUT_REST_BLOCK,
 
@@ -98,26 +96,28 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'workout.set1',
 				type: 'c',
+				checkable: true,
+				journaled: true,
+				in_stats: true,
 				settings: {
 					value: 50,
 					units: 'kg',
-					count: 10,
-					checkable: true,
-					journaled: true,
-					in_stats: true
+					count: 10
 				}
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set2',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 8, checkable: true }
+				checkable: true,
+				settings: { value: 50, units: 'kg', count: 8 }
 			},
 			WORKOUT_REST_BLOCK,
 			{
 				text_content: 'workout.set3',
 				type: 'c',
-				settings: { value: 50, units: 'kg', count: 6, checkable: true }
+				checkable: true,
+				settings: { value: 50, units: 'kg', count: 6 }
 			}
 		]
 	},
@@ -134,59 +134,59 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'shopping.Oranges',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Tomatoes',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Cucumbers',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Parsley',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Cabbage',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Chicken',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Tea',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Sour cream',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{ text_content: 'shopping.Household goods', type: 'h3' },
 			{
 				text_content: 'shopping.Toothpaste',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'shopping.Washing powder',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{ text_content: 'shopping.Supplements, medications', type: 'h3' },
 			{
 				text_content: 'shopping.Vitamin D',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			}
 		]
 	},
@@ -203,32 +203,32 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'recipe.Steak',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'recipe.Butter',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'recipe.Garlic',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'recipe.Rosemary',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'recipe.VegetableOil',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 			{
 				text_content: 'recipe.SaltPepper',
 				type: 'ul',
-				settings: { checkable: true }
+				checkable: true
 			},
 
 			{ text_content: 'recipe.Cooking', type: 'h2' },
