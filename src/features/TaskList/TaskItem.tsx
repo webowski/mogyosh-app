@@ -259,15 +259,6 @@ export default function TaskItem({
 						// 	itemHeight.value = e.nativeEvent.layout.height
 						// }}
 					>
-						{isCompleted && (
-							<Animated.View
-								style={[
-									styles.Card__completedBackground,
-									completeContainerStyle
-								]}
-							/>
-						)}
-
 						{isByTimeBool && primaryTime && (
 							<Text style={styles.Card__time}>
 								{formatTime(
@@ -275,6 +266,15 @@ export default function TaskItem({
 									hourFormat
 								)}
 							</Text>
+						)}
+
+						{isCompleted && (
+							<Animated.View
+								style={[
+									styles.Card__completedBackground,
+									completeContainerStyle
+								]}
+							/>
 						)}
 
 						{isSortMode && (
