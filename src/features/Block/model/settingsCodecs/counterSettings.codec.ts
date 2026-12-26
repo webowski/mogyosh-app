@@ -1,4 +1,8 @@
-import type { CounterBlockSettings } from '@/shared/domain/block'
+import type {
+	CounterBlockSettings,
+	CountUnits,
+	ValueUnits
+} from '@/shared/domain/block'
 import type { BlockSettingsCodec } from './types'
 
 export const counterSettingsCodecV1: BlockSettingsCodec<CounterBlockSettings> =
@@ -14,10 +18,10 @@ export const counterSettingsCodecV1: BlockSettingsCodec<CounterBlockSettings> =
 		],
 		decode: ([value, units, goal, count, countUnits, countGoal]) => ({
 			value: Number(value ?? 0),
-			units: String(units ?? ''),
+			units: (units || undefined) as ValueUnits | undefined,
 			goal: Number(goal ?? 0),
 			count: Number(count ?? 0),
-			countUnits: String(countUnits ?? ''),
+			countUnits: (countUnits || undefined) as CountUnits | undefined,
 			countGoal: Number(countGoal ?? 0)
 		})
 	}
