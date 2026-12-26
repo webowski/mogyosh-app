@@ -36,7 +36,7 @@ function DebugBlockRow({ data }: { data: BlockData }) {
 
 	return (
 		<View style={styles.Row}>
-			{data.settings?.checkable && (
+			{data.checkable && (
 				<Checkbox checked={checked} onPress={handlePressCheckbox} />
 			)}
 			<Text style={styles.Row__text}>{data.text_content || '(пусто)'}</Text>

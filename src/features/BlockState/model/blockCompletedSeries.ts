@@ -9,10 +9,13 @@ type TextDayState = { completed: boolean }
  * (text codec: { completed: boolean }).
  */
 export const getBlockCompletedSeries = (
-	block: Pick<BlockEntity, 'type' | 'states' | 'settings'>
+	block: Pick<
+		BlockEntity,
+		'type' | 'states' | 'checkable' | 'journaled' | 'in_stats' | 'settings'
+	>
 ): { date: Date; completed: boolean }[] => {
-	if (!block.settings?.in_stats) return []
-	if (!block.settings?.checkable || !block.settings?.journaled) return []
+	if (!block.in_stats) return []
+	if (!block.checkable || !block.journaled) return []
 
 	const completedDays: { date: Date; completed: boolean }[] = []
 

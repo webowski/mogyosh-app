@@ -114,7 +114,7 @@ export default function ExpandableHeadingBlock({
 					onRemove?.()
 				}}
 			/>
-			{data.settings?.checkable && (
+			{data.checkable && (
 				<Checkbox
 					style={blockStyles.Block__checkbox}
 					checked={checked}

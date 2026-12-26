@@ -26,11 +26,8 @@ const isHeadingBlock = (block: BlockEntity): boolean =>
 
 /** Text-only Progress rows: headings and paragraphs with in_stats, without checkable calendar */
 const isStatsTextBlock = (block: BlockEntity): boolean => {
-	if (block.settings?.in_stats !== true) return false
-	if (
-		block.settings?.checkable === true &&
-		block.settings?.journaled === true
-	) {
+	if (block.in_stats !== true) return false
+	if (block.checkable === true && block.journaled === true) {
 		return false
 	}
 	return isHeadingBlock(block) || block.type === 'p'
@@ -38,9 +35,9 @@ const isStatsTextBlock = (block: BlockEntity): boolean => {
 
 /** Checkable + journaled + in_stats, any type except counter/timer/stopwatch */
 const isStatsCalendarBlock = (block: BlockEntity): boolean => {
-	if (block.settings?.in_stats !== true) return false
-	if (block.settings?.checkable !== true) return false
-	if (block.settings?.journaled !== true) return false
+	if (block.in_stats !== true) return false
+	if (block.checkable !== true) return false
+	if (block.journaled !== true) return false
 	if (CHART_BLOCK_TYPES.has(block.type)) return false
 	return true
 }
@@ -86,7 +83,7 @@ const buildStatsItems = (blocks: BlockEntity[]): StatsItem[] => {
 	const statsItems: StatsItem[] = []
 
 	for (const block of orderedBlocks) {
-		if (block.settings?.in_stats !== true) continue
+		if (block.in_stats !== true) continue
 
 		if (isStatsTextBlock(block)) {
 			statsItems.push({ kind: 'text', block })

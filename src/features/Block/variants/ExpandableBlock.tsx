@@ -91,7 +91,7 @@ export default function ExpandableBlock({
 					onRemove?.()
 				}}
 			/>
-			{data.settings?.checkable && (
+			{data.checkable && (
 				<Checkbox
 					style={blockStyles.Block__checkbox}
 					checked={checked}

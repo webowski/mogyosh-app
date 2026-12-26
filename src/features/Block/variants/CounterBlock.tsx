@@ -81,7 +81,7 @@ export default function CounterBlock({
 				</View>
 			</View>
 			<View style={blockStyles.Timer__actions}>
-				{data.settings?.checkable && (
+				{data.checkable && (
 					<Checkbox checked={checked} onPress={handlePressCheckbox} />
 				)}
 			</View>

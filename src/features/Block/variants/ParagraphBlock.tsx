@@ -49,7 +49,7 @@ export default function ParagraphBlock({
 					onRemove?.()
 				}}
 			/>
-			{data.settings?.checkable && (
+			{data.checkable && (
 				<Checkbox
 					style={blockStyles.Block__checkbox}
 					checked={checked}

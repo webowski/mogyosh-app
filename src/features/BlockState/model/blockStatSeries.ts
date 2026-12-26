@@ -3,10 +3,10 @@ import { getStatValueFromDayState, type StatField } from './blockStatValue'
 import { parseByteaHex } from './dayLayout'
 
 export const getBlockStatSeries = (
-	block: Pick<BlockEntity, 'type' | 'states' | 'settings'>,
+	block: Pick<BlockEntity, 'type' | 'states' | 'in_stats' | 'settings'>,
 	field: StatField = 'value'
 ): { date: Date; value: number }[] => {
-	if (!block.settings?.in_stats) return []
+	if (!block.in_stats) return []
 
 	const series: { date: Date; value: number }[] = []
 
