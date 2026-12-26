@@ -114,7 +114,6 @@
         "expo-build-properties",
         {
           "android": {
-            "kotlinVersion": "2.2.10",
             "extraMavenRepos": ["https://ads.maven.yandex.net/"]
           }
         }
