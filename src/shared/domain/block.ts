@@ -56,20 +56,19 @@ export type ValueUnits =
 
 export type CountUnits = 'reps' | 'pcs'
 
-export type TimerBlockSettings = CommonBlockSettings & {
+export type TimerBlockSettings = {
 	duration?: number
 	timerDirection?: TimerDirection
 }
 
-export type StopwatchBlockSettings = CommonBlockSettings & {
+export type StopwatchBlockSettings = {
 	duration?: number
 }
 
-export type CounterBlockSettings = CommonBlockSettings & {
+export type CounterBlockSettings = {
 	value?: number
 	units?: ValueUnits
 	goal?: number
-
 	count?: number
 	countUnits?: CountUnits
 	countGoal?: number
@@ -77,14 +76,13 @@ export type CounterBlockSettings = CommonBlockSettings & {
 
 export type LinkViewMode = 'shortcut' | 'url'
 
-export type LinkBlockSettings = CommonBlockSettings & {
+export type LinkBlockSettings = {
 	linkViewMode?: LinkViewMode
 }
 
 // Loose superset used across UI components (data.settings?.duration и т.п.) —
 // какие поля реально есть, определяется block.type, а не типом на уровне TS
-export type BlockSettings = CommonBlockSettings &
-	Partial<TimerBlockSettings> &
+export type BlockSettings = Partial<TimerBlockSettings> &
 	Partial<CounterBlockSettings> &
 	Partial<LinkBlockSettings>
 
@@ -103,6 +101,9 @@ export type BlockEntity = {
 	parent_id?: BlockId | null
 	type: BlockType
 	text_content: string
+	checkable: boolean
+	journaled: boolean
+	in_stats: boolean
 	settings: BlockSettings
 	priority?: number | null
 	sort_order: string | null
@@ -119,6 +120,9 @@ export type BlockRow = {
 	type: BlockType
 	text_content: string
 	settings: string // hex-encoded bytea, decoded via decodeBlockSettingsFromHex(type, settings)
+	checkable: boolean
+	journaled: boolean
+	in_stats: boolean
 	priority: number
 	sort_order: string | null
 	block_states: BlockMonthStateEntity[]

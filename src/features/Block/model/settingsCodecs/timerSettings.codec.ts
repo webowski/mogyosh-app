@@ -13,16 +13,10 @@ const DIRECTION_FROM_CODE: Record<number, TimerDirection> = {
 export const timerSettingsCodecV1: BlockSettingsCodec<TimerBlockSettings> = {
 	version: 1,
 	encode: (settings) => [
-		settings.checkable ?? false,
-		settings.journaled ?? false,
-		settings.in_stats ?? false,
 		settings.duration ?? 0,
 		DIRECTION_CODE[settings.timerDirection ?? 'increasing']
 	],
-	decode: ([checkable, journaled, inStats, duration, directionCode]) => ({
-		checkable: Boolean(checkable),
-		journaled: Boolean(journaled),
-		in_stats: Boolean(inStats),
+	decode: ([duration, directionCode]) => ({
 		duration: Number(duration ?? 0),
 		timerDirection: DIRECTION_FROM_CODE[Number(directionCode ?? 0)]
 	})

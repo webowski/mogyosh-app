@@ -5,7 +5,7 @@ import { Text } from 'react-native'
 import { useUnistyles } from 'react-native-unistyles'
 import { useShallow } from 'zustand/react/shallow'
 
-import type { BlockSettings } from '@/shared/domain/block'
+import { BlockEntity } from '@/shared/domain/block'
 import type { TaskId } from '@/shared/domain/ids'
 import { useEditorToolbarStore } from '@/shared/model/editorToolbar.store'
 import { STYLE_VARS } from '@/shared/styles/common'
@@ -39,13 +39,25 @@ export function BlockSettingsSheet() {
 		}
 	}, [isOpen])
 
-	const handleChange = (patch: BlockSettings) => {
+	const handleChange = (
+		patch: Partial<
+			Pick<BlockEntity, 'checkable' | 'journaled' | 'in_stats' | 'settings'>
+		>
+	) => {
 		if (!focusedBlock) return
+
+		const nextPatch =
+			patch.settings !== undefined
+				? {
+						...patch,
+						settings: { ...focusedBlock.settings, ...patch.settings }
+					}
+				: patch
 
 		updateBlock.mutate({
 			id: focusedBlock.id,
 			taskId: activeItemId as TaskId,
-			patch: { settings: { ...focusedBlock.settings, ...patch } }
+			patch: nextPatch
 		})
 	}
 

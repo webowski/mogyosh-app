@@ -312,9 +312,7 @@ export default function BlockNode({
 								color={theme.colors.minor}
 							/>
 						</Animated.View>
-						{data.settings?.journaled && (
-							<View style={blockStyles.Block__journaled} />
-						)}
+						{data.journaled && <View style={blockStyles.Block__journaled} />}
 					</View>
 					{isChildShown &&
 						data.children.map((child) => (

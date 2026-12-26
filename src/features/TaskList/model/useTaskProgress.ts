@@ -26,7 +26,7 @@ export const useTaskProgress = (taskId: TaskId | null) => {
 				}
 			}
 
-			const blocks = await blockAPI.getBlocks(taskId)
+			const blocks = await blockAPI.getCheckableBlocks(taskId)
 			const { completedCount, totalCount, progress } = calculateProgress(
 				blocks,
 				selectedDate
@@ -44,18 +44,14 @@ export const useTaskProgress = (taskId: TaskId | null) => {
  * Only checkable blocks are counted
  */
 export const calculateProgress = (blocks: BlockEntity[], date: Date) => {
-	const checkableBlocks = blocks.filter(
-		(block) => block.settings?.checkable === true
-	)
-
-	if (checkableBlocks.length === 0) {
+	if (blocks.length === 0) {
 		return { completedCount: 0, totalCount: 0, progress: 0 }
 	}
 
-	const completedCount = checkableBlocks.filter((block) =>
+	const completedCount = blocks.filter((block) =>
 		isBlockCompleted(block, date)
 	).length
-	const totalCount = checkableBlocks.length
+	const totalCount = blocks.length
 	const progress = completedCount / totalCount
 
 	return { completedCount, totalCount, progress }

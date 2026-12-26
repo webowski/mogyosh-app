@@ -7,15 +7,22 @@ export const useUpdateBlock = () => {
 		id: BlockId
 		taskId: TaskId
 		patch: Partial<
-			Pick<BlockEntity, 'text_content' | 'type' | 'sort_order' | 'settings'>
+			Pick<
+				BlockEntity,
+				| 'text_content'
+				| 'type'
+				| 'sort_order'
+				| 'settings'
+				| 'checkable'
+				| 'journaled'
+				| 'in_stats'
+			>
 		>
 	}) => {
 		const { updateBlock, enqueueOperation } = useBlockStore.getState()
 
-		// 1. Instantly update UI
 		updateBlock(payload.id, payload.taskId, payload.patch)
 
-		// 2. Enqueue for server sync
 		enqueueOperation({
 			type: 'update',
 			id: payload.id,

@@ -28,7 +28,14 @@ export type BlockOperationUpdate = {
 	patch: Partial<
 		Pick<
 			BlockEntity,
-			'text_content' | 'type' | 'sort_order' | 'settings' | 'parent_id'
+			| 'text_content'
+			| 'type'
+			| 'sort_order'
+			| 'settings'
+			| 'parent_id'
+			| 'checkable'
+			| 'journaled'
+			| 'in_stats'
 		>
 	>
 }

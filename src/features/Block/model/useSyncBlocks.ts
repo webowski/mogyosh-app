@@ -30,12 +30,15 @@ const isUuid = (value: string) =>
 
 const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 	const insertPayload: Record<string, unknown> = {
-		text_content: block.text_content,
 		task_id: block.task_id,
 		parent_id: block.parent_id ?? null,
 		type: block.type,
-		sort_order: block.sort_order,
-		settings: encodeBlockSettingsToHex(block.type, block.settings ?? {})
+		text_content: block.text_content,
+		checkable: block.checkable ?? false,
+		journaled: block.journaled ?? false,
+		in_stats: block.in_stats ?? false,
+		settings: encodeBlockSettingsToHex(block.type, block.settings ?? {}),
+		sort_order: block.sort_order
 	}
 
 	// Client UUID → idempotent create. Legacy optimistic-* → server generates id.
@@ -72,10 +75,12 @@ const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 
 		useBlockStore.getState().replaceOptimisticBlock(tempId, block.task_id, {
 			...existing,
+			checkable: existing.checkable ?? false,
+			journaled: existing.journaled ?? false,
+			in_stats: existing.in_stats ?? false,
 			settings: decodeBlockSettingsFromHex(existing.type, existing.settings),
 			text_content: currentInfo
 		})
-
 		return existing
 	}
 
@@ -86,6 +91,9 @@ const syncCreate = async (block: BlockEntity, tempId: BlockId) => {
 
 	useBlockStore.getState().replaceOptimisticBlock(tempId, block.task_id, {
 		...data,
+		checkable: data.checkable ?? false,
+		journaled: data.journaled ?? false,
+		in_stats: data.in_stats ?? false,
 		settings: decodeBlockSettingsFromHex(data.type, data.settings),
 		text_content: currentInfo
 	})
@@ -107,9 +115,30 @@ const syncUpdate = async (
 	taskId: TaskId,
 	patch: BlockOperationUpdate['patch']
 ) => {
-	let dbPatch: Record<string, unknown> = { ...patch }
+	const dbPatch: Record<string, unknown> = {}
 
-	if (patch.settings) {
+	if (patch.text_content !== undefined) {
+		dbPatch.text_content = patch.text_content
+	}
+	if (patch.type !== undefined) {
+		dbPatch.type = patch.type
+	}
+	if (patch.sort_order !== undefined) {
+		dbPatch.sort_order = patch.sort_order
+	}
+	if (patch.parent_id !== undefined) {
+		dbPatch.parent_id = patch.parent_id
+	}
+	if (patch.checkable !== undefined) {
+		dbPatch.checkable = patch.checkable
+	}
+	if (patch.journaled !== undefined) {
+		dbPatch.journaled = patch.journaled
+	}
+	if (patch.in_stats !== undefined) {
+		dbPatch.in_stats = patch.in_stats
+	}
+	if (patch.settings !== undefined) {
 		const blockType =
 			useBlockStore
 				.getState()
@@ -117,10 +146,7 @@ const syncUpdate = async (
 			patch.type ??
 			'p'
 
-		dbPatch = {
-			...dbPatch,
-			settings: encodeBlockSettingsToHex(blockType, patch.settings)
-		}
+		dbPatch.settings = encodeBlockSettingsToHex(blockType, patch.settings)
 	}
 
 	const { error } = await supabaseClient

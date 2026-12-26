@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, Text, TextInput, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
-import type { BlockEntity, BlockSettings } from '@/shared/domain/block'
+import type { BlockEntity } from '@/shared/domain/block'
 import { findUnitById, type UnitCategory } from '@/shared/domain/units'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Toggle } from '@/shared/ui/Toggle'
@@ -15,13 +15,17 @@ const COUNT_PICKER_MAX = 200
 
 type BlockSettingsFormProps = {
 	block: BlockEntity
-	onChange: (patch: BlockSettings) => void
+	onChange: (
+		patch: Partial<
+			Pick<BlockEntity, 'checkable' | 'journaled' | 'in_stats' | 'settings'>
+		>
+	) => void
 }
 
 /**
- * Renders settings fields specific to the block's type. Common fields
- * (checkable, journaled) apply to every *Block variant; type-specific
- * fields are added below for timer/stopwatch/counter.
+ * Renders settings fields specific to the block's type.
+ * Common flags (checkable, journaled, in_stats) live on BlockEntity;
+ * type-specific fields stay in block.settings.
  */
 export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 	const { theme } = useUnistyles()
@@ -45,7 +49,9 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 		: t('units.selectPlaceholder')
 
 	const handleOpenValuePicker = () => {
-		if (!isValueSet) onChange({ value: 0 })
+		if (!isValueSet) {
+			onChange({ settings: { ...settings, value: 0 } })
+		}
 		openCounterValueSheet({
 			blockId: block.id,
 			taskId: block.task_id,
@@ -58,7 +64,9 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 	}
 
 	const handleOpenCountPicker = () => {
-		if (!isCountSet) onChange({ count: 0 })
+		if (!isCountSet) {
+			onChange({ settings: { ...settings, count: 0 } })
+		}
 		openCounterValueSheet({
 			blockId: block.id,
 			taskId: block.task_id,
@@ -86,7 +94,12 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							keyboardType='numeric'
 							defaultValue={String(settings.goal ?? 0)}
 							onEndEditing={(event) =>
-								onChange({ goal: Number(event.nativeEvent.text || 0) })
+								onChange({
+									settings: {
+										...settings,
+										goal: Number(event.nativeEvent.text || 0)
+									}
+								})
 							}
 						/>
 					</View>
@@ -104,7 +117,11 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							{isValueSet && (
 								<Pressable
 									hitSlop={8}
-									onPress={() => onChange({ value: undefined })}
+									onPress={() =>
+										onChange({
+											settings: { ...settings, value: undefined }
+										})
+									}
 								>
 									<MaterialDesignIcons
 										name='close-circle-outline'
@@ -134,7 +151,11 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							{isCountSet && (
 								<Pressable
 									hitSlop={8}
-									onPress={() => onChange({ count: undefined })}
+									onPress={() =>
+										onChange({
+											settings: { ...settings, count: undefined }
+										})
+									}
 								>
 									<MaterialDesignIcons
 										name='close-circle-outline'
@@ -155,7 +176,12 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							keyboardType='numeric'
 							defaultValue={String(settings.countGoal ?? 0)}
 							onEndEditing={(event) =>
-								onChange({ countGoal: Number(event.nativeEvent.text || 0) })
+								onChange({
+									settings: {
+										...settings,
+										countGoal: Number(event.nativeEvent.text || 0)
+									}
+								})
 							}
 						/>
 					</View>
@@ -174,7 +200,10 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							defaultValue={String((settings.duration ?? 0) / 1000)}
 							onEndEditing={(event) =>
 								onChange({
-									duration: Number(event.nativeEvent.text || 0) * 1000
+									settings: {
+										...settings,
+										duration: Number(event.nativeEvent.text || 0) * 1000
+									}
 								})
 							}
 						/>
@@ -192,7 +221,11 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 								settings.timerDirection !== 'decreasing' &&
 									styles.Form__modeOption_active
 							]}
-							onPress={() => onChange({ timerDirection: 'increasing' })}
+							onPress={() =>
+								onChange({
+									settings: { ...settings, timerDirection: 'increasing' }
+								})
+							}
 						>
 							{t('block.Up')}
 						</Text>
@@ -202,13 +235,18 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 								settings.timerDirection === 'decreasing' &&
 									styles.Form__modeOption_active
 							]}
-							onPress={() => onChange({ timerDirection: 'decreasing' })}
+							onPress={() =>
+								onChange({
+									settings: { ...settings, timerDirection: 'decreasing' }
+								})
+							}
 						>
 							{t('block.Down')}
 						</Text>
 					</View>
 				</View>
 			)}
+
 			{block.type !== 'img' && (
 				<>
 					<View style={styles.Form__divider} />
@@ -225,12 +263,12 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 							</Text>
 						</View>
 						<Toggle
-							value={settings.checkable ?? false}
+							value={block.checkable}
 							onChange={(checkable) => onChange({ checkable })}
 						/>
 					</View>
 
-					{(settings.checkable ?? false) && (
+					{block.checkable && (
 						<View style={styles.Form__row}>
 							<View style={styles.Form__rowLabel}>
 								<MaterialDesignIcons
@@ -243,7 +281,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 								</Text>
 							</View>
 							<Toggle
-								value={settings.journaled ?? false}
+								value={block.journaled}
 								onChange={(journaled) => onChange({ journaled })}
 							/>
 						</View>
@@ -252,7 +290,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 					{(['h1', 'h2', 'h3', 'h4', 'h1e', 'h2e', 'h3e', 'h4e', 'p'].includes(
 						block.type
 					) ||
-						(settings.journaled ?? false)) && (
+						block.journaled) && (
 						<View style={styles.Form__row}>
 							<View style={styles.Form__rowLabel}>
 								<MaterialDesignIcons
@@ -265,7 +303,7 @@ export function BlockSettingsForm({ block, onChange }: BlockSettingsFormProps) {
 								</Text>
 							</View>
 							<Toggle
-								value={settings.in_stats ?? false}
+								value={block.in_stats}
 								onChange={(in_stats) => onChange({ in_stats })}
 							/>
 						</View>

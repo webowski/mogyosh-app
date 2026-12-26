@@ -95,7 +95,7 @@ export function useBlockLogic({
 	const updateBlockState = useUpdateBlockState()
 	const updateBlockPersistentState = useUpdateBlockPersistentState()
 
-	const isJournaled = data.settings?.journaled ?? false
+	const isJournaled = data.journaled
 
 	const [checked, setChecked] = useState(isBlockCompleted(data, selectedDate))
 

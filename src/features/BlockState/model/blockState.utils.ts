@@ -56,10 +56,10 @@ export const isBlockCompletedOnDate = (
  * Journaled ("несквозной"): reads the per-day bit from the matching month's bitmap.
  */
 export const isBlockCompleted = (
-	block: Pick<BlockEntity, 'type' | 'states' | 'settings'>,
+	block: Pick<BlockEntity, 'type' | 'states' | 'journaled'>,
 	date: Date
 ): boolean => {
-	const isJournaled = block.settings?.journaled ?? false
+	const isJournaled = block.journaled ?? false
 
 	if (!isJournaled) {
 		const persistentState = block.states?.find((state) => state.month === null)

@@ -34,6 +34,9 @@ const makeBlockObject = (blockRow: BlockRow): BlockEntity => ({
 	parent_id: blockRow.parent_id,
 	type: blockRow.type,
 	text_content: blockRow.text_content,
+	checkable: blockRow.checkable,
+	journaled: blockRow.journaled,
+	in_stats: blockRow.in_stats,
 	settings: decodeBlockSettingsFromHex(blockRow.type, blockRow.settings),
 	states: blockRow.block_states ?? [],
 	priority: blockRow.priority,
@@ -65,6 +68,40 @@ const getBlocks = async (taskId: TaskId): Promise<BlockEntity[]> => {
 		console.error('getBlocks caught error:', error)
 		throw error
 	}
+}
+
+const getCheckableBlocks = async (taskId: TaskId): Promise<BlockEntity[]> => {
+	try {
+		const { data, error } = await supabaseClient
+			.from('blocks')
+			.select(SUBITEMS_SELECT)
+			.eq('task_id', taskId)
+			.eq('checkable', true)
+			.order('sort_order', { ascending: true })
+
+		if (error) {
+			console.error('Error fetching checkable blocks:', error)
+			throw error
+		}
+
+		return (data ?? []).map(makeBlockObject)
+	} catch (error) {
+		console.error('getCheckableBlocks caught error:', error)
+		throw error
+	}
+}
+
+const getStatsBlocks = async (taskId: TaskId): Promise<BlockEntity[]> => {
+	const { data, error } = await supabaseClient
+		.from('blocks')
+		.select(SUBITEMS_SELECT)
+		.eq('task_id', taskId)
+		.eq('in_stats', true)
+		.order('sort_order', { ascending: true })
+
+	if (error) throw error
+
+	return (data ?? []).map(makeBlockObject)
 }
 
 type SetBlockCompletedParams = {
@@ -146,19 +183,6 @@ const setBlockPersistentCompleted = async ({
 	return makeBlockObject(data)
 }
 
-const getStatsBlocks = async (taskId: TaskId): Promise<BlockEntity[]> => {
-	const { data, error } = await supabaseClient
-		.from('blocks')
-		.select(SUBITEMS_SELECT)
-		.eq('task_id', taskId)
-
-	if (error) throw error
-
-	return (data ?? [])
-		.map(makeBlockObject)
-		.filter((block) => block.settings?.in_stats)
-}
-
 type ClearBlockDayStateParams = {
 	blockId: BlockId
 	date: Date
@@ -210,12 +234,13 @@ const clearBlockPersistentState = async ({
 }
 
 export const blockAPI = {
-	getBlocks,
-	setBlockCompleted,
-	clearBlockDayState,
-	clearBlockPersistentState,
 	createBlock,
 	deleteBlock,
+	getBlocks,
+	getCheckableBlocks,
+	getStatsBlocks,
+	setBlockCompleted,
 	setBlockPersistentCompleted,
-	getStatsBlocks
+	clearBlockDayState,
+	clearBlockPersistentState
 }

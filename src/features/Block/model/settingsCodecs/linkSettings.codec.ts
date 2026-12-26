@@ -12,16 +12,8 @@ const VIEW_MODE_FROM_CODE: Record<number, LinkViewMode> = {
 
 export const linkSettingsCodecV1: BlockSettingsCodec<LinkBlockSettings> = {
 	version: 1,
-	encode: (settings) => [
-		settings.checkable ?? false,
-		settings.journaled ?? false,
-		settings.in_stats ?? false,
-		VIEW_MODE_CODE[settings.linkViewMode ?? 'shortcut']
-	],
-	decode: ([checkable, journaled, inStats, viewModeCode]) => ({
-		checkable: Boolean(checkable),
-		journaled: Boolean(journaled),
-		in_stats: Boolean(inStats),
+	encode: (settings) => [VIEW_MODE_CODE[settings.linkViewMode ?? 'shortcut']],
+	decode: ([viewModeCode]) => ({
 		linkViewMode: VIEW_MODE_FROM_CODE[Number(viewModeCode ?? 0)]
 	})
 }
