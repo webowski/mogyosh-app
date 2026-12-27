@@ -13,11 +13,11 @@ export function DragSortIndicator({ style }: DragSortIndicatorProps) {
 	const { theme } = useUnistyles()
 
 	const indicatorStyle = useAnimatedStyle(() => {
-		if (!state.active.value) return { opacity: 0 }
+		if (!state.active.get()) return { opacity: 0 }
 
-		const order = state.flatOrder.value
-		const heights = state.rowHeights.value
-		const dropIndex = state.dropIndex.value
+		const order = state.flatOrder.get()
+		const heights = state.rowHeights.get()
+		const dropIndex = state.dropIndex.get()
 
 		let cumulativeY = 0
 		for (let i = 0; i < dropIndex && i < order.length; i++) {
@@ -28,7 +28,7 @@ export function DragSortIndicator({ style }: DragSortIndicatorProps) {
 			opacity: 1,
 			transform: [
 				{ translateY: cumulativeY - 1 },
-				{ translateX: state.dropDepth.value * indentStep }
+				{ translateX: state.dropDepth.get() * indentStep }
 			]
 		}
 	})

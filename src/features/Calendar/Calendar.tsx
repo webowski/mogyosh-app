@@ -240,7 +240,7 @@ const Month = React.memo(function Month({
 }: MonthProps) {
 	const animatedStyle = useAnimatedStyle(() => ({
 		transform: [
-			{ translateX: (index - 2) * calendarWidth + swipeTranslationValue.value }
+			{ translateX: (index - 2) * calendarWidth + swipeTranslationValue.get() }
 		]
 	}))
 

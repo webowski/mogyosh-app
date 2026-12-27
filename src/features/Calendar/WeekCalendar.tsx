@@ -122,7 +122,7 @@ const Week = ({
 }: WeekProps) => {
 	const weekAnimatedStyle = useAnimatedStyle(() => ({
 		transform: [
-			{ translateX: (index - 2) * weekWidth + swipeTranslationValue.value }
+			{ translateX: (index - 2) * weekWidth + swipeTranslationValue.get() }
 		]
 	}))
 

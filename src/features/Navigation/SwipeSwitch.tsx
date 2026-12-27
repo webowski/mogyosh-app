@@ -87,8 +87,8 @@ const SlideItem: React.FC<SlideItemProps> = ({
 
 	const animatedStyle = useAnimatedStyle(() => {
 		// Raw distance from this cell to current position
-		const rawTransX = col * SLIDE_WIDTH - posX.value
-		const rawTransY = row * SLIDE_HEIGHT - posY.value
+		const rawTransX = col * SLIDE_WIDTH - posX.get()
+		const rawTransY = row * SLIDE_HEIGHT - posY.get()
 
 		// Wrap to the nearest copy in the circular grid
 		const transX = wrapToPeriod(rawTransX, TOTAL_W)
