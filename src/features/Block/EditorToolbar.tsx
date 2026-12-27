@@ -8,6 +8,7 @@ import {
 	Pressable,
 	Text,
 	TextInput,
+	TextInputInstance,
 	useWindowDimensions,
 	View
 } from 'react-native'
@@ -43,7 +44,7 @@ export default function EditorToolbar() {
 		(state) => state.isCustomInputFocused
 	)
 
-	const focusKeeperRef = useRef<TextInput>(null)
+	const focusKeeperRef = useRef<TextInputInstance>(null)
 
 	const {
 		focusedBlock,
