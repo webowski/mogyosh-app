@@ -21,6 +21,9 @@ export const useCreateBlock = () => {
 			task_id: TaskId | null
 			parent_id?: BlockId | null
 			type?: BlockEntity['type']
+			checkable?: boolean
+			journaled?: boolean
+			in_stats?: boolean
 			settings?: BlockEntity['settings']
 			optimisticId?: BlockId
 			afterId?: BlockId | null
@@ -43,9 +46,9 @@ export const useCreateBlock = () => {
 			parent_id: payload.parent_id ?? null,
 			type: payload.type ?? 'p',
 			text_content: payload.text_content,
-			checkable: false,
-			journaled: false,
-			in_stats: false,
+			checkable: payload.checkable ?? false,
+			journaled: payload.journaled ?? false,
+			in_stats: payload.in_stats ?? false,
 			settings: payload.settings ?? {},
 			priority: null,
 			sort_order,
