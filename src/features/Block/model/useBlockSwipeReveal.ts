@@ -1,5 +1,4 @@
-import { useMemo } from 'react'
-import { Gesture } from 'react-native-gesture-handler'
+import { usePanGesture } from 'react-native-gesture-handler'
 import {
 	Extrapolation,
 	interpolate,
@@ -15,31 +14,28 @@ const SWIPE_OPEN_THRESHOLD = 40
 export function useBlockSwipeReveal(onOpen: () => void) {
 	const swipeOffset = useSharedValue(0)
 
-	const swipeGesture = useMemo(
-		() =>
-			Gesture.Pan()
-				.activeOffsetX(-10)
-				.failOffsetX(10)
-				.failOffsetY([-10, 10])
-				.onUpdate((event) => {
-					'worklet'
-					swipeOffset.value = Math.min(
-						Math.max(-event.translationX, 0),
-						SWIPE_REVEAL_WIDTH
-					)
-				})
-				.onEnd((_event, success) => {
-					'worklet'
-					if (success && swipeOffset.value >= SWIPE_OPEN_THRESHOLD) {
-						scheduleOnRN(onOpen)
-					}
-				})
-				.onFinalize(() => {
-					'worklet'
-					swipeOffset.value = withTiming(0)
-				}),
-		[onOpen, swipeOffset]
-	)
+	const swipeGesture = usePanGesture({
+		activeOffsetX: -10,
+		failOffsetX: 10,
+		failOffsetY: [-10, 10],
+		onUpdate: (event) => {
+			'worklet'
+			swipeOffset.value = Math.min(
+				Math.max(-event.translationX, 0),
+				SWIPE_REVEAL_WIDTH
+			)
+		},
+		onDeactivate: (event) => {
+			'worklet'
+			if (!event.canceled && swipeOffset.value >= SWIPE_OPEN_THRESHOLD) {
+				scheduleOnRN(onOpen)
+			}
+		},
+		onFinalize: () => {
+			'worklet'
+			swipeOffset.value = withTiming(0)
+		}
+	})
 
 	const contentStyle = useAnimatedStyle(() => ({
 		transform: [{ translateX: -swipeOffset.value }]

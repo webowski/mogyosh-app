@@ -1,7 +1,10 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
+import {
+	GestureDetector,
+	useCompetingGestures
+} from 'react-native-gesture-handler'
 import { KeyboardController } from 'react-native-keyboard-controller'
 import Animated from 'react-native-reanimated'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
@@ -95,10 +98,7 @@ export default function BlockNode({
 	const { swipeGesture, contentStyle, gearStyle } =
 		useBlockSwipeReveal(handleOpenPanel)
 
-	const rowGesture = useMemo(
-		() => Gesture.Race(gesture, swipeGesture),
-		[gesture, swipeGesture]
-	)
+	const rowGesture = useCompetingGestures(gesture, swipeGesture)
 
 	let content
 
