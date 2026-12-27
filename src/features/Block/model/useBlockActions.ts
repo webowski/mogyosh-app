@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Alert, Platform } from 'react-native'
 import type { EnrichedMarkdownTextInputInstance } from 'react-native-enriched-markdown'
 import { useShallow } from 'zustand/react/shallow'
@@ -22,6 +23,7 @@ export function useBlockActions({
 	shouldRestoreFocus = true,
 	holdFocus
 }: UseBlockActionsOptions = {}) {
+	const { t } = useTranslation()
 	const activeItemId = useEditorToolbarStore((state) => state.activeItemId)
 	const focusedBlockId = useEditorToolbarStore((state) => state.focusedBlockId)
 	const inputRefs = useEditorToolbarStore((state) => state.inputRefs)
@@ -174,7 +176,7 @@ export function useBlockActions({
 				'Сменить тип блока?',
 				'При мене типа статистика прогресса по этому блоку будет удалена безвозвратно.',
 				[
-					{ text: '{t('buttons.Cancel')}', style: 'cancel' },
+					{ text: t('buttons.Cancel'), style: 'cancel' },
 					{
 						text: 'Сменить',
 						style: 'destructive',
