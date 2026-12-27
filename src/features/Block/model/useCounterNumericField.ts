@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Platform, type TextInput } from 'react-native'
+import { Platform, type TextInputInstance } from 'react-native'
 
 import type { BlockEntity } from '@/shared/domain/block'
 import { useBlurOnKeyboardHide } from '@/shared/lib/useBlurOnKeyboardHide'
@@ -16,7 +16,7 @@ export const useCounterNumericField = (
 ) => {
 	const updateBlock = useUpdateBlock()
 
-	const inputRef = useRef<TextInput>(null)
+	const inputRef = useRef<TextInputInstance>(null)
 
 	const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 	const fieldTokenRef = useRef<symbol | null>(null)
