@@ -1,7 +1,7 @@
 import type { NativeStackHeaderProps } from 'expo-router'
 import { BottomTabHeaderProps } from 'expo-router/js-tabs'
 import { useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StyleSheet } from 'react-native-unistyles'
 
@@ -13,6 +13,7 @@ import { formatNavDate } from '@/shared/lib/time'
 import { useCalendarStore } from '@/shared/model/calendar.store'
 import { useTaskStore } from '@/shared/model/task.store'
 import { commonStyles, STYLE_VARS } from '@/shared/styles/common'
+import { useRenameTaskSheetStore } from '../TaskList/model/renameTaskSheet.store'
 
 type HeaderProps = BottomTabHeaderProps | NativeStackHeaderProps
 
@@ -26,12 +27,18 @@ export default function HeaderTask({
 	const categoryMap = useCategoriesStore((state) => state.entities)
 	const selectedTaskId = useTaskStore((state) => state.selectedTaskId)
 	const selectedDate = useCalendarStore((state) => state.selectedDate)
+	const openRenameTaskSheet = useRenameTaskSheetStore((store) => store.open)
 
 	const { data, isLoading, error } = useTaskById(selectedTaskId)
 
 	const [titleDate, setTitleDate] = useState(formatNavDate(selectedDate))
 
 	// if (isLoading) return <ActivityIndicator />
+
+	const handleTitlePress = () => {
+		if (!data) return
+		openRenameTaskSheet({ taskId: data.id, title: data.title })
+	}
 
 	useLanguageChange(() => {
 		setTitleDate(formatNavDate(selectedDate))
@@ -60,7 +67,9 @@ export default function HeaderTask({
 						? makeCategoryPath(data?.category?.id, categoryMap)
 						: ' '}
 				</Text>
-				<Text style={commonStyles.headerTitle}>{!error && data?.title}</Text>
+				<Pressable onPress={handleTitlePress} hitSlop={8}>
+					<Text style={commonStyles.headerTitle}>{!error && data?.title}</Text>
+				</Pressable>
 			</View>
 			<View style={styles.HeaderTask__dateBadge}>
 				<Text style={styles.HeaderTask__dateBadgeText}>

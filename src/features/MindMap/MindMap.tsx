@@ -17,13 +17,6 @@ import {
 } from './model/layout'
 import type { LayoutNode, MindMapNode } from './model/types'
 
-interface MindMapProps {
-	data: MindMapNode
-	width: number
-	height: number
-	onTaskPress?: (taskId: string) => void
-}
-
 const MIN_SCALE = 0.3
 const MAX_SCALE = 3
 const PADDING = 24
@@ -53,7 +46,25 @@ function computeFitTransform(
 	}
 }
 
-export function MindMap({ data, width, height, onTaskPress }: MindMapProps) {
+interface MindMapProps {
+	data: MindMapNode
+	width: number
+	height: number
+	onTaskPress?: (taskId: string) => void
+	onTaskLongPress?: (
+		taskId: string,
+		positionX: number,
+		positionY: number
+	) => void
+}
+
+export function MindMap({
+	data,
+	width,
+	height,
+	onTaskPress,
+	onTaskLongPress
+}: MindMapProps) {
 	const { theme } = useUnistyles()
 	const measureWidth = useMemo(() => getDefaultMeasureWidth(), [])
 
@@ -105,44 +116,49 @@ export function MindMap({ data, width, height, onTaskPress }: MindMapProps) {
 		return result
 	}
 
-	const handleTap = (e: any) => {
-		if (!onTaskPress) return
+	const findTaskNode = (screenX: number, screenY: number) => {
+		const localX = (screenX - width / 2 - translateX.value) / scale.value
+		const localY = (screenY - height / 2 - translateY.value) / scale.value
 
-		const cx = width / 2
-		const cy = height / 2
+		return flattenNodes(layoutRef.current).find(
+			(node) =>
+				node.type === 'task' &&
+				Math.abs(localX - node.x) <= node.width / 2 &&
+				Math.abs(localY - node.y) <= NODE_HEIGHT / 2
+		)
+	}
 
-		const screenX = e.x
-		const screenY = e.y
+	const handleTap = (screenX: number, screenY: number) => {
+		const node = findTaskNode(screenX, screenY)
+		if (node) onTaskPress?.(node.id)
+	}
 
-		const localX = (screenX - cx - translateX.value) / scale.value
-		const localY = (screenY - cy - translateY.value) / scale.value
-
-		const allNodes = flattenNodes(layoutRef.current)
-
-		for (const node of allNodes) {
-			if (node.type === 'task') {
-				const nodeLeft = node.x - node.width / 2
-				const nodeRight = node.x + node.width / 2
-				const nodeTop = node.y - NODE_HEIGHT / 2
-				const nodeBottom = node.y + NODE_HEIGHT / 2
-
-				if (
-					localX >= nodeLeft &&
-					localX <= nodeRight &&
-					localY >= nodeTop &&
-					localY <= nodeBottom
-				) {
-					onTaskPress(node.id)
-					return
-				}
-			}
-		}
+	const handleLongPress = (
+		screenX: number,
+		screenY: number,
+		absoluteX: number,
+		absoluteY: number
+	) => {
+		const node = findTaskNode(screenX, screenY)
+		if (node) onTaskLongPress?.(node.id, absoluteX, absoluteY)
 	}
 
 	const tapGesture = Gesture.Tap()
 		.numberOfTaps(1)
 		.onEnd((event) => {
-			scheduleOnRN(handleTap, event)
+			scheduleOnRN(handleTap, event.x, event.y)
+		})
+
+	const longPressGesture = Gesture.LongPress()
+		.minDuration(500)
+		.onStart((event) => {
+			scheduleOnRN(
+				handleLongPress,
+				event.x,
+				event.y,
+				event.absoluteX,
+				event.absoluteY
+			)
 		})
 
 	const panGesture = Gesture.Pan()
@@ -167,7 +183,7 @@ export function MindMap({ data, width, height, onTaskPress }: MindMapProps) {
 	const composedGesture = Gesture.Simultaneous(
 		panGesture,
 		pinchGesture,
-		tapGesture
+		Gesture.Exclusive(longPressGesture, tapGesture)
 	)
 
 	return (

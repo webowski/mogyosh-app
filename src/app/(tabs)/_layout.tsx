@@ -20,6 +20,7 @@ import NavPanel from '@/features/Navigation/NavPanel'
 import { DatePickerSheet } from '@/features/Schedule/ui/DatePickerSheet'
 import { TimePickerSheet } from '@/features/Schedule/ui/TimePickerSheet'
 import { TaskCreateSheet } from '@/features/TaskCreate/TaskCreateSheet'
+import { RenameTaskSheet } from '@/features/TaskList/RenameTaskSheet'
 
 export default function NavPanelLayout() {
 	const { theme } = useUnistyles()
@@ -117,6 +118,7 @@ export default function NavPanelLayout() {
 			<UnitSheet />
 
 			<TaskCreateSheet />
+			<RenameTaskSheet />
 			<TimePickerSheet />
 			<DatePickerSheet />
 		</>

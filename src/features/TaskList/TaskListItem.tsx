@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { Alert, Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated'
@@ -13,6 +14,7 @@ import { useTaskStore } from '@/shared/model/task.store'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { triggerHapticLight } from '@/shared/ui/Haptic'
 import { formatScheduleLabel } from '../Schedule/model/scheduleLabel'
+import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 
 type TaskListItemProps = {
 	data: TaskEntity
@@ -25,7 +27,9 @@ export default function TaskListItem({
 }: TaskListItemProps) {
 	const router = useRouter()
 	const { theme } = useUnistyles()
+	const { t } = useTranslation()
 
+	const openRenameTaskSheet = useRenameTaskSheetStore((store) => store.open)
 	const setSelectedTaskId = useTaskStore((store) => store.setSelectedTaskId)
 	const setSwipeRoute = useNavStore((store) => store.setSwipeRoute)
 	const openContextMenu = useContextMenuStore((store) => store.openContextMenu)
@@ -79,6 +83,11 @@ export default function TaskListItem({
 				onPress: () => {
 					onSchedulePress?.(data)
 				}
+			},
+			{
+				title: t('buttons.Rename'),
+				onPress: () =>
+					openRenameTaskSheet({ taskId: data.id, title: data.title })
 			},
 			{
 				title: 'Удалить',

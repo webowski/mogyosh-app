@@ -258,6 +258,18 @@ const createTask = async (payload: CreateTaskPayload): Promise<TaskEntity> => {
 	return task
 }
 
+const updateTaskTitle = async (
+	taskId: TaskId,
+	title: string
+): Promise<void> => {
+	const { error } = await supabaseClient
+		.from('tasks')
+		.update({ title })
+		.eq('id', taskId)
+
+	if (error) throw error
+}
+
 type UpdateTaskStateParams = {
 	taskId: TaskId
 	completed?: TaskCompleted
@@ -499,9 +511,10 @@ export const taskAPI = {
 	getTasksCountByPeriod,
 	getTaskById,
 	createTask,
-	updateTaskState,
 	deleteTask,
 	deleteTaskPermanently,
+	updateTaskTitle,
+	updateTaskState,
 	updateTaskSortOrder,
 	updateTasksSortOrder,
 	setTaskDayCompleted,

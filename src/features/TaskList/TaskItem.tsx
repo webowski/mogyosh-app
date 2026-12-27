@@ -2,6 +2,7 @@ import MaterialDesignIcons from '@react-native-vector-icons/material-design-icon
 import { format } from 'date-fns'
 import { useRouter } from 'expo-router'
 import { PropsWithChildren } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
@@ -11,7 +12,7 @@ import Animated, {
 	useSharedValue,
 	withTiming
 } from 'react-native-reanimated'
-import { StyleSheet, useUnistyles } from 'react-native-unistyles'
+import { StyleSheet } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { useNavStore } from '@/features/Navigation/model/navStore'
@@ -32,6 +33,7 @@ import CircleProgress from '@/shared/ui/CircleProgress'
 import { triggerHapticLight } from '@/shared/ui/Haptic'
 import { getScheduleTimesForDate } from '../Schedule'
 import { useAddScheduleException } from '../Schedule/model/useAddScheduleException'
+import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 import { useTaskListViewStore } from './model/taskListView.store'
 import { useDeleteTask } from './model/useDeleteTask'
 import { useTaskProgress } from './model/useTaskProgress'
@@ -55,7 +57,7 @@ export default function TaskItem({
 	onDelete,
 	onComplete
 }: TaskItemProps) {
-	const { theme } = useUnistyles()
+	const { t } = useTranslation()
 	const router = useRouter()
 	const categoryMap = useCategoriesStore((store) => store.entities)
 	const setSelectedTaskId = useTaskStore((store) => store.setSelectedTaskId)
@@ -66,6 +68,7 @@ export default function TaskItem({
 	const { data: progressData } = useTaskProgress(data.id)
 	const deleteTaskMutation = useDeleteTask()
 	const updateTaskStateMutation = useUpdateTaskState()
+	const openRenameTaskSheet = useRenameTaskSheetStore((store) => store.open)
 
 	// Shared values for swipe animation
 	const translateX = useSharedValue(0)
@@ -174,6 +177,11 @@ export default function TaskItem({
 				onPress: goTaskScreen
 			}
 		]
+
+		menuItems.push({
+			title: t('buttons.Rename'),
+			onPress: () => openRenameTaskSheet({ taskId: data.id, title: data.title })
+		})
 
 		if (data.schedule) {
 			menuItems.push({
