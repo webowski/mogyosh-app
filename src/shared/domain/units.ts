@@ -1,8 +1,10 @@
+import type { ValueUnits } from './block'
+
 export type UnitCategory = 'weight' | 'distance' | 'volume' | 'quantity'
 export type UnitSystem = 'metric' | 'imperial'
 
 export type UnitDefinition = {
-	id: string
+	id: ValueUnits
 	labelKey: string
 	category: UnitCategory
 	system: UnitSystem

@@ -5,6 +5,7 @@ import { Pressable, Text, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { useShallow } from 'zustand/react/shallow'
 
+import type { ValueUnits } from '@/shared/domain/block'
 import type { TaskId } from '@/shared/domain/ids'
 import { type UnitCategory, UNITS } from '@/shared/domain/units'
 import { STYLE_VARS } from '@/shared/styles/common'
@@ -49,7 +50,7 @@ export function UnitSheet() {
 		}
 	}, [isOpen])
 
-	const handleSelectUnit = (unitId: string) => {
+	const handleSelectUnit = (unitId: ValueUnits) => {
 		if (!payload || !block) return
 
 		updateBlock.mutate({
