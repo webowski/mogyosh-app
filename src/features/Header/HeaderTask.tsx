@@ -1,4 +1,4 @@
-import { NativeStackHeaderProps } from 'expo-router/build/react-navigation/native-stack'
+import type { NativeStackHeaderProps } from 'expo-router'
 import { BottomTabHeaderProps } from 'expo-router/js-tabs'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
