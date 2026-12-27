@@ -65,7 +65,9 @@
 		"Cancel": "Cancel",
 		"Add a category": "Add a category",
 		"Rename": "Rename",
-		"Apply": "Apply"
+		"Apply": "Apply",
+		"Delete": "Delete",
+		"Delete forever": "Delete forever"
 	},
 	"contextMenu": {
 		"Completed": "Completed",
@@ -210,6 +212,41 @@
 			"3mo": "3mo",
 			"1y": "1y",
 			"All": "All"
+		}
+	},
+	"schedule": {
+		"Repeat": "Repeat",
+		"Days of week": "Days of the week",
+		"Time": "Time",
+		"Time (optional)": "Time (optional)",
+		"Date": "Date",
+		"Select time": "Select time",
+		"Select date": "Select date",
+		"Weekly time hint": "You can leave it empty — the task will only be tied to days of the week.",
+		"Notification": "Notification",
+		"At task start": "When the task starts",
+		"type": {
+			"none": "None",
+			"once": "Once",
+			"daily": "Daily",
+			"weekly": "Weekly"
+		},
+		"weekday": {
+			"Mo": "Mo",
+			"Tu": "Tu",
+			"We": "We",
+			"Th": "Th",
+			"Fr": "Fr",
+			"Sa": "Sa",
+			"Su": "Su"
+		},
+		"notification": {
+			"none": "None",
+			"5 minutes": "5 min before",
+			"15 minutes": "15 min before",
+			"30 minutes": "30 min before",
+			"1 hour": "1 hour before",
+			"1 day": "1 day before"
 		}
 	},
 	"error": {

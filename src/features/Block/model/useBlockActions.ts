@@ -174,7 +174,7 @@ export function useBlockActions({
 				'Сменить тип блока?',
 				'При мене типа статистика прогресса по этому блоку будет удалена безвозвратно.',
 				[
-					{ text: 'Отмена', style: 'cancel' },
+					{ text: '{t('buttons.Cancel')}', style: 'cancel' },
 					{
 						text: 'Сменить',
 						style: 'destructive',

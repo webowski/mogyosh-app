@@ -247,9 +247,9 @@ export default function AllTasksScreen() {
 			'Удалить категорию?',
 			`Категория «${category.name}» будет удалена.`,
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('buttons.Cancel'), style: 'cancel' },
 				{
-					text: 'Удалить',
+					text: t('buttons.Delete'),
 					style: 'destructive',
 					onPress: async () => {
 						try {

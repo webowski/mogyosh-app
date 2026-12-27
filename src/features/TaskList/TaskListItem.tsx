@@ -49,9 +49,9 @@ export default function TaskListItem({
 			'Удалить навсегда?',
 			`Задача «${data.title}» будет удалена без возможности восстановления.`,
 			[
-				{ text: 'Отмена', style: 'cancel' },
+				{ text: t('buttons.Cancel'), style: 'cancel' },
 				{
-					text: 'Удалить навсегда',
+					text: t('buttons.Delete forever'),
 					style: 'destructive',
 					onPress: () => {
 						deleteTaskPermanentlyMutation.mutate(data.id)

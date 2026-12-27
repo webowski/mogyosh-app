@@ -1,5 +1,6 @@
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
@@ -14,22 +15,22 @@ import { useDatePickerSheetStore } from '../model/datePickerSheet.store'
 import { useTimePickerSheetStore } from '../model/timePickerSheet.store'
 
 const WEEKDAYS = [
-	{ value: 1, label: 'Пн' },
-	{ value: 2, label: 'Вт' },
-	{ value: 3, label: 'Ср' },
-	{ value: 4, label: 'Чт' },
-	{ value: 5, label: 'Пт' },
-	{ value: 6, label: 'Сб' },
-	{ value: 0, label: 'Вс' }
+	{ value: 1, labelKey: 'schedule.weekday.Mo' },
+	{ value: 2, labelKey: 'schedule.weekday.Tu' },
+	{ value: 3, labelKey: 'schedule.weekday.We' },
+	{ value: 4, labelKey: 'schedule.weekday.Th' },
+	{ value: 5, labelKey: 'schedule.weekday.Fr' },
+	{ value: 6, labelKey: 'schedule.weekday.Sa' },
+	{ value: 0, labelKey: 'schedule.weekday.Su' }
 ] as const
 
 const NOTIFICATION_OPTIONS = [
-	{ value: null, label: 'Нет' },
-	{ value: 5, label: 'За 5 мин' },
-	{ value: 15, label: 'За 15 мин' },
-	{ value: 30, label: 'За 30 мин' },
-	{ value: 60, label: 'За 1 час' },
-	{ value: 1440, label: 'За 1 день' }
+	{ value: null, labelKey: 'schedule.notification.none' },
+	{ value: 5, labelKey: 'schedule.notification.5 minutes' },
+	{ value: 15, labelKey: 'schedule.notification.15 minutes' },
+	{ value: 30, labelKey: 'schedule.notification.30 minutes' },
+	{ value: 60, labelKey: 'schedule.notification.1 hour' },
+	{ value: 1440, labelKey: 'schedule.notification.1 day' }
 ] as const
 
 const parseTimeString = (
@@ -70,6 +71,7 @@ type Props = {
 
 export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 	function SchedulePickerSheet({ onConfirm }, ref) {
+		const { t } = useTranslation()
 		const { theme } = useUnistyles()
 		const sheetRef = useRef<TrueSheet>(null)
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
@@ -175,7 +177,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			openTimePicker({
 				hours,
 				minutes,
-				title: 'Время',
+				title: t('schedule.Time'),
 				onChange: (nextHours, nextMinutes) => {
 					setWeeklyTime(formatTimeString(nextHours, nextMinutes))
 				}
@@ -189,7 +191,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			openTimePicker({
 				hours,
 				minutes,
-				title: 'Время',
+				title: t('schedule.Time'),
 				onChange: (nextHours, nextMinutes) => {
 					setDailyTimesText(formatTimeString(nextHours, nextMinutes))
 				}
@@ -199,7 +201,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const openOnceDatePicker = () => {
 			openDatePicker({
 				date: onceDate.trim() || getDefaultOnceDate(),
-				title: 'Дата',
+				title: t('schedule.Date'),
 				onChange: (nextDate) => {
 					setOnceDate(nextDate)
 				}
@@ -211,7 +213,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			openTimePicker({
 				hours,
 				minutes,
-				title: 'Время',
+				title: t('schedule.Time'),
 				onChange: (nextHours, nextMinutes) => {
 					setOnceTime(formatTimeString(nextHours, nextMinutes))
 				}
@@ -293,17 +295,17 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				}}
 			>
 				<View style={styles.Content}>
-					<Text style={styles.Title}>Повтор</Text>
+					<Text style={styles.Title}>{t('schedule.Repeat')}</Text>
 
 					<View style={styles.TypeRow}>
 						{(
 							[
-								['none', 'Нет'],
-								['once', 'Один раз'],
-								['daily', 'Ежедневно'],
-								['weekly', 'Еженедельно']
+								['none', 'schedule.type.none'],
+								['once', 'schedule.type.once'],
+								['daily', 'schedule.type.daily'],
+								['weekly', 'schedule.type.weekly']
 							] as const
-						).map(([value, label]) => (
+						).map(([value, labelKey]) => (
 							<Pressable
 								key={value}
 								style={[
@@ -318,7 +320,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										ruleType === value && styles.TypeChip__label_active
 									]}
 								>
-									{label}
+									{t(labelKey)}
 								</Text>
 							</Pressable>
 						))}
@@ -326,7 +328,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 					{ruleType === 'weekly' && (
 						<View style={styles.Section}>
-							<Text style={styles.Section__label}>Дни недели</Text>
+							<Text style={styles.Section__label}>
+								{t('schedule.Days of week')}
+							</Text>
 							<View style={styles.WeekdayRow}>
 								{WEEKDAYS.map((weekday) => {
 									const isSelected = selectedWeekdays.includes(weekday.value)
@@ -345,14 +349,16 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 													isSelected && styles.WeekdayChip__label_active
 												]}
 											>
-												{weekday.label}
+												{t(weekday.labelKey)}
 											</Text>
 										</Pressable>
 									)
 								})}
 							</View>
 
-							<Text style={styles.Section__label}>Время (необязательно)</Text>
+							<Text style={styles.Section__label}>
+								{t('schedule.Time (optional)')}
+							</Text>
 							<Pressable
 								style={styles.TimeField}
 								onPress={openWeeklyTimePicker}
@@ -363,19 +369,18 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										!weeklyTime.trim() && styles.TimeField__placeholder
 									]}
 								>
-									{weeklyTime.trim() || 'Выбрать время'}
+									{weeklyTime.trim() || t('schedule.Select time')}
 								</Text>
 							</Pressable>
-							<Text style={styles.Hint}>
-								Можно оставить пустым — задача будет только привязана к дням
-								недели.
-							</Text>
+							<Text style={styles.Hint}>{t('schedule.Weekly time hint')}</Text>
 						</View>
 					)}
 
 					{ruleType === 'daily' && (
 						<View style={styles.Section}>
-							<Text style={styles.Section__label}>Время (необязательно)</Text>
+							<Text style={styles.Section__label}>
+								{t('schedule.Time (optional)')}
+							</Text>
 							<Pressable style={styles.TimeField} onPress={openDailyTimePicker}>
 								<Text
 									style={[
@@ -383,7 +388,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										!dailyTimesText.trim() && styles.TimeField__placeholder
 									]}
 								>
-									{dailyTimesText.trim() || 'Выбрать время'}
+									{dailyTimesText.trim() || t('schedule.Select time')}
 								</Text>
 							</Pressable>
 						</View>
@@ -391,7 +396,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 					{ruleType === 'once' && (
 						<View style={styles.Section}>
-							<Text style={styles.Section__label}>Дата</Text>
+							<Text style={styles.Section__label}>{t('schedule.Date')}</Text>
 							<Pressable style={styles.TimeField} onPress={openOnceDatePicker}>
 								<Text
 									style={[
@@ -399,10 +404,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										!onceDate.trim() && styles.TimeField__placeholder
 									]}
 								>
-									{onceDate.trim() || 'Выбрать дату'}
+									{onceDate.trim() || t('schedule.Select date')}
 								</Text>
 							</Pressable>
-							<Text style={styles.Section__label}>Время (необязательно)</Text>
+							<Text style={styles.Section__label}>
+								{t('schedule.Time (optional)')}
+							</Text>
 							<Pressable style={styles.TimeField} onPress={openOnceTimePicker}>
 								<Text
 									style={[
@@ -410,7 +417,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										!onceTime.trim() && styles.TimeField__placeholder
 									]}
 								>
-									{onceTime.trim() || 'Выбрать время'}
+									{onceTime.trim() || t('schedule.Select time')}
 								</Text>
 							</Pressable>
 						</View>
@@ -418,7 +425,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 					{hasConcreteTime() && (
 						<View style={styles.Section}>
-							<Text style={styles.Section__label}>Уведомление</Text>
+							<Text style={styles.Section__label}>
+								{t('schedule.Notification')}
+							</Text>
 							<View style={styles.TypeRow}>
 								{NOTIFICATION_OPTIONS.map((option) => {
 									const isSelected = notificationMinutesBefore === option.value
@@ -437,7 +446,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 													isSelected && styles.TypeChip__label_active
 												]}
 											>
-												{option.label}
+												{t(option.labelKey)}
 											</Text>
 										</Pressable>
 									)
@@ -459,7 +468,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 									)}
 								</View>
 								<Text style={styles.CheckboxRow__label}>
-									В момент начала задачи
+									{t('schedule.At task start')}
 								</Text>
 							</Pressable>
 						</View>
@@ -471,10 +480,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 							style={{ flex: 1 }}
 							onPress={() => sheetRef.current?.dismiss()}
 						>
-							Отмена
+							{t('buttons.Cancel')}
 						</Button>
 						<Button style={{ flex: 1 }} onPress={handleConfirm}>
-							Готово
+							{t('Done')}
 						</Button>
 					</View>
 				</View>
