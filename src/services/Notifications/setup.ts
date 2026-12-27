@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications'
+import { AndroidImportance } from 'expo-notifications'
 import { Platform } from 'react-native'
 
 const ANDROID_CHANNEL_ID = 'task-reminders'
@@ -24,7 +25,7 @@ export const ensureAndroidChannel = async () => {
 
 	await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
 		name: 'Напоминания о задачах',
-		importance: Notifications.AndroidImportance.HIGH,
+		importance: AndroidImportance.HIGH,
 		vibrationPattern: [0, 250, 250, 250],
 		lightColor: '#668cff'
 	})
