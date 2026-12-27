@@ -1,3 +1,4 @@
+import type { RefObject } from 'react'
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
 import { KeyboardEvents } from 'react-native-keyboard-controller'
@@ -12,7 +13,7 @@ interface BlurableInstance {
 // whenever the native keyboard hides, so the cursor only ever shows while
 // the keyboard is open.
 export function useBlurOnKeyboardHide(
-	ref: { current: { blur: () => void } | null } | null | undefined
+	ref: RefObject<BlurableInstance | null> | null | undefined
 ) {
 	useEffect(() => {
 		if (Platform.OS === 'web') return
