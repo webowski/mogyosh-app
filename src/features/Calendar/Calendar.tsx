@@ -1,7 +1,13 @@
 import { format, isSameDay, isSameMonth } from 'date-fns'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Dimensions, Pressable, Text, View } from 'react-native'
+import {
+	Dimensions,
+	type DisplayMetrics,
+	Pressable,
+	Text,
+	View
+} from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
 	ReduceMotion,
@@ -312,9 +318,12 @@ export default function Calendar() {
 	}, [])
 
 	useEffect(() => {
-		const sub = Dimensions.addEventListener('change', ({ window }) => {
-			setDimensions(window)
-		})
+		const sub = Dimensions.addEventListener(
+			'change',
+			({ window }: { window: DisplayMetrics }) => {
+				setDimensions(window)
+			}
+		)
 		return () => sub.remove()
 	}, [])
 
