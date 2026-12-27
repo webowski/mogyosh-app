@@ -168,12 +168,14 @@ export default function TaskItem({
 
 		const menuItems = [
 			{
-				title: isCompleted ? 'Отменить выполнение' : 'Выполнено',
+				title: isCompleted
+					? t('contextMenu.Cancel completion')
+					: t('contextMenu.Completed'),
 				onPress: toggleCompleteTask,
 				destructive: false
 			},
 			{
-				title: 'Открыть',
+				title: t('contextMenu.Open'),
 				onPress: goTaskScreen
 			}
 		]
@@ -185,13 +187,13 @@ export default function TaskItem({
 
 		if (data.schedule) {
 			menuItems.push({
-				title: 'Пропустить этот день',
+				title: t('contextMenu.Skip this day'),
 				onPress: skipThisDay
 			})
 		}
 
 		menuItems.push({
-			title: 'Удалить',
+			title: t('contextMenu.Delete'),
 			onPress: deleteTask,
 			destructive: true
 		})

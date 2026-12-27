@@ -67,7 +67,7 @@ export default function TaskListItem({
 		if (isDeleted) {
 			const menuItems = [
 				{
-					title: 'Удалить навсегда',
+					title: t('contextMenu.Delete forever'),
 					onPress: handleDeletePermanently,
 					destructive: true
 				}
@@ -79,18 +79,18 @@ export default function TaskListItem({
 
 		const menuItems = [
 			{
-				title: 'Расписание',
+				title: t('contextMenu.Schedule'),
 				onPress: () => {
 					onSchedulePress?.(data)
 				}
 			},
 			{
-				title: t('buttons.Rename'),
+				title: t('contextMenu.Rename'),
 				onPress: () =>
 					openRenameTaskSheet({ taskId: data.id, title: data.title })
 			},
 			{
-				title: 'Удалить',
+				title: t('contextMenu.Delete'),
 				onPress: () => {
 					deleteTaskMutation.mutate(data.id)
 				},

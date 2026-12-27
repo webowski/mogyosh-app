@@ -71,7 +71,7 @@ export function RenameTaskSheet() {
 						onPress={handleSubmit}
 						disabled={!title.trim()}
 					>
-						{t('buttons.Save')}
+						{t('buttons.Apply')}
 					</Button>
 				</View>
 			</View>

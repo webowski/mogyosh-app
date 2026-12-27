@@ -63,7 +63,19 @@
 	"buttons": {
 		"Create": "Create",
 		"Cancel": "Cancel",
-		"Add a category": "Add a category"
+		"Add a category": "Add a category",
+		"Rename": "Rename",
+		"Apply": "Apply"
+	},
+	"contextMenu": {
+		"Completed": "Completed",
+		"Cancel completion": "Cancel completion",
+		"Open": "Open",
+		"Rename": "Rename",
+		"Schedule": "Schedule",
+		"Skip this day": "Skip this day",
+		"Delete": "Delete",
+		"Delete forever": "Delete forever"
 	},
 	"sort": {
 		"Alphabetically": "Alphabetically",

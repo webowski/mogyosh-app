@@ -63,7 +63,19 @@
 	"buttons": {
 		"Create": "Создать",
 		"Cancel": "Отмена",
-		"Add a category": "Добавить категорию"
+		"Add a category": "Добавить категорию",
+		"Rename": "Переименовать",
+		"Apply": "Применить"
+	},
+	"contextMenu": {
+		"Completed": "Выполенено",
+		"Cancel completion": "Отменить выполнение",
+		"Open": "Открыть",
+		"Rename": "Переименовать",
+		"Schedule": "Расписание",
+		"Skip this day": "Пропустить этот день",
+		"Delete": "Удалить",
+		"Delete forever": "Удалить навсегда"
 	},
 	"sort": {
 		"Alphabetically": "По алфавиту",
