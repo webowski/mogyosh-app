@@ -1,8 +1,10 @@
 import { ExampleBlock } from '@/shared/domain/block'
 import { minutesToMilliseconds } from 'date-fns'
 
+export type TaskExampleSlug = string
+
 export type TaskExample = {
-	id: string
+	id: TaskExampleSlug
 	titleKey: string
 	descriptionKey: string
 	taskTitleKey: string

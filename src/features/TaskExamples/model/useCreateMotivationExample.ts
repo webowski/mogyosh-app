@@ -2,11 +2,9 @@ import { useTranslation } from 'react-i18next'
 
 import { useBlocks, useCreateBlock } from '@/features/Block'
 import { useMotivationItemId } from '@/features/Motivation'
+import type { ExampleBlock } from '@/shared/domain/block'
 import type { BlockId, TaskId } from '@/shared/domain/ids'
-import type {
-	MotivationExample,
-	MotivationExampleBlock
-} from './EXAMPLE_MOTIVATION'
+import type { MotivationExample } from './EXAMPLE_MOTIVATION'
 
 export const useCreateMotivationExample = () => {
 	const { t } = useTranslation('examples')
@@ -17,7 +15,7 @@ export const useCreateMotivationExample = () => {
 	const createBlock = useCreateBlock()
 
 	const createBlocks = (
-		blocks: MotivationExampleBlock[],
+		blocks: ExampleBlock[],
 		taskId: TaskId,
 		parentId: BlockId | null
 	) => {

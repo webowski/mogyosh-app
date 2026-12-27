@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useCreateBlock } from '@/features/Block'
 import { useCreateTask } from '@/features/TaskList'
-import type { TaskExample, TaskExampleId } from './EXAMPLE_TASKS'
+import type { TaskExample, TaskExampleSlug } from './EXAMPLE_TASKS'
 
 export const useCreateTaskExample = () => {
 	const { t } = useTranslation('examples')
@@ -11,7 +11,7 @@ export const useCreateTaskExample = () => {
 	const createTask = useCreateTask()
 	const createBlock = useCreateBlock()
 	const [pendingExampleId, setPendingExampleId] =
-		useState<TaskExampleId | null>(null)
+		useState<TaskExampleSlug | null>(null)
 
 	const createTaskExample = async (example: TaskExample) => {
 		setPendingExampleId(example.id)
