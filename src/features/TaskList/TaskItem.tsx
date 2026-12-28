@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
+	FadeIn,
 	FadeOut,
+	LayoutAnimationConfig,
 	LinearTransition,
 	useAnimatedStyle,
 	useSharedValue,
@@ -142,7 +144,8 @@ export default function TaskItem({
 				// // itemHeight.value = withTiming(0, { duration: 300 })
 				// scheduleOnRN(deleteTask)
 			} else if (event.translationX > COMPLETE_THRESHOLD) {
-				translateX.value = withTiming(0, { duration: 300 })
+				translateX.set(withTiming(0, { duration: 300 }))
+				completeOpacity.set(withTiming(0, { duration: 300 }))
 				scheduleOnRN(toggleCompleteTask)
 			} else {
 				translateX.value = withTiming(0, { duration: 250 })
@@ -278,14 +281,15 @@ export default function TaskItem({
 							</Text>
 						)}
 
-						{isCompleted && (
-							<Animated.View
-								style={[
-									styles.Card__completedBackground,
-									completeContainerStyle
-								]}
-							/>
-						)}
+						<LayoutAnimationConfig skipEntering>
+							{isCompleted && (
+								<Animated.View
+									entering={FadeIn.duration(200)}
+									exiting={FadeOut.duration(200)}
+									style={styles.Card__completedIndicator}
+								/>
+							)}
+						</LayoutAnimationConfig>
 
 						{isSortMode && (
 							<View style={{ position: 'absolute', left: -8 }}>
@@ -387,7 +391,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 	// 	backgroundColor: theme.colors.surfaceSubtle
 	// },
 
-	Card__completedBackground: {
+	Card__completedIndicator: {
 		position: 'absolute',
 		left: 0,
 		top: 0,
