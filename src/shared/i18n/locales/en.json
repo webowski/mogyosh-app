@@ -79,6 +79,10 @@
 		"Delete": "Delete",
 		"Delete forever": "Delete forever"
 	},
+	"alert": {
+		"Delete forever title": "Delete forever?",
+		"Delete forever description": "The task \"{{title}}\" will be permanently deleted and cannot be restored."
+	},
 	"sort": {
 		"Alphabetically": "Alphabetically",
 		"By creation date": "By creation date",

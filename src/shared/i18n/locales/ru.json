@@ -62,10 +62,12 @@
 	},
 	"buttons": {
 		"Create": "Создать",
-		"Cancel": "{t('buttons.Cancel')}",
+		"Cancel": "Отмена",
 		"Add a category": "Добавить категорию",
 		"Rename": "Переименовать",
-		"Apply": "Применить"
+		"Apply": "Применить",
+		"Delete": "Удалить",
+		"Delete forever": "Удалить навсегда"
 	},
 	"contextMenu": {
 		"Completed": "Выполенено",
@@ -76,6 +78,10 @@
 		"Skip this day": "Пропустить этот день",
 		"Delete": "Удалить",
 		"Delete forever": "Удалить навсегда"
+	},
+	"alert": {
+		"Delete forever title": "Удалить навсегда?",
+		"Delete forever description": "Задача «{{title}}» будет удалена без возможности восстановления."
 	},
 	"sort": {
 		"Alphabetically": "По алфавиту",

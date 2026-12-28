@@ -46,8 +46,8 @@ export default function TaskListItem({
 
 	const handleDeletePermanently = () => {
 		Alert.alert(
-			'Удалить навсегда?',
-			`Задача «${data.title}» будет удалена без возможности восстановления.`,
+			t('alert.Delete forever title'),
+			t('alert.Delete forever description', { title: data.title }),
 			[
 				{ text: t('buttons.Cancel'), style: 'cancel' },
 				{
