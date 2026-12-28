@@ -69,6 +69,19 @@ This is a React Native mobile application built with Expo
   - А дочерние элементы в стилях должны быть в `PascalCase__camelCase`, например `SomeElement__childElement`. Неправильно `Element__child__grandchild`, правильно `Element__grandchild`.
   - Модификаторы `Element_modificatorName`.
 
+### Reanimated shared values и React Compiler
+
+- В проекте включён React Compiler, поэтому shared values читай только через `.get()`, а записывай через `.set()`. Свойство `.value` в новом коде не используй.
+- Это относится и к worklets, колбэкам жестов и обработчикам событий: компилятор может вынести чтение `.value` из колбэка в рендер.
+- Не вызывай `.get()` и `.set()` непосредственно в теле компонента или хука во время рендера.
+- При изменении существующего кода заменяй `.value` только в затронутых местах.
+
+Правильно:
+`offset.get()`, `offset.set(withTiming(0))`
+
+Неправильно:
+`offset.value`, `offset.value = withTiming(0)`
+
 ## Folder Structure
 
 The project uses the Evolution Design architecture (https://ed.evocomm.space/guide/), but keeping the original Expo routing in the folder `src/app`
