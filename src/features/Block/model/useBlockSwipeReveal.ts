@@ -27,7 +27,7 @@ export function useBlockSwipeReveal(onOpen: () => void) {
 		},
 		onDeactivate: (event) => {
 			'worklet'
-			if (!event.canceled && swipeOffset.value >= SWIPE_OPEN_THRESHOLD) {
+			if (!event.canceled && swipeOffset.get() >= SWIPE_OPEN_THRESHOLD) {
 				scheduleOnRN(onOpen)
 			}
 		},
