@@ -17,17 +17,17 @@ import { commonStyles } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
 import * as Sentry from '@sentry/react-native'
 
-// Temporary: trace shared value reads during render
-const originalWarn = console.warn
+// // Temporary: trace shared value reads during render
+// const originalWarn = console.warn
 
-console.warn = (...parameters: unknown[]) => {
-	if (String(parameters[0]).includes('Reading from `value`')) {
-		console.log(new Error('Shared value read').stack)
-		return
-	}
+// console.warn = (...parameters: unknown[]) => {
+// 	if (String(parameters[0]).includes('Reading from `value`')) {
+// 		console.log(new Error('Shared value read').stack)
+// 		return
+// 	}
 
-	originalWarn(...parameters)
-}
+// 	originalWarn(...parameters)
+// }
 
 Sentry.init({
 	dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
