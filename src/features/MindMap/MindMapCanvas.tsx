@@ -82,9 +82,9 @@ export function MindMapCanvas({
 	const cy = useMemo(() => height / 2, [height])
 
 	const transform = useDerivedValue(() => [
-		{ translateX: cx + translateX.value },
-		{ translateY: cy + translateY.value },
-		{ scale: scale.value }
+		{ translateX: cx + translateX.get() },
+		{ translateY: cy + translateY.get() },
+		{ scale: scale.get() }
 	])
 
 	return (

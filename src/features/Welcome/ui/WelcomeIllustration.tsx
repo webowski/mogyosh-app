@@ -40,25 +40,25 @@ function MorphShape({
 	const opacityValues = shapeStates.map((state) => state.opacity)
 
 	const x = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, xValues, 'clamp')
+		interpolate(progress.get(), inputRange, xValues, 'clamp')
 	)
 	const y = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, yValues, 'clamp')
+		interpolate(progress.get(), inputRange, yValues, 'clamp')
 	)
 	const width = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, widthValues, 'clamp')
+		interpolate(progress.get(), inputRange, widthValues, 'clamp')
 	)
 	const height = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, heightValues, 'clamp')
+		interpolate(progress.get(), inputRange, heightValues, 'clamp')
 	)
 	const radius = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, radiusValues, 'clamp')
+		interpolate(progress.get(), inputRange, radiusValues, 'clamp')
 	)
 	const color = useDerivedValue(() =>
-		interpolateColor(progress.value, inputRange, colorValues)
+		interpolateColor(progress.get(), inputRange, colorValues)
 	)
 	const opacity = useDerivedValue(() =>
-		interpolate(progress.value, inputRange, opacityValues, 'clamp')
+		interpolate(progress.get(), inputRange, opacityValues, 'clamp')
 	)
 
 	return (
@@ -85,7 +85,7 @@ export function WelcomeIllustration({
 	const illustrationWidth = width
 
 	const progress = useDerivedValue(() => {
-		return scrollOffset.value / width
+		return scrollOffset.get() / width
 	})
 
 	// --- Colors from theme ---

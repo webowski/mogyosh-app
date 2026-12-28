@@ -48,13 +48,13 @@ function WelcomePaginationDot({
 		]
 
 		const dotWidth = interpolate(
-			scrollOffset.value,
+			scrollOffset.get(),
 			inputRange,
 			[8, 24, 8],
 			'clamp'
 		)
 		const dotOpacity = interpolate(
-			scrollOffset.value,
+			scrollOffset.get(),
 			inputRange,
 			[0.4, 1, 0.4],
 			'clamp'

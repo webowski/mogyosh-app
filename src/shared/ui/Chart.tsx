@@ -498,7 +498,7 @@ function ChartCanvas({
 	}, [seriesData, dateLocale])
 
 	const valueText = useDerivedValue(() => {
-		const pointValue = pressState.y.pointValue.value.value
+		const pointValue = pressState.y.pointValue.value.get()
 
 		if (durationSecondsDivisor !== undefined) {
 			return formatDurationValue(pointValue / durationSecondsDivisor)
@@ -509,7 +509,7 @@ function ChartCanvas({
 	}, [pressState, unitLabel, durationSecondsDivisor])
 
 	const dateText = useDerivedValue(() => {
-		return dateLabels[pressState.x.value.value] ?? ''
+		return dateLabels[pressState.x.value.get()] ?? ''
 	}, [pressState, dateLabels])
 
 	return (
@@ -680,33 +680,33 @@ function ChartValueBadge({
 
 	// Badge width follows the widest of the two text lines
 	const badgeWidth = useDerivedValue(() => {
-		const valueWidth = valueFont.measureText(valueText.value).width
-		const dateWidth = dateFont.measureText(dateText.value).width
+		const valueWidth = valueFont.measureText(valueText.get()).width
+		const dateWidth = dateFont.measureText(dateText.get()).width
 		return Math.max(valueWidth, dateWidth) + BADGE_PADDING_HORIZONTAL * 2
 	})
 
 	// Center badge on the pressed point and keep it inside chart bounds
 	const badgeX = useDerivedValue(() => {
-		const centeredX = pointX.value - badgeWidth.value / 2
-		return Math.min(Math.max(centeredX, minX), maxX - badgeWidth.value)
+		const centeredX = pointX.get() - badgeWidth.get() / 2
+		return Math.min(Math.max(centeredX, minX), maxX - badgeWidth.get())
 	})
 
-	const textX = useDerivedValue(() => badgeX.value + BADGE_PADDING_HORIZONTAL)
+	const textX = useDerivedValue(() => badgeX.get() + BADGE_PADDING_HORIZONTAL)
 
 	// Badge keeps the same distance from the point: above by default, below when there is no room on top
 	const badgeY = useDerivedValue(() => {
-		const aboveY = pointY.value - BADGE_POINT_CLEARANCE - BADGE_HEIGHT
-		const belowY = pointY.value + BADGE_POINT_CLEARANCE
+		const aboveY = pointY.get() - BADGE_POINT_CLEARANCE - BADGE_HEIGHT
+		const belowY = pointY.get() + BADGE_POINT_CLEARANCE
 		const hasRoomAbove = aboveY >= minY + BADGE_OFFSET
 
 		return hasRoomAbove ? aboveY : Math.min(belowY, maxY - BADGE_HEIGHT)
 	})
 
 	const valueBaselineY = useDerivedValue(
-		() => badgeY.value + BADGE_PADDING_VERTICAL + 13
+		() => badgeY.get() + BADGE_PADDING_VERTICAL + 13
 	)
 	const dateBaselineY = useDerivedValue(
-		() => badgeY.value + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
+		() => badgeY.get() + BADGE_HEIGHT - BADGE_PADDING_VERTICAL - 2
 	)
 
 	return (

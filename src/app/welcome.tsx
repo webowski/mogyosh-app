@@ -30,7 +30,7 @@ export default function WelcomeScreen() {
 	const [isLastSlide, setIsLastSlide] = useState(false)
 
 	useAnimatedReaction(
-		() => Math.round(scrollOffset.value / width),
+		() => Math.round(scrollOffset.get() / width),
 		(currentIndex, previousIndex) => {
 			if (currentIndex !== previousIndex) {
 				scheduleOnRN(setIsLastSlide, currentIndex >= lastSlideIndex)
@@ -41,7 +41,7 @@ export default function WelcomeScreen() {
 	const swiperRef = useRef<WelcomeSwiperRef>(null)
 
 	const handleNext = () => {
-		const nextIndex = Math.round(scrollOffset.value / width) + 1
+		const nextIndex = Math.round(scrollOffset.get() / width) + 1
 		swiperRef.current?.scrollToIndex(nextIndex)
 	}
 
