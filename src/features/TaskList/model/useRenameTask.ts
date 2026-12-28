@@ -22,11 +22,15 @@ export const useRenameTask = () => {
 			const task = await taskAPI.getTaskById(taskId)
 			if (!task?.schedule) return
 
-			await rescheduleTaskNotifications({
-				taskId,
-				title,
-				scheduleData: task.schedule.schedule
-			})
+			try {
+				await rescheduleTaskNotifications({
+					taskId,
+					title,
+					scheduleData: task.schedule.schedule
+				})
+			} catch (error) {
+				console.warn('Error rescheduling notifications:', error)
+			}
 		},
 		onMutate: async ({ taskId, title }) => {
 			const queryKeys = [
