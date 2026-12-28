@@ -28,7 +28,8 @@
 			"By time": "По времени"
 		},
 		"allTasks": {
-			"Category name": "Название категории"
+			"Category name": "Название категории",
+			"Deleted tasks": "Удалённые задачи"
 		},
 		"auth": {
 			"Sign in": "Вход",
@@ -61,6 +62,7 @@
 		}
 	},
 	"buttons": {
+		"Back": "Назад",
 		"Create": "Создать",
 		"Cancel": "Отмена",
 		"Add a category": "Добавить категорию",

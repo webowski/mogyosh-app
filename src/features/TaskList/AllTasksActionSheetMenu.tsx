@@ -1,4 +1,5 @@
 import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
@@ -12,6 +13,7 @@ export default function AllTasksActionSheetMenu({
 	onSelect
 }: AllTasksActionSheetMenuProps) {
 	const { theme } = useUnistyles()
+	const { t } = useTranslation()
 	const setLifecycleFilter = useTaskListViewStore(
 		(state) => state.setLifecycleFilter
 	)
@@ -28,7 +30,9 @@ export default function AllTasksActionSheetMenu({
 				size={22}
 				color={theme.colors.mutedTextStrong}
 			/>
-			<Text style={styles.MenuItem__label}>Удалённые задачи</Text>
+			<Text style={styles.MenuItem__label}>
+				{t('screen.allTasks.Deleted tasks')}
+			</Text>
 		</Pressable>
 	)
 }

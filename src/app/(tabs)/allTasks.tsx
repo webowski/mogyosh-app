@@ -302,9 +302,11 @@ export default function AllTasksScreen() {
 
 			{lifecycleFilter === 'd' && (
 				<View style={styles.DeletedBanner}>
-					<Text style={styles.DeletedBanner__title}>Удалённые задачи</Text>
+					<Text style={styles.DeletedBanner__title}>
+						{t('screen.allTasks.Deleted tasks')}
+					</Text>
 					<Pressable onPress={() => setLifecycleFilter('a')} hitSlop={8}>
-						<Text style={styles.DeletedBanner__back}>Назад</Text>
+						<Text style={styles.DeletedBanner__back}>{t('buttons.Back')}</Text>
 					</Pressable>
 				</View>
 			)}
