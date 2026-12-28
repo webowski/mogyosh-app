@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
+import type { TaskEntity } from '@/shared/domain/task'
 import { useTaskStore } from '@/shared/model/task.store'
 import { taskAPI } from '../repository/task.api'
-import type { TaskSection } from './task.types'
 
 export const useDeleteTaskPermanently = () => {
 	const queryClient = useQueryClient()
@@ -12,11 +12,18 @@ export const useDeleteTaskPermanently = () => {
 	return useMutation({
 		mutationFn: (taskId: string) => taskAPI.deleteTaskPermanently(taskId),
 		onMutate: async (taskId: string) => {
+			// Cancel outgoing refetches so they don't overwrite our optimistic update
 			await queryClient.cancelQueries({ queryKey: ['tasks'] })
 
-			const previousData = queryClient.getQueriesData<TaskSection[]>({
+			const previousData = queryClient.getQueriesData<TaskEntity[]>({
 				queryKey: ['tasks']
 			})
+
+			// Optimistically remove the task from every cached "tasks" query
+			queryClient.setQueriesData<TaskEntity[]>(
+				{ queryKey: ['tasks'] },
+				(oldData) => oldData?.filter((task) => task.id !== taskId)
+			)
 
 			return { previousData }
 		},
