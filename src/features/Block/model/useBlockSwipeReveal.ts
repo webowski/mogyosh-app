@@ -20,9 +20,8 @@ export function useBlockSwipeReveal(onOpen: () => void) {
 		failOffsetY: [-10, 10],
 		onUpdate: (event) => {
 			'worklet'
-			swipeOffset.value = Math.min(
-				Math.max(-event.translationX, 0),
-				SWIPE_REVEAL_WIDTH
+			swipeOffset.set(
+				Math.min(Math.max(-event.translationX, 0), SWIPE_REVEAL_WIDTH)
 			)
 		},
 		onDeactivate: (event) => {
@@ -33,22 +32,22 @@ export function useBlockSwipeReveal(onOpen: () => void) {
 		},
 		onFinalize: () => {
 			'worklet'
-			swipeOffset.value = withTiming(0)
+			swipeOffset.set(withTiming(0))
 		}
 	})
 
 	const contentStyle = useAnimatedStyle(() => ({
-		transform: [{ translateX: -swipeOffset.value }]
+		transform: [{ translateX: -swipeOffset.get() }]
 	}))
 
 	const gearStyle = useAnimatedStyle(() => ({
 		opacity: interpolate(
-			swipeOffset.value,
+			swipeOffset.get(),
 			[0, SWIPE_REVEAL_WIDTH],
 			[0, 1],
 			Extrapolation.CLAMP
 		),
-		transform: [{ translateX: SWIPE_REVEAL_WIDTH - swipeOffset.value }]
+		transform: [{ translateX: SWIPE_REVEAL_WIDTH - swipeOffset.get() }]
 	}))
 
 	return { swipeGesture, contentStyle, gearStyle }
