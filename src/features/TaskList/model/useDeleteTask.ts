@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
+import type { TaskEntity } from '@/shared/domain/task'
 import { useTaskStore } from '@/shared/model/task.store'
 import { taskAPI } from '../repository/task.api'
 import type { TaskSection } from './task.types'
@@ -13,11 +14,21 @@ export const useDeleteTask = () => {
 		mutationFn: (taskId: string) => taskAPI.deleteTask(taskId),
 		onMutate: async (taskId: string) => {
 			// Cancel outgoing refetches so they don't overwrite our optimistic update
+			await queryClient.cancelQueries({ queryKey: ['tasks'] })
 			await queryClient.cancelQueries({ queryKey: ['tasks-grouped'] })
 
-			const previousData = queryClient.getQueriesData<TaskSection[]>({
-				queryKey: ['tasks-grouped']
-			})
+			const previousData = [
+				...queryClient.getQueriesData<TaskEntity[]>({ queryKey: ['tasks'] }),
+				...queryClient.getQueriesData<TaskSection[]>({
+					queryKey: ['tasks-grouped']
+				})
+			]
+
+			// Optimistically remove the task from every cached "tasks" query
+			queryClient.setQueriesData<TaskEntity[]>(
+				{ queryKey: ['tasks'] },
+				(oldData) => oldData?.filter((task) => task.id !== taskId)
+			)
 
 			// Optimistically remove the task from every cached "tasks-grouped" query
 			queryClient.setQueriesData<TaskSection[]>(
@@ -47,6 +58,7 @@ export const useDeleteTask = () => {
 			queryClient.removeQueries({ queryKey: ['task', taskId] })
 
 			// Invalidate related queries to trigger refetch
+			queryClient.invalidateQueries({ queryKey: ['tasks'] })
 			queryClient.invalidateQueries({ queryKey: ['tasks-grouped'] })
 			queryClient.invalidateQueries({ queryKey: ['tasksCountByPeriod'] })
 			queryClient.invalidateQueries({ queryKey: ['tasksCountByDay'] })
