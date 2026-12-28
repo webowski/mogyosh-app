@@ -161,7 +161,14 @@ export const EXAMPLE_TASKS: TaskExample[] = [
 			{
 				text_content: 'shopping.Chicken',
 				type: 'ul',
-				checkable: true
+				checkable: true,
+				children: [
+					{
+						text_content: 'Вложенный',
+						type: 'ul',
+						checkable: true
+					}
+				]
 			},
 			{
 				text_content: 'shopping.Tea',
