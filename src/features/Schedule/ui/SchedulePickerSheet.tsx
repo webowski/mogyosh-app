@@ -463,6 +463,30 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</View>
 					)}
 
+					{ruleType !== 'none' && exceptions.length > 0 && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>
+								{t('schedule.Excluded days')}
+							</Text>
+							<View style={styles.TypeRow}>
+								{exceptions.map((dateString) => (
+									<Pressable
+										key={dateString}
+										style={styles.TypeChip}
+										onPress={() => restoreException(dateString)}
+									>
+										<Text style={styles.TypeChip__label}>
+											{format(parseISO(dateString), 'd MMM yyyy', {
+												locale: getDateFnsLocale()
+											})}
+											{'  ✕'}
+										</Text>
+									</Pressable>
+								))}
+							</View>
+						</View>
+					)}
+
 					{ruleType !== 'none' && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>{t('schedule.Time')}</Text>
@@ -549,30 +573,6 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 									{t('schedule.At task start')}
 								</Text>
 							</Pressable>
-						</View>
-					)}
-
-					{ruleType !== 'none' && exceptions.length > 0 && (
-						<View style={styles.Section}>
-							<Text style={styles.Section__label}>
-								{t('schedule.Excluded days')}
-							</Text>
-							<View style={styles.TypeRow}>
-								{exceptions.map((dateString) => (
-									<Pressable
-										key={dateString}
-										style={styles.TypeChip}
-										onPress={() => restoreException(dateString)}
-									>
-										<Text style={styles.TypeChip__label}>
-											{format(parseISO(dateString), 'd MMM yyyy', {
-												locale: getDateFnsLocale()
-											})}
-											{'  ✕'}
-										</Text>
-									</Pressable>
-								))}
-							</View>
 						</View>
 					)}
 
