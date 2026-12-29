@@ -15,5 +15,3 @@ export { useAddScheduleException } from './model/useAddScheduleException'
 export { useDeleteSchedule } from './model/useDeleteSchedule'
 export { useRemoveScheduleException } from './model/useRemoveScheduleException'
 export { useUpsertSchedule } from './model/useUpsertSchedule'
-
-export { showSkipScheduleToast } from './/model/showSkipScheduleToast'

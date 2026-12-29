@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { useRouter } from 'expo-router'
 import { PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
 	FadeIn,
@@ -20,7 +20,6 @@ import { scheduleOnRN } from 'react-native-worklets'
 import { useNavStore } from '@/features/Navigation/model/navStore'
 import {
 	getScheduleTimesForDate,
-	showSkipScheduleToast,
 	useAddScheduleException,
 	useRemoveScheduleException
 } from '@/features/Schedule'
@@ -116,21 +115,22 @@ export default function TaskItem({
 			dateString
 		})
 
-		showSkipScheduleToast({
-			taskId: data.id,
-			dateString,
-			title: data.title,
-			labels: {
-				skippedTitle: t('removeFromSchedule.Skipped title'),
-				skippedDescription: t('removeFromSchedule.Skipped description', {
-					title: data.title
-				}),
-				undoSkip: t('removeFromSchedule.Undo skip')
-			},
-			removeException: (params) => {
-				removeScheduleException.mutate(params)
-			}
-		})
+		Alert.alert(
+			t('removeFromSchedule.Skipped title'),
+			t('removeFromSchedule.Skipped description', { title: data.title }),
+			[
+				{
+					text: t('removeFromSchedule.Undo skip'),
+					onPress: () => {
+						removeScheduleException.mutate({
+							taskId: data.id,
+							dateString
+						})
+					}
+				},
+				{ text: t('buttons.Cancel'), style: 'cancel' }
+			]
+		)
 	}
 
 	const openRemoveOptions = () => {
