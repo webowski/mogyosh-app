@@ -30,8 +30,6 @@ export default function NavPanelLayout() {
 
 	return (
 		<>
-			<Drawer />
-
 			<Tabs
 				tabBar={(props) => <NavPanel {...props} />}
 				screenOptions={{
@@ -108,6 +106,8 @@ export default function NavPanelLayout() {
 					}}
 				/>
 			</Tabs>
+
+			<Drawer />
 
 			<EditorToolbar />
 			<CounterKeyboardAccessory />
