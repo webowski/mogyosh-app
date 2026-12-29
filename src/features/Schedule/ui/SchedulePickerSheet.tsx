@@ -9,9 +9,11 @@ import type {
 	ScheduleNotification,
 	ScheduleRule
 } from '@/shared/domain/task'
+import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
 import { ToggleGroup } from '@/shared/ui/ToggleGroup'
+import { format, parseISO } from 'date-fns'
 import { useDatePickerSheetStore } from '../model/datePickerSheet.store'
 import { useTimePickerSheetStore } from '../model/timePickerSheet.store'
 
@@ -92,8 +94,11 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			number | null
 		>(null)
 		const [notifyAtStart, setNotifyAtStart] = useState(false)
+		const [exceptions, setExceptions] = useState<string[]>([])
 
 		const resetFromData = (data?: ScheduleData | null) => {
+			setExceptions(data?.exceptions ?? [])
+
 			if (!data) {
 				setRuleType('none')
 				setSelectedWeekdays([1, 3, 5])
@@ -160,6 +165,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 					return order.indexOf(valueA) - order.indexOf(valueB)
 				})
 			})
+		}
+
+		const restoreException = (dateString: string) => {
+			setExceptions((currentExceptions) =>
+				currentExceptions.filter(
+					(exceptionDate) => exceptionDate !== dateString
+				)
+			)
 		}
 
 		const parseTimes = (text: string): string[] => {
@@ -304,7 +317,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				}
 			}
 
-			onConfirm({ rule, exceptions: [], notification })
+			onConfirm({ rule, exceptions, notification })
 			sheetRef.current?.dismiss()
 		}
 
@@ -536,6 +549,30 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 									{t('schedule.At task start')}
 								</Text>
 							</Pressable>
+						</View>
+					)}
+
+					{ruleType !== 'none' && exceptions.length > 0 && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>
+								{t('schedule.Excluded days')}
+							</Text>
+							<View style={styles.TypeRow}>
+								{exceptions.map((dateString) => (
+									<Pressable
+										key={dateString}
+										style={styles.TypeChip}
+										onPress={() => restoreException(dateString)}
+									>
+										<Text style={styles.TypeChip__label}>
+											{format(parseISO(dateString), 'd MMM yyyy', {
+												locale: getDateFnsLocale()
+											})}
+											{'  ✕'}
+										</Text>
+									</Pressable>
+								))}
+							</View>
 						</View>
 					)}
 
