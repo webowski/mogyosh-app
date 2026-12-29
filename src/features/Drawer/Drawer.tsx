@@ -82,7 +82,7 @@ export default function Drawer() {
 		const opacity = interpolate(
 			translateX.value,
 			[-width.value, 0],
-			[0, 0],
+			[0, 0.2],
 			Extrapolation.CLAMP
 		)
 
