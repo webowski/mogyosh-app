@@ -36,6 +36,7 @@ import { triggerHapticLight } from '@/shared/ui/Haptic'
 import { getScheduleTimesForDate } from '../Schedule'
 import { useAddScheduleException } from '../Schedule/model/useAddScheduleException'
 import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
+import { useRemoveFromScheduleSheetStore } from './model/removeFromScheduleSheet.store'
 import { useTaskListViewStore } from './model/taskListView.store'
 import { useDeleteTask } from './model/useDeleteTask'
 import { useTaskProgress } from './model/useTaskProgress'
@@ -71,6 +72,9 @@ export default function TaskItem({
 	const deleteTaskMutation = useDeleteTask()
 	const updateTaskStateMutation = useUpdateTaskState()
 	const openRenameTaskSheet = useRenameTaskSheetStore((store) => store.open)
+	const openRemoveFromScheduleSheet = useRemoveFromScheduleSheetStore(
+		(store) => store.open
+	)
 
 	// Shared values for swipe animation
 	const translateX = useSharedValue(0)
@@ -107,6 +111,15 @@ export default function TaskItem({
 		})
 	}
 
+	const openRemoveOptions = () => {
+		openRemoveFromScheduleSheet({
+			taskId: data.id,
+			title: data.title,
+			dateString,
+			hasSchedule: Boolean(data.schedule)
+		})
+	}
+
 	const toggleCompleteTask = () => {
 		updateTaskStateMutation.mutate({
 			taskId: data.id,
@@ -121,36 +134,34 @@ export default function TaskItem({
 		.activeOffsetX([-10, 10])
 		.onUpdate((event) => {
 			if (event.translationX < 0) {
-				// // Swipe left — delete zone
-				// translateX.value = event.translationX
-				// deleteOpacity.value = Math.min(
-				// 	1,
-				// 	Math.abs(event.translationX) / Math.abs(DELETE_THRESHOLD)
-				// )
-				// completeOpacity.value = 0
+				// Swipe left — remove / delete zone
+				translateX.set(event.translationX)
+				deleteOpacity.set(
+					Math.min(1, Math.abs(event.translationX) / Math.abs(DELETE_THRESHOLD))
+				)
+				completeOpacity.set(0)
 			} else {
 				// Swipe right — complete zone
-				translateX.value = event.translationX
-				deleteOpacity.value = 0
-				completeOpacity.value = Math.min(
-					1,
-					event.translationX / COMPLETE_THRESHOLD
+				translateX.set(event.translationX)
+				deleteOpacity.set(0)
+				completeOpacity.set(
+					Math.min(1, event.translationX / COMPLETE_THRESHOLD)
 				)
 			}
 		})
 		.onEnd((event) => {
 			if (event.translationX < DELETE_THRESHOLD) {
-				// translateX.value = withTiming(-500, { duration: 300 })
-				// // itemHeight.value = withTiming(0, { duration: 300 })
-				// scheduleOnRN(deleteTask)
+				translateX.set(withTiming(0, { duration: 250 }))
+				deleteOpacity.set(withTiming(0, { duration: 250 }))
+				scheduleOnRN(openRemoveOptions)
 			} else if (event.translationX > COMPLETE_THRESHOLD) {
 				translateX.set(withTiming(0, { duration: 300 }))
 				completeOpacity.set(withTiming(0, { duration: 300 }))
 				scheduleOnRN(toggleCompleteTask)
 			} else {
-				translateX.value = withTiming(0, { duration: 250 })
-				deleteOpacity.value = withTiming(0, { duration: 250 })
-				completeOpacity.value = withTiming(0, { duration: 250 })
+				translateX.set(withTiming(0, { duration: 250 }))
+				deleteOpacity.set(withTiming(0, { duration: 250 }))
+				completeOpacity.set(withTiming(0, { duration: 250 }))
 			}
 		})
 
@@ -222,15 +233,15 @@ export default function TaskItem({
 	)
 
 	const cardAnimatedStyle = useAnimatedStyle(() => ({
-		transform: [{ translateX: translateX.value }]
+		transform: [{ translateX: translateX.get() }]
 	}))
 
 	const deleteContainerStyle = useAnimatedStyle(() => ({
-		opacity: deleteOpacity.value
+		opacity: deleteOpacity.get()
 	}))
 
 	const completeContainerStyle = useAnimatedStyle(() => ({
-		opacity: completeOpacity.value
+		opacity: completeOpacity.get()
 	}))
 
 	const progress = progressData?.progress ?? 0
