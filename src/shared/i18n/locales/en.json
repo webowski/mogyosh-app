@@ -85,7 +85,10 @@
 		"Only today": "Remove only today",
 		"From today onward": "Remove from schedule from today",
 		"Remove schedule": "Remove from schedule completely",
-		"Move to trash": "Move to trash"
+		"Move to trash": "Move to trash",
+		"Skipped title": "Skipped for this day",
+		"Skipped description": "Task \"{{title}}\" is hidden from the schedule for the selected day.",
+		"Undo skip": "Undo"
 	},
 	"alert": {
 		"Delete forever title": "Delete forever?",

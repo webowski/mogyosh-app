@@ -15,6 +15,7 @@ export const useRemoveScheduleException = () => {
 		}) => scheduleAPI.removeScheduleException(taskId, dateString),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: ['tasks'] })
+			queryClient.invalidateQueries({ queryKey: ['tasks-grouped'] })
 			queryClient.invalidateQueries({ queryKey: ['tasks-by-date'] })
 			queryClient.invalidateQueries({ queryKey: ['tasks-count-period'] })
 			queryClient.invalidateQueries({ queryKey: ['tasks-count-day'] })

@@ -1,20 +1,27 @@
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet as RNStyleSheet, Text, View } from 'react-native'
+import {
+	Alert,
+	Pressable,
+	StyleSheet as RNStyleSheet,
+	Text,
+	View
+} from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
+import { endScheduleFromDate } from '@/features/Schedule/model/schedule.utils'
 import { useAddScheduleException } from '@/features/Schedule/model/useAddScheduleException'
 import { useDeleteSchedule } from '@/features/Schedule/model/useDeleteSchedule'
+import { useRemoveScheduleException } from '@/features/Schedule/model/useRemoveScheduleException'
 import { useUpsertSchedule } from '@/features/Schedule/model/useUpsertSchedule'
-import { endScheduleFromDate } from '@/features/Schedule/model/schedule.utils'
 import { scheduleAPI } from '@/features/Schedule/repository/schedule.api'
 import { STYLE_VARS } from '@/shared/styles/common'
-import { useDeleteTask } from './model/useDeleteTask'
 import {
 	useRemoveFromScheduleSheetStore,
 	type RemoveFromScheduleSheetPayload
 } from './model/removeFromScheduleSheet.store'
+import { useDeleteTask } from './model/useDeleteTask'
 
 export function RemoveFromScheduleSheet() {
 	const { theme } = useUnistyles()
@@ -22,6 +29,7 @@ export function RemoveFromScheduleSheet() {
 	const sheetRef = useRef<TrueSheet>(null)
 
 	const payload = useRemoveFromScheduleSheetStore((state) => state.payload)
+	const removeScheduleException = useRemoveScheduleException()
 	const close = useRemoveFromScheduleSheetStore((state) => state.close)
 
 	const addScheduleException = useAddScheduleException()
@@ -44,6 +52,25 @@ export function RemoveFromScheduleSheet() {
 			dateString: currentPayload.dateString
 		})
 		dismiss()
+
+		Alert.alert(
+			t('removeFromSchedule.Skipped title'),
+			t('removeFromSchedule.Skipped description', {
+				title: currentPayload.title
+			}),
+			[
+				{
+					text: t('removeFromSchedule.Undo skip'),
+					onPress: () => {
+						removeScheduleException.mutate({
+							taskId: currentPayload.taskId,
+							dateString: currentPayload.dateString
+						})
+					}
+				},
+				{ text: t('buttons.Cancel'), style: 'cancel' }
+			]
+		)
 	}
 
 	const handleFromTodayOnward = async (
@@ -86,7 +113,9 @@ export function RemoveFromScheduleSheet() {
 		dismiss()
 	}
 
-	const handleMoveToTrash = (currentPayload: RemoveFromScheduleSheetPayload) => {
+	const handleMoveToTrash = (
+		currentPayload: RemoveFromScheduleSheetPayload
+	) => {
 		deleteTask.mutate(currentPayload.taskId)
 		dismiss()
 	}

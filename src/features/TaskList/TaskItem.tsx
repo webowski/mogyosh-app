@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { useRouter } from 'expo-router'
 import { PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
 	FadeIn,
@@ -18,6 +18,9 @@ import { StyleSheet } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { useNavStore } from '@/features/Navigation/model/navStore'
+import { getScheduleTimesForDate } from '@/features/Schedule'
+import { useAddScheduleException } from '@/features/Schedule/model/useAddScheduleException'
+import { useRemoveScheduleException } from '@/features/Schedule/model/useRemoveScheduleException'
 import { useCategoriesStore } from '@/features/TaskList/model/categoriesStore'
 import {
 	isByTime,
@@ -33,10 +36,8 @@ import { useTaskStore } from '@/shared/model/task.store'
 import { STYLE_VARS } from '@/shared/styles/common'
 import CircleProgress from '@/shared/ui/CircleProgress'
 import { triggerHapticLight } from '@/shared/ui/Haptic'
-import { getScheduleTimesForDate } from '../Schedule'
-import { useAddScheduleException } from '../Schedule/model/useAddScheduleException'
-import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 import { useRemoveFromScheduleSheetStore } from './model/removeFromScheduleSheet.store'
+import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 import { useTaskListViewStore } from './model/taskListView.store'
 import { useDeleteTask } from './model/useDeleteTask'
 import { useTaskProgress } from './model/useTaskProgress'
@@ -75,6 +76,7 @@ export default function TaskItem({
 	const openRemoveFromScheduleSheet = useRemoveFromScheduleSheetStore(
 		(store) => store.open
 	)
+	const removeScheduleException = useRemoveScheduleException()
 
 	// Shared values for swipe animation
 	const translateX = useSharedValue(0)
@@ -105,10 +107,28 @@ export default function TaskItem({
 
 	const skipThisDay = () => {
 		if (!data.schedule) return
+
 		addScheduleException.mutate({
 			taskId: data.id,
 			dateString
 		})
+
+		Alert.alert(
+			t('removeFromSchedule.Skipped title'),
+			t('removeFromSchedule.Skipped description', { title: data.title }),
+			[
+				{
+					text: t('removeFromSchedule.Undo skip'),
+					onPress: () => {
+						removeScheduleException.mutate({
+							taskId: data.id,
+							dateString
+						})
+					}
+				},
+				{ text: t('buttons.Cancel'), style: 'cancel' }
+			]
+		)
 	}
 
 	const openRemoveOptions = () => {
