@@ -101,9 +101,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 			if (!data) {
 				setRuleType('none')
-				setSelectedWeekdays([1, 3, 5])
-				setWeeklyTime('20:00')
-				setDailyTimesText('09:00, 19:00')
+				setSelectedWeekdays([1, 2, 3, 4, 5])
+				setWeeklyTime('00:00')
+				setDailyTimesText('00:00')
 				setOnceDate(getDefaultOnceDate())
 				setOnceTime('')
 				setTimeMode('during_the_day')
