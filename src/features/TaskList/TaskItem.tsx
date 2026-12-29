@@ -3,7 +3,7 @@ import { format } from 'date-fns'
 import { useRouter } from 'expo-router'
 import { PropsWithChildren } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
 	FadeIn,
@@ -38,6 +38,7 @@ import { useTaskStore } from '@/shared/model/task.store'
 import { STYLE_VARS } from '@/shared/styles/common'
 import CircleProgress from '@/shared/ui/CircleProgress'
 import { triggerHapticLight } from '@/shared/ui/Haptic'
+import { showUndoToast } from '@/shared/ui/Toast/UndoToast'
 import { useRemoveFromScheduleSheetStore } from './model/removeFromScheduleSheet.store'
 import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 import { useTaskListViewStore } from './model/taskListView.store'
@@ -115,22 +116,19 @@ export default function TaskItem({
 			dateString
 		})
 
-		Alert.alert(
-			t('removeFromSchedule.Skipped title'),
-			t('removeFromSchedule.Skipped description', { title: data.title }),
-			[
-				{
-					text: t('removeFromSchedule.Undo skip'),
-					onPress: () => {
-						removeScheduleException.mutate({
-							taskId: data.id,
-							dateString
-						})
-					}
-				},
-				{ text: t('buttons.Cancel'), style: 'cancel' }
-			]
-		)
+		showUndoToast({
+			title: t('removeFromSchedule.Skipped title'),
+			description: t('removeFromSchedule.Skipped description', {
+				title: data.title
+			}),
+			undoLabel: t('removeFromSchedule.Undo skip'),
+			onUndo: () => {
+				removeScheduleException.mutate({
+					taskId: data.id,
+					dateString
+				})
+			}
+		})
 	}
 
 	const openRemoveOptions = () => {

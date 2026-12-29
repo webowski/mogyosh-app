@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { useNotificationsBootstrap } from '@/services/Notifications/useNotificationsBootstrap'
 import ContextMenuOverlay from '@/shared/ui/ContextMenu/ContextMenuOverlay'
+import { AppToaster } from '@/shared/ui/Toast/AppToaster'
 
 const queryClient = new QueryClient()
 
@@ -28,6 +29,7 @@ export function Providers({ children }: PropsWithChildren) {
 							{children}
 							<ContextMenuOverlay />
 						</BottomSheetModalProvider>
+						<AppToaster />
 					</SafeAreaProvider>
 				</KeyboardProvider>
 			</GestureHandlerRootView>

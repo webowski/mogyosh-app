@@ -1,13 +1,7 @@
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-	Alert,
-	Pressable,
-	StyleSheet as RNStyleSheet,
-	Text,
-	View
-} from 'react-native'
+import { Pressable, StyleSheet as RNStyleSheet, Text, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 import {
@@ -19,6 +13,7 @@ import {
 	useUpsertSchedule
 } from '@/features/Schedule'
 import { STYLE_VARS } from '@/shared/styles/common'
+import { showUndoToast } from '@/shared/ui/Toast/UndoToast'
 import {
 	useRemoveFromScheduleSheetStore,
 	type RemoveFromScheduleSheetPayload
@@ -55,24 +50,19 @@ export function RemoveFromScheduleSheet() {
 		})
 		dismiss()
 
-		Alert.alert(
-			t('removeFromSchedule.Skipped title'),
-			t('removeFromSchedule.Skipped description', {
+		showUndoToast({
+			title: t('removeFromSchedule.Skipped title'),
+			description: t('removeFromSchedule.Skipped description', {
 				title: currentPayload.title
 			}),
-			[
-				{
-					text: t('removeFromSchedule.Undo skip'),
-					onPress: () => {
-						removeScheduleException.mutate({
-							taskId: currentPayload.taskId,
-							dateString: currentPayload.dateString
-						})
-					}
-				},
-				{ text: t('buttons.Cancel'), style: 'cancel' }
-			]
-		)
+			undoLabel: t('removeFromSchedule.Undo skip'),
+			onUndo: () => {
+				removeScheduleException.mutate({
+					taskId: currentPayload.taskId,
+					dateString: currentPayload.dateString
+				})
+			}
+		})
 	}
 
 	const handleFromTodayOnward = async (
