@@ -11,6 +11,7 @@ import type {
 } from '@/shared/domain/task'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
+import { ToggleGroup } from '@/shared/ui/ToggleGroup'
 import { useDatePickerSheetStore } from '../model/datePickerSheet.store'
 import { useTimePickerSheetStore } from '../model/timePickerSheet.store'
 
@@ -59,6 +60,7 @@ const formatDateString = (date: Date): string => {
 const getDefaultOnceDate = (): string => formatDateString(new Date())
 
 type RuleType = ScheduleRule['type']
+type TimeMode = 'during_the_day' | 'by_time'
 
 export type SchedulePickerSheetRef = {
 	present: (initial?: ScheduleData | null) => void
@@ -85,6 +87,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const [dailyTimesText, setDailyTimesText] = useState('') // was '09:00, 19:00'
 		const [onceDate, setOnceDate] = useState(getDefaultOnceDate)
 		const [onceTime, setOnceTime] = useState('')
+		const [timeMode, setTimeMode] = useState<TimeMode>('during_the_day')
 		const [notificationMinutesBefore, setNotificationMinutesBefore] = useState<
 			number | null
 		>(null)
@@ -98,6 +101,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				setDailyTimesText('09:00, 19:00')
 				setOnceDate(getDefaultOnceDate())
 				setOnceTime('')
+				setTimeMode('during_the_day')
 				setNotificationMinutesBefore(null)
 				setNotifyAtStart(false)
 				return
@@ -124,6 +128,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				setOnceDate(rule.occurrences[0].date || getDefaultOnceDate())
 				setOnceTime(rule.occurrences[0].time ?? '')
 			}
+
+			const ruleHasTime =
+				(rule.type === 'weekly' && rule.slots.some((slot) => slot.time)) ||
+				(rule.type === 'daily' && rule.times.some((slot) => slot.time)) ||
+				(rule.type === 'once' && Boolean(rule.occurrences[0]?.time))
+			setTimeMode(ruleHasTime ? 'by_time' : 'during_the_day')
 
 			const notification = data.notification
 			setNotificationMinutesBefore(notification?.minutesBefore ?? null)
@@ -159,7 +169,21 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				.filter((part) => /^\d{1,2}:\d{2}$/.test(part))
 		}
 
+		const changeTimeMode = (nextTimeMode: TimeMode) => {
+			setTimeMode(nextTimeMode)
+
+			if (nextTimeMode === 'by_time') {
+				setWeeklyTime((current) => current || '20:00')
+				setDailyTimesText((current) => current || '09:00')
+				setOnceTime((current) => current || '10:00')
+			}
+		}
+
 		const hasConcreteTime = (): boolean => {
+			if (timeMode === 'during_the_day') {
+				return false
+			}
+
 			if (ruleType === 'weekly') {
 				return weeklyTime.trim().length > 0
 			}
@@ -230,7 +254,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			let rule: ScheduleRule
 
 			if (ruleType === 'weekly') {
-				const normalizedTime = weeklyTime.trim()
+				// weekly
+				const normalizedTime = timeMode === 'by_time' ? weeklyTime.trim() : ''
 				rule = {
 					type: 'weekly',
 					slots: selectedWeekdays.map((weekday) => ({
@@ -239,7 +264,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 					}))
 				}
 			} else if (ruleType === 'daily') {
-				const times = parseTimes(dailyTimesText)
+				// daily
+				const times = timeMode === 'by_time' ? parseTimes(dailyTimesText) : []
 				rule = {
 					type: 'daily',
 					times: times.length > 0 ? times.map((time) => ({ time })) : [] // every day, no specific time — paired with utils change above
@@ -250,7 +276,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 					occurrences: [
 						{
 							date: onceDate.trim(),
-							time: onceTime.trim() ? onceTime.trim() : null
+							// once, inside occurrences
+							time: timeMode === 'by_time' ? onceTime.trim() || null : null
 						}
 					]
 				}
@@ -356,10 +383,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								})}
 							</View>
 
-							<Text style={styles.Section__label}>
+							{/* <Text style={styles.Section__label}>
 								{t('schedule.Time (optional)')}
-							</Text>
-							<Pressable
+							</Text> */}
+							{/* <Pressable
 								style={styles.TimeField}
 								onPress={openWeeklyTimePicker}
 							>
@@ -372,10 +399,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 									{weeklyTime.trim() || t('schedule.Select time')}
 								</Text>
 							</Pressable>
-							<Text style={styles.Hint}>{t('schedule.Weekly time hint')}</Text>
+							<Text style={styles.Hint}>{t('schedule.Weekly time hint')}</Text> */}
 						</View>
 					)}
-
+					{/*
 					{ruleType === 'daily' && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>
@@ -392,7 +419,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								</Text>
 							</Pressable>
 						</View>
-					)}
+					)} */}
 
 					{ruleType === 'once' && (
 						<View style={styles.Section}>
@@ -407,7 +434,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 									{onceDate.trim() || t('schedule.Select date')}
 								</Text>
 							</Pressable>
-							<Text style={styles.Section__label}>
+							{/* <Text style={styles.Section__label}>
 								{t('schedule.Time (optional)')}
 							</Text>
 							<Pressable style={styles.TimeField} onPress={openOnceTimePicker}>
@@ -419,7 +446,45 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								>
 									{onceTime.trim() || t('schedule.Select time')}
 								</Text>
-							</Pressable>
+							</Pressable> */}
+						</View>
+					)}
+
+					{ruleType !== 'none' && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>{t('schedule.Time')}</Text>
+							<ToggleGroup
+								value={timeMode}
+								onChange={(value) => changeTimeMode(value as TimeMode)}
+								buttons={[
+									{
+										value: 'during_the_day',
+										label: t('schedule.timeMode.during_the_day')
+									},
+									{ value: 'by_time', label: t('schedule.timeMode.by_time') }
+								]}
+							/>
+
+							{timeMode === 'by_time' && (
+								<Pressable
+									style={styles.TimeField}
+									onPress={
+										ruleType === 'weekly'
+											? openWeeklyTimePicker
+											: ruleType === 'daily'
+												? openDailyTimePicker
+												: openOnceTimePicker
+									}
+								>
+									<Text style={styles.TimeField__value}>
+										{ruleType === 'weekly'
+											? weeklyTime
+											: ruleType === 'daily'
+												? dailyTimesText
+												: onceTime}
+									</Text>
+								</Pressable>
+							)}
 						</View>
 					)}
 

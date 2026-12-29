@@ -231,6 +231,10 @@
 		"Weekly time hint": "You can leave it empty — the task will only be tied to days of the week.",
 		"Notification": "Notification",
 		"At task start": "When the task starts",
+		"timeMode": {
+			"during_the_day": "Any time of day",
+			"by_time": "Specific time"
+		},
 		"type": {
 			"none": "None",
 			"once": "Once",
