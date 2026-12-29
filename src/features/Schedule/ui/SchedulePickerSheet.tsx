@@ -1,7 +1,8 @@
+import { DateTimePicker } from '@expo/ui/community/datetime-picker'
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, View } from 'react-native'
+import { Platform, Pressable, Text, View } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 import type {
@@ -78,8 +79,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const { t } = useTranslation()
 		const { theme } = useUnistyles()
 		const sheetRef = useRef<TrueSheet>(null)
-		const openTimePicker = useTimePickerSheetStore((state) => state.open)
 		const openDatePicker = useDatePickerSheetStore((state) => state.open)
+		const openTimePicker = useTimePickerSheetStore((state) => state.open)
+		const [activeTimePicker, setActiveTimePicker] = useState<
+			'weekly' | 'daily' | 'once' | null
+		>(null)
+		const [nativeTimePickerValue, setNativeTimePickerValue] = useState(
+			new Date()
+		)
 
 		const [ruleType, setRuleType] = useState<RuleType | 'none'>('none')
 		const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>([
@@ -209,8 +216,26 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			return false
 		}
 
+		const showNativeTimePicker = (
+			target: 'weekly' | 'daily' | 'once',
+			timeString: string,
+			fallback: string
+		) => {
+			const { hours, minutes } = parseTimeString(timeString || fallback)
+			const date = new Date()
+
+			date.setHours(hours, minutes, 0, 0)
+
+			setNativeTimePickerValue(date)
+			setActiveTimePicker(target)
+		}
+
 		const openWeeklyTimePicker = () => {
-			const { hours, minutes } = parseTimeString(weeklyTime.trim() || '20:00')
+			if (Platform.OS === 'android') {
+				showNativeTimePicker('weekly', weeklyTime, '00:00')
+				return
+			}
+			const { hours, minutes } = parseTimeString(weeklyTime.trim() || '00:00')
 			openTimePicker({
 				hours,
 				minutes,
@@ -222,8 +247,16 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		}
 
 		const openDailyTimePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeTimePicker(
+					'daily',
+					parseTimes(dailyTimesText)[0] ?? '',
+					'00:00'
+				)
+				return
+			}
 			const firstParsed = parseTimes(dailyTimesText)[0]
-			const fallback = dailyTimesText.trim() || '09:00'
+			const fallback = dailyTimesText.trim() || '00:00'
 			const { hours, minutes } = parseTimeString(firstParsed ?? fallback)
 			openTimePicker({
 				hours,
@@ -236,6 +269,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		}
 
 		const openOnceDatePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeTimePicker('once', onceTime, '10:00')
+				return
+			}
 			openDatePicker({
 				date: onceDate.trim() || getDefaultOnceDate(),
 				title: t('schedule.Date'),
@@ -589,6 +626,33 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</Button>
 					</View>
 				</View>
+				{Platform.OS === 'android' && activeTimePicker && (
+					<DateTimePicker
+						value={nativeTimePickerValue}
+						mode='time'
+						presentation='dialog'
+						is24Hour
+						onValueChange={(_, selectedDate) => {
+							setActiveTimePicker(null)
+
+							if (!selectedDate) return
+
+							const formattedTime = formatTimeString(
+								selectedDate.getHours(),
+								selectedDate.getMinutes()
+							)
+
+							if (activeTimePicker === 'weekly') {
+								setWeeklyTime(formattedTime)
+							} else if (activeTimePicker === 'daily') {
+								setDailyTimesText(formattedTime)
+							} else {
+								setOnceTime(formattedTime)
+							}
+						}}
+						onDismiss={() => setActiveTimePicker(null)}
+					/>
+				)}
 			</TrueSheet>
 		)
 	}
