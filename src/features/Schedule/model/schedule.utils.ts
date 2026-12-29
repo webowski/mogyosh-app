@@ -1,6 +1,6 @@
-import { format } from 'date-fns'
+import { format, subDays } from 'date-fns'
 
-import type { ScheduleData } from '@/shared/domain/task'
+import type { ScheduleData, ScheduleRule } from '@/shared/domain/task'
 
 const toDateString = (date: Date): string => {
 	return format(date, 'yyyy-MM-dd')
@@ -135,5 +135,58 @@ export const removeException = (
 		exceptions: data.exceptions.filter(
 			(exceptionDate) => exceptionDate !== dateString
 		)
+	}
+}
+
+/**
+ * Ends the schedule starting from `dateString` inclusive.
+ * Returns null when nothing remains and the schedule should be deleted.
+ */
+export const endScheduleFromDate = (
+	data: ScheduleData,
+	dateString: string
+): ScheduleData | null => {
+	const rule = data.rule
+
+	if (rule.type === 'once') {
+		const remainingOccurrences = rule.occurrences.filter(
+			(occurrence) => occurrence.date < dateString
+		)
+
+		if (remainingOccurrences.length === 0) {
+			return null
+		}
+
+		return {
+			...data,
+			rule: {
+				...rule,
+				occurrences: remainingOccurrences
+			}
+		}
+	}
+
+	// endDate is inclusive in isWithinRange — last active day is the day before dateString
+	const lastActiveDate = toDateString(subDays(parseLocalDate(dateString), 1))
+
+	if (rule.startDate && rule.startDate > lastActiveDate) {
+		return null
+	}
+
+	const nextEndDate =
+		rule.endDate && rule.endDate < lastActiveDate ? rule.endDate : lastActiveDate
+
+	if (rule.startDate && nextEndDate < rule.startDate) {
+		return null
+	}
+
+	const nextRule: ScheduleRule = {
+		...rule,
+		endDate: nextEndDate
+	}
+
+	return {
+		...data,
+		rule: nextRule
 	}
 }
