@@ -82,7 +82,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const openDatePicker = useDatePickerSheetStore((state) => state.open)
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
 		const [activeTimePicker, setActiveTimePicker] = useState<
-			'weekly' | 'daily' | 'once' | null
+			'weekly' | 'daily' | 'once' | 'once-date' | null
 		>(null)
 		const [nativeTimePickerValue, setNativeTimePickerValue] = useState(
 			new Date()
@@ -90,7 +90,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const [ruleType, setRuleType] = useState<RuleType | 'none'>('none')
 		const [selectedWeekdays, setSelectedWeekdays] = useState<number[]>([
-			1, 3, 5
+			1, 2, 3, 4, 5
 		])
 		const [weeklyTime, setWeeklyTime] = useState('') // was '20:00'
 		const [dailyTimesText, setDailyTimesText] = useState('') // was '09:00, 19:00'
@@ -230,6 +230,13 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			setActiveTimePicker(target)
 		}
 
+		const showNativeDatePicker = (dateString: string) => {
+			const date = dateString ? parseISO(dateString) : new Date()
+
+			setNativeTimePickerValue(date)
+			setActiveTimePicker('once-date')
+		}
+
 		const openWeeklyTimePicker = () => {
 			if (Platform.OS === 'android') {
 				showNativeTimePicker('weekly', weeklyTime, '00:00')
@@ -270,7 +277,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const openOnceDatePicker = () => {
 			if (Platform.OS === 'android') {
-				showNativeTimePicker('once', onceTime, '10:00')
+				showNativeDatePicker(onceDate)
 				return
 			}
 			openDatePicker({
@@ -283,6 +290,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		}
 
 		const openOnceTimePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeTimePicker('once', onceTime, '10:00')
+				return
+			}
 			const { hours, minutes } = parseTimeString(onceTime.trim() || '10:00')
 			openTimePicker({
 				hours,
@@ -633,6 +644,11 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						presentation='dialog'
 						is24Hour
 						onValueChange={(_, selectedDate) => {
+							if (activeTimePicker === 'once-date') {
+								setOnceDate(formatDateString(selectedDate))
+								return
+							}
+
 							setActiveTimePicker(null)
 
 							if (!selectedDate) return
