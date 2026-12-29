@@ -20,6 +20,7 @@ import NavPanel from '@/features/Navigation/NavPanel'
 import { DatePickerSheet } from '@/features/Schedule/ui/DatePickerSheet'
 import { TimePickerSheet } from '@/features/Schedule/ui/TimePickerSheet'
 import { TaskCreateSheet } from '@/features/TaskCreate/TaskCreateSheet'
+import { RemoveFromScheduleSheet } from '@/features/TaskList/RemoveFromScheduleSheet'
 import { RenameTaskSheet } from '@/features/TaskList/RenameTaskSheet'
 
 export default function NavPanelLayout() {
@@ -119,6 +120,7 @@ export default function NavPanelLayout() {
 
 			<TaskCreateSheet />
 			<RenameTaskSheet />
+			<RemoveFromScheduleSheet />
 			<TimePickerSheet />
 			<DatePickerSheet />
 		</>
