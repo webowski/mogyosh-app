@@ -4,6 +4,7 @@ export {
 } from './model/codecs/registry'
 export {
 	addException,
+	endScheduleFromDate,
 	getScheduleTimesForDate,
 	isScheduledOnDate,
 	removeException
