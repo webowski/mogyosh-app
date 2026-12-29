@@ -284,8 +284,8 @@ export default function TaskItem({
 						<LayoutAnimationConfig skipEntering>
 							{isCompleted && (
 								<Animated.View
-									entering={FadeIn.duration(200)}
-									exiting={FadeOut.duration(200)}
+									entering={FadeIn.duration(70)}
+									exiting={FadeOut.duration(70)}
 									style={styles.Card__completedIndicator}
 								/>
 							)}
