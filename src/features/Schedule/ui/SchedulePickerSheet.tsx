@@ -492,7 +492,11 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										!onceDate.trim() && styles.TimeField__placeholder
 									]}
 								>
-									{onceDate.trim() || t('schedule.Select date')}
+									{onceDate.trim()
+										? format(parseISO(onceDate), 'd MMM yyyy', {
+												locale: getDateFnsLocale()
+											}).replace(/\./g, '')
+										: t('schedule.Select date')}
 								</Text>
 							</Pressable>
 							{/* <Text style={styles.Section__label}>
@@ -640,16 +644,18 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				{Platform.OS === 'android' && activeTimePicker && (
 					<DateTimePicker
 						value={nativeTimePickerValue}
-						mode='time'
+						mode={activeTimePicker === 'once-date' ? 'date' : 'time'}
 						presentation='dialog'
 						is24Hour
 						onValueChange={(_, selectedDate) => {
+							setActiveTimePicker(null)
+
+							if (!selectedDate) return
+
 							if (activeTimePicker === 'once-date') {
 								setOnceDate(formatDateString(selectedDate))
 								return
 							}
-
-							setActiveTimePicker(null)
 
 							if (!selectedDate) return
 
