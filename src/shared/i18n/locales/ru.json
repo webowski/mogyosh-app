@@ -81,6 +81,12 @@
 		"Delete": "Удалить",
 		"Delete forever": "Удалить навсегда"
 	},
+	"removeFromSchedule": {
+		"Only today": "Удалить только сегодня",
+		"From today onward": "Удалить из расписания с сегодня",
+		"Remove schedule": "Удалить из расписания вообще",
+		"Move to trash": "Удалить в корзину"
+	},
 	"alert": {
 		"Delete forever title": "Удалить навсегда?",
 		"Delete forever description": "Задача «{{title}}» будет удалена без возможности восстановления."
