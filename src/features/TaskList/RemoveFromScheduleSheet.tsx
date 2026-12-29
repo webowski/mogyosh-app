@@ -10,12 +10,14 @@ import {
 } from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
-import { endScheduleFromDate } from '@/features/Schedule/model/schedule.utils'
-import { useAddScheduleException } from '@/features/Schedule/model/useAddScheduleException'
-import { useDeleteSchedule } from '@/features/Schedule/model/useDeleteSchedule'
-import { useRemoveScheduleException } from '@/features/Schedule/model/useRemoveScheduleException'
-import { useUpsertSchedule } from '@/features/Schedule/model/useUpsertSchedule'
-import { scheduleAPI } from '@/features/Schedule/repository/schedule.api'
+import {
+	endScheduleFromDate,
+	scheduleAPI,
+	useAddScheduleException,
+	useDeleteSchedule,
+	useRemoveScheduleException,
+	useUpsertSchedule
+} from '@/features/Schedule'
 import { STYLE_VARS } from '@/shared/styles/common'
 import {
 	useRemoveFromScheduleSheetStore,

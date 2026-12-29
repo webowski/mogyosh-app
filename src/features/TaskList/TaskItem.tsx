@@ -18,9 +18,11 @@ import { StyleSheet } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { useNavStore } from '@/features/Navigation/model/navStore'
-import { getScheduleTimesForDate } from '@/features/Schedule'
-import { useAddScheduleException } from '@/features/Schedule/model/useAddScheduleException'
-import { useRemoveScheduleException } from '@/features/Schedule/model/useRemoveScheduleException'
+import {
+	getScheduleTimesForDate,
+	useAddScheduleException,
+	useRemoveScheduleException
+} from '@/features/Schedule'
 import { useCategoriesStore } from '@/features/TaskList/model/categoriesStore'
 import {
 	isByTime,
