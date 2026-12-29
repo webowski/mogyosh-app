@@ -84,6 +84,7 @@ export const useUpdateTaskState = () => {
 			queryClient.invalidateQueries({ queryKey: ['task', variables.taskId] })
 			queryClient.invalidateQueries({ queryKey: ['tasks'] })
 			queryClient.invalidateQueries({ queryKey: ['tasks-grouped'] })
+			queryClient.invalidateQueries({ queryKey: ['tasks-month-completion'] })
 		},
 		onMutate: async ({ taskId, date, completed }) => {
 			await queryClient.cancelQueries({ queryKey: ['tasks'] })
