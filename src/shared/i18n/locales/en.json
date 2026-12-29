@@ -81,6 +81,12 @@
 		"Delete": "Delete",
 		"Delete forever": "Delete forever"
 	},
+	"removeFromSchedule": {
+		"Only today": "Remove only today",
+		"From today onward": "Remove from schedule from today",
+		"Remove schedule": "Remove from schedule completely",
+		"Move to trash": "Move to trash"
+	},
 	"alert": {
 		"Delete forever title": "Delete forever?",
 		"Delete forever description": "The task \"{{title}}\" will be permanently deleted and cannot be restored."
