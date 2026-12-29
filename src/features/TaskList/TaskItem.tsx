@@ -44,8 +44,8 @@ import { useUpdateTaskState } from './model/useUpdateTaskState'
 const DELETE_THRESHOLD = -80
 const DELETE_ZONE_WIDTH = 72
 
-const COMPLETE_THRESHOLD = 80
-const COMPLETE_ZONE_WIDTH = 72
+const COMPLETE_THRESHOLD = 60
+const COMPLETE_ZONE_WIDTH = 52
 
 type TaskItemProps = {
 	data: TaskEntity
