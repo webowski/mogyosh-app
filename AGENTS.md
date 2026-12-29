@@ -106,6 +106,10 @@ const gesture = usePanGesture({
 })
 ```
 
+### React Native Skia для canvas графики
+
+- Unsupported APIs для React Native Web: PathEffectFactory.MakeSum(), PathEffectFactory.MakeCompose(), PathFactory.MakeFromText(), ShaderFilter. Остальные работают отлично.
+
 ## Folder Structure
 
 The project uses the Evolution Design architecture (https://ed.evocomm.space/guide/), but keeping the original Expo routing in the folder `src/app`
@@ -143,7 +147,3 @@ src/
 - Enforced by ESLint with Expo configuration
 - Strict TypeScript compilation
 - Consistent code style throughout
-
-## React Native Skia для canvas графики
-
-- Unsupported APIs для React Native Web: PathEffectFactory.MakeSum(), PathEffectFactory.MakeCompose(), PathFactory.MakeFromText(), ShaderFilter. Остальные работают отлично.
