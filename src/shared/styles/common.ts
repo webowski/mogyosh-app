@@ -70,7 +70,7 @@ export const commonStyles = StyleSheet.create((theme, rt) => ({
 	},
 
 	sectionHeader: {
-		paddingTop: 5,
+		paddingTop: 8,
 		paddingBottom: 3
 	},
 
