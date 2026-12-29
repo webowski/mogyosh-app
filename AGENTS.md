@@ -82,6 +82,30 @@ This is a React Native mobile application built with Expo
 Неправильно:
 `offset.value`, `offset.value = withTiming(0)`
 
+### React Native Gesture Handler
+
+- Используй только hooks API из 3 версии. Builder API `Gesture.*` из 2 версии не используй.
+- При изменении существующего кода переводи `Gesture.*` на hooks API только в затронутых жестах. Старый и новый API не смешивай внутри одной композиции и связей между жестами.
+
+Например неправильно:
+
+```
+const gesture = useMemo(
+   () =>
+      Gesture.Pan()
+         //...
+   []
+)
+```
+
+Например правильно:
+
+```
+const gesture = usePanGesture({
+   //...
+})
+```
+
 ## Folder Structure
 
 The project uses the Evolution Design architecture (https://ed.evocomm.space/guide/), but keeping the original Expo routing in the folder `src/app`
