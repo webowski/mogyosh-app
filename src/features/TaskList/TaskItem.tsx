@@ -212,15 +212,11 @@ export default function TaskItem({
 				onPress: toggleCompleteTask,
 				destructive: false
 			},
-			{
-				title: t('contextMenu.Open'),
-				onPress: goTaskScreen
-			},
-			{
-				title: t('buttons.Rename'),
-				onPress: () =>
-					openRenameTaskSheet({ taskId: data.id, title: data.title })
-			},
+			// {
+			// 	title: t('contextMenu.Open'),
+			// 	onPress: goTaskScreen
+			// },
+
 			{
 				title: t('contextMenu.Schedule'),
 				onPress: () =>
@@ -239,11 +235,18 @@ export default function TaskItem({
 			})
 		}
 
-		menuItems.push({
-			title: t('contextMenu.Delete'),
-			onPress: deleteTask,
-			destructive: true
-		})
+		menuItems.push(
+			{
+				title: t('buttons.Rename'),
+				onPress: () =>
+					openRenameTaskSheet({ taskId: data.id, title: data.title })
+			},
+			{
+				title: t('contextMenu.Delete'),
+				onPress: deleteTask,
+				destructive: true
+			}
+		)
 
 		openContextMenu({ x: positionX, y: positionY }, menuItems)
 	}
