@@ -82,7 +82,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const openDatePicker = useDatePickerSheetStore((state) => state.open)
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
 		const [activeTimePicker, setActiveTimePicker] = useState<
-			'weekly' | 'daily' | 'once' | 'once-date' | null
+			'weekly' | 'daily' | 'once' | 'once-date' | 'exception-date' | null
 		>(null)
 		const [nativeTimePickerValue, setNativeTimePickerValue] = useState(
 			new Date()
@@ -230,11 +230,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			setActiveTimePicker(target)
 		}
 
-		const showNativeDatePicker = (dateString: string) => {
+		const showNativeDatePicker = (
+			dateString: string,
+			target: 'once-date' | 'exception-date'
+		) => {
 			const date = dateString ? parseISO(dateString) : new Date()
 
 			setNativeTimePickerValue(date)
-			setActiveTimePicker('once-date')
+			setActiveTimePicker(target)
 		}
 
 		const openWeeklyTimePicker = () => {
@@ -277,7 +280,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const openOnceDatePicker = () => {
 			if (Platform.OS === 'android') {
-				showNativeDatePicker(onceDate)
+				showNativeDatePicker(onceDate, 'once-date')
 				return
 			}
 			openDatePicker({
@@ -285,6 +288,27 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				title: t('schedule.Date'),
 				onChange: (nextDate) => {
 					setOnceDate(nextDate)
+				}
+			})
+		}
+
+		const openExceptionDatePicker = () => {
+			const defaultDate = formatDateString(new Date())
+
+			if (Platform.OS === 'android') {
+				showNativeDatePicker(defaultDate, 'exception-date')
+				return
+			}
+
+			openDatePicker({
+				date: defaultDate,
+				title: t('schedule.Date'),
+				onChange: (nextDate) => {
+					setExceptions((currentExceptions) =>
+						currentExceptions.includes(nextDate)
+							? currentExceptions
+							: [...currentExceptions, nextDate].sort()
+					)
 				}
 			})
 		}
@@ -515,11 +539,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</View>
 					)}
 
-					{ruleType !== 'none' && exceptions.length > 0 && (
+					{ruleType !== 'none' && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>
 								{t('schedule.Excluded days')}
 							</Text>
+
 							<View style={styles.TypeRow}>
 								{exceptions.map((dateString) => (
 									<Pressable
@@ -530,11 +555,20 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 										<Text style={styles.TypeChip__label}>
 											{format(parseISO(dateString), 'd MMM yyyy', {
 												locale: getDateFnsLocale()
-											})}
+											}).replace(/\./g, '')}
 											{'  ✕'}
 										</Text>
 									</Pressable>
 								))}
+
+								<Pressable
+									style={styles.TypeChip}
+									onPress={openExceptionDatePicker}
+								>
+									<Text style={styles.TypeChip__label}>
+										+ {t('schedule.Add exception')}
+									</Text>
+								</Pressable>
 							</View>
 						</View>
 					)}
@@ -644,7 +678,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				{Platform.OS === 'android' && activeTimePicker && (
 					<DateTimePicker
 						value={nativeTimePickerValue}
-						mode={activeTimePicker === 'once-date' ? 'date' : 'time'}
+						mode={
+							activeTimePicker === 'once-date' ||
+							activeTimePicker === 'exception-date'
+								? 'date'
+								: 'time'
+						}
 						presentation='dialog'
 						is24Hour
 						onValueChange={(_, selectedDate) => {
@@ -654,6 +693,17 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 							if (activeTimePicker === 'once-date') {
 								setOnceDate(formatDateString(selectedDate))
+								return
+							}
+
+							if (activeTimePicker === 'exception-date') {
+								const nextDate = formatDateString(selectedDate)
+
+								setExceptions((currentExceptions) =>
+									currentExceptions.includes(nextDate)
+										? currentExceptions
+										: [...currentExceptions, nextDate].sort()
+								)
 								return
 							}
 

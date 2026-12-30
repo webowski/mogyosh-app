@@ -267,7 +267,8 @@
 			"1 hour": "За 1 час",
 			"1 day": "За 1 день"
 		},
-		"Excluded days": "Исключённые дни"
+		"Excluded days": "Исключённые дни",
+		"Add exception": "Добавить исключение"
 	},
 	"error": {
 		"Enter the task title": "Введите заголовок задачи",

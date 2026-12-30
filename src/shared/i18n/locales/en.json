@@ -267,7 +267,8 @@
 			"1 hour": "1 hour before",
 			"1 day": "1 day before"
 		},
-		"Excluded days": "Excluded days"
+		"Excluded days": "Excluded days",
+		"Add exception": "Add exception"
 	},
 	"error": {
 		"Enter the task title": "Enter the task title",
