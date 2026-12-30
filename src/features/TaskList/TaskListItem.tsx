@@ -7,6 +7,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { useNavStore } from '@/features/Navigation/model/navStore'
+import { useSchedulePickerSheetStore } from '@/features/Schedule'
 import { useDeleteTask, useDeleteTaskPermanently } from '@/features/TaskList'
 import { TaskEntity } from '@/shared/domain/task'
 import { useContextMenuStore } from '@/shared/model/contextMenu.store'
@@ -18,13 +19,9 @@ import { useRenameTaskSheetStore } from './model/renameTaskSheet.store'
 
 type TaskListItemProps = {
 	data: TaskEntity
-	onSchedulePress?: (task: TaskEntity) => void
 }
 
-export default function TaskListItem({
-	data,
-	onSchedulePress
-}: TaskListItemProps) {
+export default function TaskListItem({ data }: TaskListItemProps) {
 	const router = useRouter()
 	const { theme } = useUnistyles()
 	const { t } = useTranslation()
@@ -33,6 +30,9 @@ export default function TaskListItem({
 	const setSelectedTaskId = useTaskStore((store) => store.setSelectedTaskId)
 	const setSwipeRoute = useNavStore((store) => store.setSwipeRoute)
 	const openContextMenu = useContextMenuStore((store) => store.openContextMenu)
+	const openSchedulePickerSheet = useSchedulePickerSheetStore(
+		(store) => store.open
+	)
 	const deleteTaskPermanentlyMutation = useDeleteTaskPermanently()
 	const deleteTaskMutation = useDeleteTask()
 
@@ -80,9 +80,12 @@ export default function TaskListItem({
 		const menuItems = [
 			{
 				title: t('contextMenu.Schedule'),
-				onPress: () => {
-					onSchedulePress?.(data)
-				}
+				onPress: () =>
+					openSchedulePickerSheet({
+						taskId: data.id,
+						title: data.title,
+						scheduleData: data.schedule?.schedule ?? null
+					})
 			},
 			{
 				title: t('contextMenu.Rename'),

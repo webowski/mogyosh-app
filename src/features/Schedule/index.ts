@@ -18,3 +18,8 @@ export { useRemoveScheduleException } from './model/useRemoveScheduleException'
 export { useUpsertSchedule } from './model/useUpsertSchedule'
 
 export { SchedulePickerHost } from './ui/SchedulePickerHost'
+
+export {
+	SchedulePickerSheet,
+	type SchedulePickerSheetRef
+} from './ui/SchedulePickerSheet'
