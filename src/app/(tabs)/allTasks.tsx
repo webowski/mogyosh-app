@@ -149,7 +149,10 @@ export default function AllTasksScreen() {
 	const handleSchedulePress = (task: TaskEntity) => {
 		scheduleTaskIdRef.current = task.id
 		scheduleTaskTitleRef.current = task.title
-		scheduleSheetRef.current?.present(task.schedule?.schedule ?? null)
+		scheduleSheetRef.current?.present(
+			task.schedule?.schedule ?? null,
+			task.title
+		)
 	}
 
 	const handleScheduleConfirm = (data: ScheduleData | null) => {
