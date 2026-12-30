@@ -82,7 +82,7 @@ export default function Drawer() {
 		const opacity = interpolate(
 			translateX.value,
 			[-width.value, 0],
-			[0, 0.01],
+			[0, 0.05],
 			Extrapolation.CLAMP
 		)
 
@@ -294,8 +294,8 @@ const styles = StyleSheet.create((theme, rt) => ({
 		...StyleSheet.absoluteFillObject,
 		flex: 1,
 		// deprecated: backdrop overlay uses solid black for modal dimming effect
-		backgroundColor: 'black',
-		opacity: 0.01,
+		backgroundColor: theme.colors.primary,
+		opacity: 0.05,
 		zIndex: 51
 	},
 	containerShadow: {
