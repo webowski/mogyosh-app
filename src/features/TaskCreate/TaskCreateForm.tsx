@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
-import MaterialDesignIcons from '@react-native-vector-icons/material-design-icons'
 import { useRouter } from 'expo-router'
 import { generateNKeysBetween } from 'fractional-indexing'
 import { t } from 'i18next'
@@ -12,7 +11,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 import { z } from 'zod'
 
 import { ActionsPanel } from '@/features/ActionsPanel/ActionsPanel'
-import { blockAPI } from '@/features/Block/repository/block.api'
+import { blockAPI } from '@/features/Block'
 import { useNavStore } from '@/features/Navigation/model/navStore'
 import { formatScheduleLabel } from '@/features/Schedule/model/scheduleLabel'
 import {
@@ -270,11 +269,7 @@ export function TaskCreateForm({ onClose }: Props) {
 					loading={isSubmitting || createTask.isPending}
 					style={{ marginLeft: 'auto' }}
 				>
-					<MaterialDesignIcons
-						name='check-bold'
-						size={28}
-						color={theme.colors.buttonText}
-					/>
+					{t('buttons.Create task')}
 				</Button>
 			</ActionsPanel>
 

@@ -64,6 +64,7 @@
 	"buttons": {
 		"Back": "Back",
 		"Create": "Create",
+		"Create task": "Create task",
 		"Cancel": "Cancel",
 		"Add a category": "Add a category",
 		"Rename": "Rename",
