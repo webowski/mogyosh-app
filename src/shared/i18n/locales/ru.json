@@ -235,6 +235,7 @@
 		"Schedule": "Расписание",
 		"Repeat": "Повтор",
 		"Days of week": "Дни недели",
+		"Month days": "Числа месяца",
 		"Time": "Время",
 		"Time (optional)": "Время (необязательно)",
 		"Date": "Дата",
@@ -266,6 +267,7 @@
 			"weekly": "Еженедельно",
 			"monthly": "Ежемесячно {{days}}",
 			"yearly": "Ежегодно ({{count}})",
+			"yearly_dates": "Ежегодно {{dates}}",
 			"fallback": "Расписание"
 		},
 		"weekday": {

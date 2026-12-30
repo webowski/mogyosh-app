@@ -235,6 +235,7 @@
 		"Schedule": "Schedule",
 		"Repeat": "Repeat",
 		"Days of week": "Days of the week",
+		"Month days": "Month days",
 		"Time": "Time",
 		"Time (optional)": "Time (optional)",
 		"Date": "Date",
@@ -264,6 +265,7 @@
 			"weekly": "Weekly",
 			"monthly": "Monthly {{days}}",
 			"yearly": "Yearly ({{count}})",
+			"yearly_dates": "Yearly {{dates}}",
 			"fallback": "Schedule"
 		},
 		"weekday": {

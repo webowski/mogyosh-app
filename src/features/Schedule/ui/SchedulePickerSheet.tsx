@@ -28,6 +28,8 @@ const WEEKDAYS = [
 	{ value: 0, labelKey: 'schedule.weekday.Su' }
 ] as const
 
+const MONTH_DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
+
 const NOTIFICATION_OPTIONS = [
 	{ value: null, labelKey: 'schedule.notification.none' },
 	{ value: 5, labelKey: 'schedule.notification.5 minutes' },
@@ -62,6 +64,15 @@ const formatDateString = (date: Date): string => {
 
 const getDefaultOnceDate = (): string => formatDateString(new Date())
 
+// Picks the nearest year where the date exists (matters for February 29)
+const getYearlyDateString = (month: number, day: number): string => {
+	let year = new Date().getFullYear()
+	while (new Date(year, month - 1, day).getDate() !== day) {
+		year++
+	}
+	return formatDateString(new Date(year, month - 1, day))
+}
+
 type RuleType = ScheduleRule['type']
 type TimeMode = 'during_the_day' | 'by_time'
 
@@ -83,7 +94,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
 		const [taskTitle, setTaskTitle] = useState('')
 		const [activeTimePicker, setActiveTimePicker] = useState<
-			'weekly' | 'daily' | 'once' | 'once-date' | 'exception-date' | null
+			| 'weekly'
+			| 'daily'
+			| 'once'
+			| 'periodic'
+			| 'once-date'
+			| 'yearly-date'
+			| 'exception-date'
+			| null
 		>(null)
 		const [nativeTimePickerValue, setNativeTimePickerValue] = useState(
 			new Date()
@@ -97,6 +115,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const [dailyTimesText, setDailyTimesText] = useState('') // was '09:00, 19:00'
 		const [onceDate, setOnceDate] = useState(getDefaultOnceDate)
 		const [onceTime, setOnceTime] = useState('')
+		const [selectedMonthDays, setSelectedMonthDays] = useState<number[]>(() => [
+			new Date().getDate()
+		])
+		const [yearlyDate, setYearlyDate] = useState(getDefaultOnceDate)
+		// Shared by monthly and yearly rules
+		const [periodicTime, setPeriodicTime] = useState('')
 		const [timeMode, setTimeMode] = useState<TimeMode>('during_the_day')
 		const [notificationMinutesBefore, setNotificationMinutesBefore] = useState<
 			number | null
@@ -106,6 +130,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const resetFromData = (data?: ScheduleData | null) => {
 			setExceptions(data?.exceptions ?? [])
+			setSelectedMonthDays([new Date().getDate()])
+			setYearlyDate(getDefaultOnceDate())
+			setPeriodicTime('')
 
 			if (!data) {
 				setRuleType('none')
@@ -142,10 +169,27 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				setOnceTime(rule.occurrences[0].time ?? '')
 			}
 
+			if (rule.type === 'monthly') {
+				setSelectedMonthDays(
+					rule.occurrences.map((occurrence) => occurrence.dayOfMonth)
+				)
+				setPeriodicTime(
+					rule.occurrences.find((occurrence) => occurrence.time)?.time ?? ''
+				)
+			}
+
+			if (rule.type === 'yearly' && rule.occurrences[0]) {
+				const { month, day, time } = rule.occurrences[0]
+				setYearlyDate(getYearlyDateString(month, day))
+				setPeriodicTime(time ?? '')
+			}
+
 			const ruleHasTime =
 				(rule.type === 'weekly' && rule.slots.some((slot) => slot.time)) ||
 				(rule.type === 'daily' && rule.times.some((slot) => slot.time)) ||
-				(rule.type === 'once' && Boolean(rule.occurrences[0]?.time))
+				(rule.type === 'once' && Boolean(rule.occurrences[0]?.time)) ||
+				((rule.type === 'monthly' || rule.type === 'yearly') &&
+					rule.occurrences.some((occurrence) => occurrence.time))
 			setTimeMode(ruleHasTime ? 'by_time' : 'during_the_day')
 
 			const notification = data.notification
@@ -176,6 +220,18 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			})
 		}
 
+		const toggleMonthDay = (dayOfMonth: number) => {
+			setSelectedMonthDays((current) => {
+				if (!current.includes(dayOfMonth)) {
+					return [...current, dayOfMonth].sort((dayA, dayB) => dayA - dayB)
+				}
+				// At least one day must stay selected
+				return current.length > 1
+					? current.filter((day) => day !== dayOfMonth)
+					: current
+			})
+		}
+
 		const restoreException = (dateString: string) => {
 			setExceptions((currentExceptions) =>
 				currentExceptions.filter(
@@ -195,9 +251,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			setTimeMode(nextTimeMode)
 
 			if (nextTimeMode === 'by_time') {
-				setWeeklyTime((current) => current || '20:00')
-				setDailyTimesText((current) => current || '09:00')
-				setOnceTime((current) => current || '10:00')
+				setWeeklyTime((current) => current || '00:00')
+				setDailyTimesText((current) => current || '00:00')
+				setOnceTime((current) => current || '00:00')
+				setPeriodicTime((current) => current || '00:00')
 			}
 		}
 
@@ -215,11 +272,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			if (ruleType === 'once') {
 				return onceTime.trim().length > 0
 			}
+			if (ruleType === 'monthly' || ruleType === 'yearly') {
+				return periodicTime.trim().length > 0
+			}
 			return false
 		}
 
 		const showNativeTimePicker = (
-			target: 'weekly' | 'daily' | 'once',
+			target: 'weekly' | 'daily' | 'once' | 'periodic',
 			timeString: string,
 			fallback: string
 		) => {
@@ -234,7 +294,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const showNativeDatePicker = (
 			dateString: string,
-			target: 'once-date' | 'exception-date'
+			target: 'once-date' | 'yearly-date' | 'exception-date'
 		) => {
 			const date = dateString ? parseISO(dateString) : new Date()
 
@@ -331,6 +391,45 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			})
 		}
 
+		const openPeriodicTimePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeTimePicker('periodic', periodicTime, '10:00')
+				return
+			}
+			const { hours, minutes } = parseTimeString(periodicTime.trim() || '10:00')
+			openTimePicker({
+				hours,
+				minutes,
+				title: t('schedule.Time'),
+				onChange: (nextHours, nextMinutes) => {
+					setPeriodicTime(formatTimeString(nextHours, nextMinutes))
+				}
+			})
+		}
+
+		const openYearlyDatePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeDatePicker(yearlyDate, 'yearly-date')
+				return
+			}
+			openDatePicker({
+				date: yearlyDate,
+				title: t('schedule.Date'),
+				onChange: setYearlyDate
+			})
+		}
+
+		const timeFields = new Map<
+			RuleType | 'none',
+			{ value: string; onPress: () => void }
+		>([
+			['once', { value: onceTime, onPress: openOnceTimePicker }],
+			['daily', { value: dailyTimesText, onPress: openDailyTimePicker }],
+			['weekly', { value: weeklyTime, onPress: openWeeklyTimePicker }],
+			['monthly', { value: periodicTime, onPress: openPeriodicTimePicker }],
+			['yearly', { value: periodicTime, onPress: openPeriodicTimePicker }]
+		])
+
 		const handleConfirm = () => {
 			if (ruleType === 'none') {
 				onConfirm(null)
@@ -368,11 +467,26 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						}
 					]
 				}
-			} else {
-				// monthly / yearly — placeholder minimal
+			} else if (ruleType === 'monthly') {
+				const time = timeMode === 'by_time' ? periodicTime.trim() || null : null
 				rule = {
 					type: 'monthly',
-					occurrences: [{ dayOfMonth: 1, time: null }]
+					occurrences: selectedMonthDays.map((dayOfMonth) => ({
+						dayOfMonth,
+						time
+					}))
+				}
+			} else {
+				const date = parseISO(yearlyDate)
+				rule = {
+					type: 'yearly',
+					occurrences: [
+						{
+							month: date.getMonth() + 1,
+							day: date.getDate(),
+							time: timeMode === 'by_time' ? periodicTime.trim() || null : null
+						}
+					]
 				}
 			}
 
@@ -421,7 +535,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								['none', 'schedule.type.none'],
 								['once', 'schedule.type.once'],
 								['daily', 'schedule.type.daily'],
-								['weekly', 'schedule.type.weekly']
+								['weekly', 'schedule.type.weekly'],
+								['monthly', 'schedule.type.monthly'],
+								['yearly', 'schedule.type.yearly']
 							] as const
 						).map(([value, labelKey]) => (
 							<Pressable
@@ -512,6 +628,54 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</View>
 					)} */}
 
+					{ruleType === 'monthly' && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>
+								{t('schedule.Month days')}
+							</Text>
+							<View style={styles.WeekdayRow}>
+								{MONTH_DAYS.map((dayOfMonth) => {
+									const isSelected = selectedMonthDays.includes(dayOfMonth)
+									return (
+										<Pressable
+											key={dayOfMonth}
+											style={[
+												styles.WeekdayChip,
+												isSelected && styles.WeekdayChip_active
+											]}
+											onPress={() => toggleMonthDay(dayOfMonth)}
+										>
+											<Text
+												style={[
+													styles.WeekdayChip__label,
+													isSelected && styles.WeekdayChip__label_active
+												]}
+											>
+												{dayOfMonth}
+											</Text>
+										</Pressable>
+									)
+								})}
+							</View>
+						</View>
+					)}
+
+					{ruleType === 'yearly' && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>{t('schedule.Date')}</Text>
+							<Pressable
+								style={styles.TimeField}
+								onPress={openYearlyDatePicker}
+							>
+								<Text style={styles.TimeField__value}>
+									{format(parseISO(yearlyDate), 'd MMMM', {
+										locale: getDateFnsLocale()
+									})}
+								</Text>
+							</Pressable>
+						</View>
+					)}
+
 					{ruleType === 'once' && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>{t('schedule.Date')}</Text>
@@ -597,20 +761,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 							{timeMode === 'by_time' && (
 								<Pressable
 									style={styles.TimeField}
-									onPress={
-										ruleType === 'weekly'
-											? openWeeklyTimePicker
-											: ruleType === 'daily'
-												? openDailyTimePicker
-												: openOnceTimePicker
-									}
+									onPress={timeFields.get(ruleType)?.onPress}
 								>
 									<Text style={styles.TimeField__value}>
-										{ruleType === 'weekly'
-											? weeklyTime
-											: ruleType === 'daily'
-												? dailyTimesText
-												: onceTime}
+										{timeFields.get(ruleType)?.value}
 									</Text>
 								</Pressable>
 							)}
@@ -685,6 +839,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 					<DateTimePicker
 						value={nativeTimePickerValue}
 						mode={
+							activeTimePicker === 'yearly-date' ||
 							activeTimePicker === 'once-date' ||
 							activeTimePicker === 'exception-date'
 								? 'date'
@@ -699,6 +854,11 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 							if (activeTimePicker === 'once-date') {
 								setOnceDate(formatDateString(selectedDate))
+								return
+							}
+
+							if (activeTimePicker === 'yearly-date') {
+								setYearlyDate(formatDateString(selectedDate))
 								return
 							}
 
@@ -724,6 +884,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								setWeeklyTime(formattedTime)
 							} else if (activeTimePicker === 'daily') {
 								setDailyTimesText(formattedTime)
+							} else if (activeTimePicker === 'periodic') {
+								setPeriodicTime(formattedTime)
 							} else {
 								setOnceTime(formattedTime)
 							}

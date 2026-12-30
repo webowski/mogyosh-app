@@ -1,3 +1,5 @@
+import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
+import { format } from 'date-fns'
 import { t } from 'i18next'
 
 import type { ScheduleData } from '@/shared/domain/task'
@@ -64,9 +66,13 @@ export const formatScheduleLabel = (
 		}
 
 		case 'yearly': {
-			return t('schedule.label.yearly', {
-				count: rule.occurrences.length
-			})
+			const dates = rule.occurrences.map((occurrence) =>
+				// 2000 is a leap year, so February 29 is formatted correctly
+				format(new Date(2000, occurrence.month - 1, occurrence.day), 'd MMMM', {
+					locale: getDateFnsLocale()
+				})
+			)
+			return t('schedule.label.yearly_dates', { dates: dates.join(', ') })
 		}
 
 		default:
