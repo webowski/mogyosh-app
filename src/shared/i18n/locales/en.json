@@ -249,7 +249,7 @@
 		"To": "Until",
 		"No end date": "No end date",
 		"timeMode": {
-			"during_the_day": "Any time of day",
+			"during_the_day": "During the day",
 			"by_time": "Specific time"
 		},
 		"type": {
