@@ -109,6 +109,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			| 'exception-date'
 			| 'start-date'
 			| 'end-date'
+			| 'reminder'
 			| null
 		>(null)
 		const [startDate, setStartDate] = useState(getDefaultOnceDate)
@@ -136,6 +137,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			number | null
 		>(null)
 		const [notifyAtStart, setNotifyAtStart] = useState(false)
+		const [reminderTime, setReminderTime] = useState('')
 		const [exceptions, setExceptions] = useState<string[]>([])
 
 		const resetFromData = (data?: ScheduleData | null) => {
@@ -147,6 +149,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			const periodRule = data && data.rule.type !== 'once' ? data.rule : null
 			setStartDate(periodRule?.startDate ?? getDefaultOnceDate())
 			setEndDate(periodRule?.endDate ?? '')
+			setReminderTime(data?.notification?.time ?? '')
 
 			if (!data) {
 				setRuleType('none')
@@ -293,7 +296,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		}
 
 		const showNativeTimePicker = (
-			target: 'weekly' | 'daily' | 'once' | 'periodic',
+			target: 'weekly' | 'daily' | 'once' | 'periodic' | 'reminder',
 			timeString: string,
 			fallback: string
 		) => {
@@ -438,6 +441,25 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			})
 		}
 
+		const openReminderTimePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeTimePicker('reminder', reminderTime, '00:00')
+				return
+			}
+			const { hours, minutes } = parseTimeString(reminderTime || '00:00')
+			openTimePicker({
+				hours,
+				minutes,
+				title: t('schedule.Time'),
+				onChange: (nextHours, nextMinutes) => {
+					setReminderTime(formatTimeString(nextHours, nextMinutes))
+				}
+			})
+
+			// The picker reports changes only, so apply the initial value right away
+			setReminderTime((currentTime) => currentTime || '00:00')
+		}
+
 		const changeStartDate = (nextDate: string) => {
 			setStartDate(nextDate)
 			setEndDate((currentEndDate) =>
@@ -562,6 +584,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						minutesBefore: hasAdvance ? notificationMinutesBefore : null,
 						notifyAtStart: hasAtStart
 					}
+				}
+			}
+
+			if (timeMode === 'during_the_day' && reminderTime) {
+				notification = {
+					minutesBefore: null,
+					notifyAtStart: false,
+					time: reminderTime
 				}
 			}
 
@@ -868,6 +898,32 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</View>
 					)}
 
+					{ruleType !== 'none' && timeMode === 'during_the_day' && (
+						<View style={styles.Section}>
+							<Text style={styles.Section__label}>
+								{t('schedule.Notification')}
+							</Text>
+							<Pressable
+								style={[styles.TimeField, styles.TimeField_row]}
+								onPress={openReminderTimePicker}
+							>
+								<Text
+									style={[
+										styles.TimeField__value,
+										!reminderTime && styles.TimeField__placeholder
+									]}
+								>
+									{reminderTime || t('schedule.notification.none')}
+								</Text>
+								{Boolean(reminderTime) && (
+									<Pressable hitSlop={12} onPress={() => setReminderTime('')}>
+										<Text style={styles.TimeField__placeholder}>✕</Text>
+									</Pressable>
+								)}
+							</Pressable>
+						</View>
+					)}
+
 					{hasConcreteTime() && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>
@@ -990,6 +1046,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 								setDailyTimesText(formattedTime)
 							} else if (activeTimePicker === 'periodic') {
 								setPeriodicTime(formattedTime)
+							} else if (activeTimePicker === 'reminder') {
+								setReminderTime(formattedTime)
 							} else {
 								setOnceTime(formattedTime)
 							}
@@ -1080,6 +1138,10 @@ const styles = StyleSheet.create((theme, rt) => ({
 		borderRadius: STYLE_VARS.radius_sm,
 		paddingHorizontal: 12,
 		paddingVertical: 12
+	},
+	TimeField_row: {
+		flexDirection: 'row',
+		justifyContent: 'space-between'
 	},
 	TimeField__value: {
 		fontSize: 16 * rt.fontScale,

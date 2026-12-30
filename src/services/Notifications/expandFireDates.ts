@@ -4,7 +4,7 @@ import type { ScheduleData } from '@/shared/domain/task'
 export type NotificationFire = {
 	fireAt: Date
 	occurrenceAt: Date
-	kind: 'start' | 'before'
+	kind: 'start' | 'before' | 'reminder'
 	minutesBefore: number | null
 }
 
@@ -35,7 +35,9 @@ export const expandNotificationFireDates = (
 	const hasAdvance =
 		notification.minutesBefore !== null && notification.minutesBefore > 0
 	const hasAtStart = notification.notifyAtStart === true
-	if (!hasAdvance && !hasAtStart) return []
+	const reminderTime = notification.time
+
+	if (!hasAdvance && !hasAtStart && !reminderTime) return []
 
 	const from = options?.from ?? new Date()
 	const horizonDays = options?.horizonDays ?? 30
@@ -52,7 +54,21 @@ export const expandNotificationFireDates = (
 		const slots = getScheduleTimesForDate(scheduleData, dateString)
 
 		for (const slot of slots) {
-			if (!slot.time) continue
+			if (!slot.time) {
+				if (!reminderTime) continue
+
+				const fireAt = combineDateAndTime(dateString, reminderTime)
+
+				if (fireAt.getTime() > nowMs) {
+					result.push({
+						fireAt,
+						occurrenceAt: fireAt,
+						kind: 'reminder',
+						minutesBefore: null
+					})
+				}
+				continue
+			}
 
 			const occurrenceAt = combineDateAndTime(dateString, slot.time)
 

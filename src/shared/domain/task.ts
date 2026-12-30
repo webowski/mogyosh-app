@@ -130,6 +130,8 @@ export type ScheduleNotification = {
 	minutesBefore: number | null
 	/** Also notify at exact start time */
 	notifyAtStart: boolean
+	/** Reminder time "HH:mm" for slots without a concrete time */
+	time?: string | null
 }
 
 /** Data stored in schedules.schedule (bytea) */

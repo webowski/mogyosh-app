@@ -16,7 +16,7 @@ let schedulingQueue: Promise<void> = Promise.resolve()
 
 const buildNotificationId = (
 	taskId: string,
-	kind: 'start' | 'before',
+	kind: NotificationFire['kind'],
 	occurrenceAt: Date
 ): string => {
 	const year = occurrenceAt.getFullYear()
