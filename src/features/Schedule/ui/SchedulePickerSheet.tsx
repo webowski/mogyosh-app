@@ -66,7 +66,7 @@ type RuleType = ScheduleRule['type']
 type TimeMode = 'during_the_day' | 'by_time'
 
 export type SchedulePickerSheetRef = {
-	present: (initial?: ScheduleData | null) => void
+	present: (initial?: ScheduleData | null, taskTitle?: string) => void
 	dismiss: () => void
 }
 
@@ -81,6 +81,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const sheetRef = useRef<TrueSheet>(null)
 		const openDatePicker = useDatePickerSheetStore((state) => state.open)
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
+		const [taskTitle, setTaskTitle] = useState('')
 		const [activeTimePicker, setActiveTimePicker] = useState<
 			'weekly' | 'daily' | 'once' | 'once-date' | 'exception-date' | null
 		>(null)
@@ -153,7 +154,8 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		}
 
 		useImperativeHandle(ref, () => ({
-			present: (initial) => {
+			present: (initial, nextTaskTitle) => {
+				setTaskTitle(nextTaskTitle?.trim() ?? '')
 				resetFromData(initial)
 				sheetRef.current?.present()
 			},
@@ -407,7 +409,11 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				}}
 			>
 				<View style={styles.Content}>
-					<Text style={styles.Title}>{t('schedule.Repeat')}</Text>
+					<Text style={styles.Title}>
+						{taskTitle
+							? t('schedule.Schedule for task', { title: taskTitle })
+							: t('schedule.Schedule')}
+					</Text>
 
 					<View style={styles.TypeRow}>
 						{(
@@ -539,7 +545,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 						</View>
 					)}
 
-					{ruleType !== 'none' && (
+					{ruleType !== 'none' && ruleType !== 'once' && (
 						<View style={styles.Section}>
 							<Text style={styles.Section__label}>
 								{t('schedule.Excluded days')}
@@ -732,6 +738,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 const styles = StyleSheet.create((theme, rt) => ({
 	Content: {
+		paddingTop: 34,
 		padding: STYLE_VARS.sidePadding,
 		paddingBottom: STYLE_VARS.sidePadding + 24,
 		gap: 16

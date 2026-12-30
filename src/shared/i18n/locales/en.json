@@ -230,6 +230,7 @@
 		}
 	},
 	"schedule": {
+		"Schedule": "Schedule",
 		"Repeat": "Repeat",
 		"Days of week": "Days of the week",
 		"Time": "Time",
@@ -268,7 +269,8 @@
 			"1 day": "1 day before"
 		},
 		"Excluded days": "Excluded days",
-		"Add exception": "Add exception"
+		"Add exception": "Add exception",
+		"Schedule for task": "Schedule for task \"{{title}}\""
 	},
 	"error": {
 		"Enter the task title": "Enter the task title",

@@ -230,6 +230,7 @@
 		}
 	},
 	"schedule": {
+		"Schedule": "Расписание",
 		"Repeat": "Повтор",
 		"Days of week": "Дни недели",
 		"Time": "Время",
@@ -268,7 +269,8 @@
 			"1 day": "За 1 день"
 		},
 		"Excluded days": "Исключённые дни",
-		"Add exception": "Добавить исключение"
+		"Add exception": "Добавить исключение",
+		"Schedule for task": "Расписание для задачи \"{{title}}\""
 	},
 	"error": {
 		"Enter the task title": "Введите заголовок задачи",
