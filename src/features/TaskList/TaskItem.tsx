@@ -21,7 +21,8 @@ import { useNavStore } from '@/features/Navigation/model/navStore'
 import {
 	getScheduleTimesForDate,
 	useAddScheduleException,
-	useRemoveScheduleException
+	useRemoveScheduleException,
+	useSchedulePickerSheetStore
 } from '@/features/Schedule'
 import { useCategoriesStore } from '@/features/TaskList/model/categoriesStore'
 import {
@@ -76,6 +77,9 @@ export default function TaskItem({
 	const deleteTaskMutation = useDeleteTask()
 	const updateTaskStateMutation = useUpdateTaskState()
 	const openRenameTaskSheet = useRenameTaskSheetStore((store) => store.open)
+	const openSchedulePickerSheet = useSchedulePickerSheetStore(
+		(store) => store.open
+	)
 	const openRemoveFromScheduleSheet = useRemoveFromScheduleSheetStore(
 		(store) => store.open
 	)
@@ -211,13 +215,22 @@ export default function TaskItem({
 			{
 				title: t('contextMenu.Open'),
 				onPress: goTaskScreen
+			},
+			{
+				title: t('buttons.Rename'),
+				onPress: () =>
+					openRenameTaskSheet({ taskId: data.id, title: data.title })
+			},
+			{
+				title: t('contextMenu.Schedule'),
+				onPress: () =>
+					openSchedulePickerSheet({
+						taskId: data.id,
+						title: data.title,
+						scheduleData: data.schedule?.schedule ?? null
+					})
 			}
 		]
-
-		menuItems.push({
-			title: t('buttons.Rename'),
-			onPress: () => openRenameTaskSheet({ taskId: data.id, title: data.title })
-		})
 
 		if (data.schedule) {
 			menuItems.push({
