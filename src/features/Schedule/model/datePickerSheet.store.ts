@@ -2,6 +2,7 @@ import { create } from 'zustand'
 
 type DatePickerSheetPayload = {
 	date: string
+	minDate?: string
 	title: string
 	onChange: (date: string) => void
 }

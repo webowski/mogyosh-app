@@ -73,6 +73,12 @@ const getYearlyDateString = (month: number, day: number): string => {
 	return formatDateString(new Date(year, month - 1, day))
 }
 
+const formatDateLabel = (dateString: string): string => {
+	return format(parseISO(dateString), 'd MMM yyyy', {
+		locale: getDateFnsLocale()
+	}).replace(/\./g, '')
+}
+
 type RuleType = ScheduleRule['type']
 type TimeMode = 'during_the_day' | 'by_time'
 
@@ -101,8 +107,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			| 'once-date'
 			| 'yearly-date'
 			| 'exception-date'
+			| 'start-date'
+			| 'end-date'
 			| null
 		>(null)
+		const [startDate, setStartDate] = useState(getDefaultOnceDate)
+		const [endDate, setEndDate] = useState('')
 		const [nativeTimePickerValue, setNativeTimePickerValue] = useState(
 			new Date()
 		)
@@ -133,6 +143,10 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			setSelectedMonthDays([new Date().getDate()])
 			setYearlyDate(getDefaultOnceDate())
 			setPeriodicTime('')
+
+			const periodRule = data && data.rule.type !== 'once' ? data.rule : null
+			setStartDate(periodRule?.startDate ?? getDefaultOnceDate())
+			setEndDate(periodRule?.endDate ?? '')
 
 			if (!data) {
 				setRuleType('none')
@@ -294,7 +308,12 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 		const showNativeDatePicker = (
 			dateString: string,
-			target: 'once-date' | 'yearly-date' | 'exception-date'
+			target:
+				| 'once-date'
+				| 'yearly-date'
+				| 'exception-date'
+				| 'start-date'
+				| 'end-date'
 		) => {
 			const date = dateString ? parseISO(dateString) : new Date()
 
@@ -419,6 +438,41 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 			})
 		}
 
+		const changeStartDate = (nextDate: string) => {
+			setStartDate(nextDate)
+			setEndDate((currentEndDate) =>
+				currentEndDate && currentEndDate < nextDate ? nextDate : currentEndDate
+			)
+		}
+
+		const openStartDatePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeDatePicker(startDate, 'start-date')
+				return
+			}
+			openDatePicker({
+				date: startDate,
+				title: t('schedule.From'),
+				onChange: changeStartDate
+			})
+		}
+
+		const openEndDatePicker = () => {
+			if (Platform.OS === 'android') {
+				showNativeDatePicker(endDate || startDate, 'end-date')
+				return
+			}
+			openDatePicker({
+				date: endDate || startDate,
+				minDate: startDate,
+				title: t('schedule.To'),
+				onChange: setEndDate
+			})
+
+			// The picker reports changes only, so apply the initial value right away
+			setEndDate((currentEndDate) => currentEndDate || startDate)
+		}
+
 		const timeFields = new Map<
 			RuleType | 'none',
 			{ value: string; onPress: () => void }
@@ -439,11 +493,14 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 			let rule: ScheduleRule
 
+			const period = { startDate, ...(endDate && { endDate }) }
+
 			if (ruleType === 'weekly') {
 				// weekly
 				const normalizedTime = timeMode === 'by_time' ? weeklyTime.trim() : ''
 				rule = {
 					type: 'weekly',
+					...period,
 					slots: selectedWeekdays.map((weekday) => ({
 						weekday,
 						time: normalizedTime.length > 0 ? normalizedTime : null
@@ -454,6 +511,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				const times = timeMode === 'by_time' ? parseTimes(dailyTimesText) : []
 				rule = {
 					type: 'daily',
+					...period,
 					times: times.length > 0 ? times.map((time) => ({ time })) : [] // every day, no specific time — paired with utils change above
 				}
 			} else if (ruleType === 'once') {
@@ -471,6 +529,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				const time = timeMode === 'by_time' ? periodicTime.trim() || null : null
 				rule = {
 					type: 'monthly',
+					...period,
 					occurrences: selectedMonthDays.map((dayOfMonth) => ({
 						dayOfMonth,
 						time
@@ -480,6 +539,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				const date = parseISO(yearlyDate)
 				rule = {
 					type: 'yearly',
+					...period,
 					occurrences: [
 						{
 							month: date.getMonth() + 1,
@@ -711,6 +771,43 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 					{ruleType !== 'none' && ruleType !== 'once' && (
 						<View style={styles.Section}>
+							<Text style={styles.Section__label}>{t('schedule.Period')}</Text>
+							<View style={styles.PeriodRow}>
+								<Pressable
+									style={[styles.TimeField, styles.PeriodRow__field]}
+									onPress={openStartDatePicker}
+								>
+									<Text style={styles.TimeField__value}>
+										{t('schedule.From')} {formatDateLabel(startDate)}
+									</Text>
+								</Pressable>
+
+								<Pressable
+									style={[styles.TimeField, styles.PeriodRow__field]}
+									onPress={openEndDatePicker}
+								>
+									<Text
+										style={[
+											styles.TimeField__value,
+											!endDate && styles.TimeField__placeholder
+										]}
+									>
+										{endDate
+											? `${t('schedule.To')} ${formatDateLabel(endDate)}`
+											: t('schedule.No end date')}
+									</Text>
+									{Boolean(endDate) && (
+										<Pressable hitSlop={12} onPress={() => setEndDate('')}>
+											<Text style={styles.TimeField__placeholder}>✕</Text>
+										</Pressable>
+									)}
+								</Pressable>
+							</View>
+						</View>
+					)}
+
+					{ruleType !== 'none' && ruleType !== 'once' && (
+						<View style={styles.Section}>
 							<Text style={styles.Section__label}>
 								{t('schedule.Excluded days')}
 							</Text>
@@ -838,12 +935,9 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				{Platform.OS === 'android' && activeTimePicker && (
 					<DateTimePicker
 						value={nativeTimePickerValue}
-						mode={
-							activeTimePicker === 'yearly-date' ||
-							activeTimePicker === 'once-date' ||
-							activeTimePicker === 'exception-date'
-								? 'date'
-								: 'time'
+						mode={activeTimePicker.endsWith('-date') ? 'date' : 'time'}
+						minimumDate={
+							activeTimePicker === 'end-date' ? parseISO(startDate) : undefined
 						}
 						presentation='dialog'
 						is24Hour
@@ -851,6 +945,16 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 							setActiveTimePicker(null)
 
 							if (!selectedDate) return
+
+							if (activeTimePicker === 'start-date') {
+								changeStartDate(formatDateString(selectedDate))
+								return
+							}
+
+							if (activeTimePicker === 'end-date') {
+								setEndDate(formatDateString(selectedDate))
+								return
+							}
 
 							if (activeTimePicker === 'once-date') {
 								setOnceDate(formatDateString(selectedDate))
@@ -1022,5 +1126,16 @@ const styles = StyleSheet.create((theme, rt) => ({
 	CheckboxRow__label: {
 		fontSize: 14 * rt.fontScale,
 		color: theme.colors.major
+	},
+	PeriodRow: {
+		flexDirection: 'row',
+		gap: 8
+	},
+	PeriodRow__field: {
+		flex: 1,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: 8
 	}
 }))

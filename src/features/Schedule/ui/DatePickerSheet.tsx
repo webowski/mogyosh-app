@@ -65,6 +65,7 @@ export function DatePickerSheet() {
 			<View style={styles.DatePickerSheet__content}>
 				<DatePicker
 					date={date}
+					minDate={payload?.minDate}
 					onDateChanged={handleDateChanged}
 					locale='ru'
 					itemHeight={40}
