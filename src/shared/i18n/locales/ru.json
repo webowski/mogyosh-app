@@ -138,7 +138,8 @@
 	},
 	"form": {
 		"title": "Заголовок",
-		"units": "Единицы"
+		"units": "Единицы",
+		"Category": "Категория"
 	},
 	"placeholders": {
 		"Search": "Поиск",
@@ -249,7 +250,22 @@
 			"none": "Нет",
 			"once": "Один раз",
 			"daily": "Ежедневно",
-			"weekly": "Еженедельно"
+			"weekly": "Еженедельно",
+			"monthly": "Ежемесячно",
+			"yearly": "Ежегодно"
+		},
+		"label": {
+			"none": "Нет",
+			"datesCount_one": "{{count}} дата",
+			"datesCount_few": "{{count}} даты",
+			"datesCount_many": "{{count}} дат",
+			"datesCount_other": "{{count}} дат",
+			"daily": "Ежедневно",
+			"dailyWithTimes": "Ежедневно {{times}}",
+			"weekly": "Еженедельно",
+			"monthly": "Ежемесячно {{days}}",
+			"yearly": "Ежегодно ({{count}})",
+			"fallback": "Расписание"
 		},
 		"weekday": {
 			"Mo": "Пн",

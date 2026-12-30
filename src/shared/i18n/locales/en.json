@@ -138,7 +138,8 @@
 	},
 	"form": {
 		"title": "Title",
-		"units": "Units"
+		"units": "Units",
+		"Category": "Category"
 	},
 	"placeholders": {
 		"Search": "Search",
@@ -249,7 +250,20 @@
 			"none": "None",
 			"once": "Once",
 			"daily": "Daily",
-			"weekly": "Weekly"
+			"weekly": "Weekly",
+			"monthly": "Monthly",
+			"yearly": "Yearly"
+		},
+		"label": {
+			"none": "None",
+			"datesCount_one": "{{count}} date",
+			"datesCount_other": "{{count}} dates",
+			"daily": "Daily",
+			"dailyWithTimes": "Daily {{times}}",
+			"weekly": "Weekly",
+			"monthly": "Monthly {{days}}",
+			"yearly": "Yearly ({{count}})",
+			"fallback": "Schedule"
 		},
 		"weekday": {
 			"Mo": "Mo",

@@ -1,6 +1,9 @@
+import { t } from 'i18next'
+
 import type { ScheduleData } from '@/shared/domain/task'
 
-const WEEKDAY_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
+/** Weekday index: 0 = Sunday … 6 = Saturday (matches JS Date.getDay()) */
+const WEEKDAY_KEYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const
 
 /**
  * Human-readable short label for chip / form row.
@@ -8,31 +11,35 @@ const WEEKDAY_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
 export const formatScheduleLabel = (
 	data: ScheduleData | null | undefined
 ): string => {
-	if (!data) return 'Нет'
+	if (!data) return t('schedule.label.none')
 
 	const { rule } = data
 
 	switch (rule.type) {
 		case 'once': {
-			if (rule.occurrences.length === 0) return 'Нет'
+			if (rule.occurrences.length === 0) return t('schedule.label.none')
 			if (rule.occurrences.length === 1) {
 				const occurrence = rule.occurrences[0]
 				return occurrence.time
 					? `${occurrence.date} ${occurrence.time}`
 					: occurrence.date
 			}
-			return `${rule.occurrences.length} дат`
+			return t('schedule.label.datesCount', {
+				count: rule.occurrences.length
+			})
 		}
 
 		case 'daily': {
 			const times = rule.times
 				.map((slot) => slot.time)
 				.filter((time): time is string => Boolean(time))
-			return times.length > 0 ? `Ежедневно ${times.join(', ')}` : 'Ежедневно'
+			return times.length > 0
+				? t('schedule.label.dailyWithTimes', { times: times.join(', ') })
+				: t('schedule.label.daily')
 		}
 
 		case 'weekly': {
-			if (rule.slots.length === 0) return 'Еженедельно'
+			if (rule.slots.length === 0) return t('schedule.label.weekly')
 			const byWeekday = new Map<number, string[]>()
 			for (const slot of rule.slots) {
 				const times = byWeekday.get(slot.weekday) ?? []
@@ -42,7 +49,8 @@ export const formatScheduleLabel = (
 			const parts = [...byWeekday.entries()]
 				.sort(([weekdayA], [weekdayB]) => weekdayA - weekdayB)
 				.map(([weekday, times]) => {
-					const dayLabel = WEEKDAY_SHORT[weekday] ?? String(weekday)
+					const dayKey = WEEKDAY_KEYS[weekday] ?? String(weekday)
+					const dayLabel = t(`schedule.weekday.${dayKey}`)
 					return times.length > 0 ? `${dayLabel} ${times.join(', ')}` : dayLabel
 				})
 			return parts.join(' · ')
@@ -52,14 +60,16 @@ export const formatScheduleLabel = (
 			const days = rule.occurrences
 				.map((occurrence) => occurrence.dayOfMonth)
 				.sort((dayA, dayB) => dayA - dayB)
-			return `Ежемесячно ${days.join(', ')}`
+			return t('schedule.label.monthly', { days: days.join(', ') })
 		}
 
 		case 'yearly': {
-			return `Ежегодно (${rule.occurrences.length})`
+			return t('schedule.label.yearly', {
+				count: rule.occurrences.length
+			})
 		}
 
 		default:
-			return 'Расписание'
+			return t('schedule.label.fallback')
 	}
 }

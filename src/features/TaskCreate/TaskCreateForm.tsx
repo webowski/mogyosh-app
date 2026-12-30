@@ -24,7 +24,6 @@ import {
 	useCreateCategory,
 	useCreateTask
 } from '@/features/TaskList'
-import { formatNotificationLabel } from '@/services/Notifications/notifications.utils'
 import type { BlockInsert } from '@/shared/domain/block'
 import type { ScheduleData } from '@/shared/domain/task'
 import { useTaskStore } from '@/shared/model/task.store'
@@ -215,7 +214,7 @@ export function TaskCreateForm({ onClose }: Props) {
 
 				<View style={{}}>
 					<View style={[formStyles.formRow, formStyles.formRow_first]}>
-						<Text style={textStyles.label}>Категория</Text>
+						<Text style={textStyles.label}>{t('form.Category')}</Text>
 						<Button
 							textStyle={{ fontWeight: 400 }}
 							variant='chip'
@@ -235,7 +234,7 @@ export function TaskCreateForm({ onClose }: Props) {
 						</Button>
 					</View> */}
 					<View style={[formStyles.formRow]}>
-						<Text style={textStyles.label}>Расписание</Text>
+						<Text style={textStyles.label}>{t('schedule.Schedule')}</Text>
 						<Button
 							textStyle={{ fontWeight: 400 }}
 							variant='chip'
@@ -245,7 +244,7 @@ export function TaskCreateForm({ onClose }: Props) {
 							{formatScheduleLabel(scheduleData)}
 						</Button>
 					</View>
-					<View style={[formStyles.formRow, formStyles.formRow_last]}>
+					{/* <View style={[formStyles.formRow, formStyles.formRow_last]}>
 						<Text style={textStyles.label}>Уведомление</Text>
 						<Button
 							textStyle={{ fontWeight: 400 }}
@@ -255,7 +254,7 @@ export function TaskCreateForm({ onClose }: Props) {
 						>
 							{formatNotificationLabel(scheduleData)}
 						</Button>
-					</View>
+					</View> */}
 				</View>
 			</ScrollView>
 
