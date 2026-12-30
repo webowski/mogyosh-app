@@ -41,6 +41,22 @@ export const filterTasks = (
 	})
 }
 
+const getPrimaryTimeForDate = (
+	task: TaskEntity,
+	dateString: string
+): string | null => {
+	if (!task.schedule) return null
+
+	const times = getScheduleTimesForDate(task.schedule.schedule, dateString)
+	const timesWithValue = times
+		.map((slot) => slot.time)
+		.filter((time): time is string => Boolean(time))
+
+	if (timesWithValue.length === 0) return null
+
+	return timesWithValue.sort()[0]
+}
+
 /**
  * Categorize tasks into sections based on schedule times for a given date.
  */
@@ -68,6 +84,17 @@ export const groupTasksByShedule = (
 			duringDayTasks.push(task)
 		}
 	}
+
+	byTimeTasks.sort((taskA, taskB) => {
+		const timeA = getPrimaryTimeForDate(taskA, dateString) ?? '99:99'
+		const timeB = getPrimaryTimeForDate(taskB, dateString) ?? '99:99'
+
+		if (timeA !== timeB) {
+			return timeA.localeCompare(timeB)
+		}
+
+		return taskA.title.localeCompare(taskB.title)
+	})
 
 	const sections: TaskSection[] = []
 
