@@ -8,13 +8,13 @@ const WEEKDAY_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']
 export const formatScheduleLabel = (
 	data: ScheduleData | null | undefined
 ): string => {
-	if (!data) return 'Без повтора'
+	if (!data) return 'Нет'
 
 	const { rule } = data
 
 	switch (rule.type) {
 		case 'once': {
-			if (rule.occurrences.length === 0) return 'Без повтора'
+			if (rule.occurrences.length === 0) return 'Нет'
 			if (rule.occurrences.length === 1) {
 				const occurrence = rule.occurrences[0]
 				return occurrence.time

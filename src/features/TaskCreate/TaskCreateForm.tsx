@@ -235,7 +235,7 @@ export function TaskCreateForm({ onClose }: Props) {
 						</Button>
 					</View> */}
 					<View style={[formStyles.formRow]}>
-						<Text style={textStyles.label}>Повтор</Text>
+						<Text style={textStyles.label}>Расписание</Text>
 						<Button
 							textStyle={{ fontWeight: 400 }}
 							variant='chip'
