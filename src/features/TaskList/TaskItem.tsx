@@ -204,14 +204,14 @@ export default function TaskItem({
 	const handleOpenContextMenu = (positionX: number, positionY: number) => {
 		triggerHapticLight()
 
-		const menuItems = [
-			{
-				title: isCompleted
-					? t('contextMenu.Cancel completion')
-					: t('contextMenu.Completed'),
-				onPress: toggleCompleteTask,
-				destructive: false
-			},
+		let menuItems = [
+			// {
+			// 	title: isCompleted
+			// 		? t('contextMenu.Cancel completion')
+			// 		: t('contextMenu.Completed'),
+			// 	onPress: toggleCompleteTask,
+			// 	destructive: false
+			// },
 			// {
 			// 	title: t('contextMenu.Open'),
 			// 	onPress: goTaskScreen
@@ -224,14 +224,16 @@ export default function TaskItem({
 						taskId: data.id,
 						title: data.title,
 						scheduleData: data.schedule?.schedule ?? null
-					})
+					}),
+				destructive: false
 			}
 		]
 
 		if (data.schedule) {
 			menuItems.push({
 				title: t('contextMenu.Skip this day'),
-				onPress: skipThisDay
+				onPress: skipThisDay,
+				destructive: false
 			})
 		}
 
@@ -239,7 +241,8 @@ export default function TaskItem({
 			{
 				title: t('buttons.Rename'),
 				onPress: () =>
-					openRenameTaskSheet({ taskId: data.id, title: data.title })
+					openRenameTaskSheet({ taskId: data.id, title: data.title }),
+				destructive: false
 			},
 			{
 				title: t('contextMenu.Delete'),
