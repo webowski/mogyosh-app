@@ -291,7 +291,7 @@
 		},
 		"Excluded days": "Excluded days",
 		"Add exception": "Add exception",
-		"Schedule for task": "Schedule for task \n\"{{title}}\""
+		"Schedule for task": "Schedule for task \n{{title}}"
 	},
 	"error": {
 		"Enter the task title": "Enter the task title",

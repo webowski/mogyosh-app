@@ -293,7 +293,7 @@
 		},
 		"Excluded days": "Исключённые дни",
 		"Add exception": "Добавить исключение",
-		"Schedule for task": "Расписание для задачи \n\"{{title}}\""
+		"Schedule for task": "Расписание для задачи \n{{title}}"
 	},
 	"error": {
 		"Enter the task title": "Введите заголовок задачи",

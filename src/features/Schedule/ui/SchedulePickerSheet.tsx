@@ -1011,6 +1011,7 @@ const styles = StyleSheet.create((theme, rt) => ({
 	},
 	Title: {
 		fontSize: 18 * rt.fontScale,
+		lineHeight: 24 * rt.fontScale,
 		fontWeight: '600',
 		color: theme.colors.major
 	},
