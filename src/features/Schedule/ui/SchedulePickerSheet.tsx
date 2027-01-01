@@ -1,8 +1,16 @@
 import { DateTimePicker } from '@expo/ui/community/datetime-picker'
 import { TrueSheet } from '@lodev09/react-native-true-sheet'
+import { format, parseISO } from 'date-fns'
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Platform, Pressable, Text, View } from 'react-native'
+import {
+	Platform,
+	Pressable,
+	ScrollView,
+	type ScrollViewInstance,
+	Text,
+	View
+} from 'react-native'
 import { StyleSheet, useUnistyles } from 'react-native-unistyles'
 
 import type {
@@ -14,7 +22,6 @@ import { getDateFnsLocale } from '@/shared/i18n/dateFnsLocale'
 import { STYLE_VARS } from '@/shared/styles/common'
 import { Button } from '@/shared/ui/Button'
 import { ToggleGroup } from '@/shared/ui/ToggleGroup'
-import { format, parseISO } from 'date-fns'
 import { useDatePickerSheetStore } from '../model/datePickerSheet.store'
 import { useTimePickerSheetStore } from '../model/timePickerSheet.store'
 
@@ -96,6 +103,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		const { t } = useTranslation()
 		const { theme } = useUnistyles()
 		const sheetRef = useRef<TrueSheet>(null)
+		const scrollViewRef = useRef<ScrollViewInstance>(null)
 		const openDatePicker = useDatePickerSheetStore((state) => state.open)
 		const openTimePicker = useTimePickerSheetStore((state) => state.open)
 		const [taskTitle, setTaskTitle] = useState('')
@@ -602,6 +610,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 		return (
 			<TrueSheet
 				ref={sheetRef}
+				scrollableRef={scrollViewRef}
 				detents={['auto']}
 				cornerRadius={STYLE_VARS.radius_2xl}
 				grabber
@@ -612,7 +621,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 					color: theme.colors.minor
 				}}
 			>
-				<View style={styles.Content}>
+				<ScrollView ref={scrollViewRef} contentContainerStyle={styles.Content}>
 					<Text style={styles.Title}>
 						{taskTitle
 							? t('schedule.Schedule for task', { title: taskTitle })
@@ -987,7 +996,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 							{t('Done')}
 						</Button>
 					</View>
-				</View>
+				</ScrollView>
 				{Platform.OS === 'android' && activeTimePicker && (
 					<DateTimePicker
 						value={nativeTimePickerValue}
