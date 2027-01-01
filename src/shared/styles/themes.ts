@@ -89,13 +89,14 @@ export const lightTheme = {
 
 		// surfaceDeep: 'hsl(220, 23%, 98%)',
 		surfaceDeep: 'hsl(216, 46%, 98%)',
+		surfaceDeeper: 'hsl(216, 46%, 96%)',
 
 		surfaceClosest: 'hsl(0, 0%, 100%)',
 
 		border: 'hsl(225, 35%, 79%)',
 		borderSubtle: 'hsl(225, 35%, 90%)',
 		borderSubtler: 'hsl(225, 35%, 93%)',
-		borderSubtlest: 'hsl(225, 37%, 96%)',
+		borderSubtlest: 'hsl(225, 37%, 95.5%)',
 
 		// table
 		thFill: 'hsl(224, 37%, 93%)',

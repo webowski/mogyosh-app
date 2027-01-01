@@ -613,6 +613,7 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 				scrollableRef={scrollViewRef}
 				detents={['auto']}
 				cornerRadius={STYLE_VARS.radius_2xl}
+				style={{ backgroundColor: theme.colors.surfaceDeeper }}
 				grabber
 				grabberOptions={{
 					// width: 48,
@@ -1071,16 +1072,17 @@ export const SchedulePickerSheet = forwardRef<SchedulePickerSheetRef, Props>(
 
 const styles = StyleSheet.create((theme, rt) => ({
 	Content: {
-		paddingTop: 34,
+		paddingTop: 36,
 		padding: STYLE_VARS.sidePadding,
 		paddingBottom: STYLE_VARS.sidePadding + 24,
-		gap: 16
+		gap: 20
 	},
 	Title: {
 		fontSize: 18 * rt.fontScale,
 		lineHeight: 24 * rt.fontScale,
 		fontWeight: '600',
-		color: theme.colors.major
+		color: theme.colors.major,
+		marginBottom: 4
 	},
 	TypeRow: {
 		flexDirection: 'row',
@@ -1109,7 +1111,8 @@ const styles = StyleSheet.create((theme, rt) => ({
 	Section__label: {
 		fontSize: 13 * rt.fontScale,
 		color: theme.colors.minor,
-		fontWeight: '500'
+		fontWeight: '500',
+		textTransform: 'uppercase'
 	},
 	WeekdayRow: {
 		flexDirection: 'row',
